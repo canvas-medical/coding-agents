@@ -7657,7 +7657,7 @@ Document potential coding gaps by suggesting diagnoses that may be missing from 
 The Create Coding Gap command supports adding multiple ICD-10 codes to represent a detected issue. This one-to-many relationship allows each ICD-10 code to serve as evidence for the coding gap. Common use cases include:
   - **Buddy codes** : Related diagnoses that are often documented together for comprehensive risk adjustment
   - **Related conditions** : Multiple ICD-10 codes that collectively represent a single clinical issue
-When the coding gap is assessed, each ICD-10 code diagnosed represents a distinct condition that will be added to the patient's record.
+When the coding gap is assessed, each ICD-10 code picked is assessed on the patient's record, either as the matching condition already on the chart or as a new condition.
 ### Validating Coding Gaps
 Confirm suggested coding gaps as clinically relevant and document their validity.
 **To validate a coding gap:**
@@ -7698,15 +7698,20 @@ Choose one of these methods:
 **Complete the following fields:**
   1. **Assess Coding Gap** : Name of condition being assessed
   2. **Status** : Select acceptance status for the condition
-     - **Accept and Diagnose** : Diagnosis applies to the patient and will become an active condition
+     - **Accept and Assess** : Diagnosis applies to the patient and is assessed at this visit
      - **Refute** : Diagnosis does not apply to the patient and is denied
   3. **Note** : Review carried-forward note from Validate Coding Gap command
-  4. **Diagnose** : Official diagnosis of the assessed condition
+  4. **Diagnose** : Official diagnosis of the assessed condition (you can pick more than one)
   5. **Background** : Review carried-forward background from Validate Coding Gap command and modify if necessary
   6. **Today's Assessment** : Document assessment made at the current visit
-  7. Click **Record** to add the diagnosis to the patient record
+  7. **Show in problem list** : On by default. Leave it on to keep the conditions on the problem list, or turn it off to record them as encounter diagnoses for this visit only
+  8. **Category Domain** : Optional. Pick a domain for the conditions. A domain can be set only while **Show in problem list** is on
+  9. Click **Record** to add the diagnosis to the patient record
 **What happens after assessment:**
-  - If accepted, the diagnosis drops to the conditions list in the patient summary as an active condition
+  - If accepted, each picked diagnosis is assessed on the patient's record:
+    - When the chart already has a condition with that code, Canvas assesses that condition instead of adding a duplicate. A resolved condition becomes active again.
+    - When the chart has no matching condition, Canvas adds a new one.
+  - **Show in problem list** and **Category Domain** apply to every picked diagnosis
   - If refuted, document the reason it is not valid in the Note field and commit the command to remove the coding gap
 ## Configuration & Set Up
 To use the Coding Gaps feature, [contact Canvas Support](https://portal.usepylon.com/canvas-medical/forms/standard) to enable this functionality for your practice.
@@ -7717,12 +7722,14 @@ A: No. If you select "Create and Validate" when creating the coding gap, it bypa
 A: Deferred coding gaps reappear on the Patient Summary or in the Assess Coding Gap command after 5 days, giving you another opportunity to assess or defer them again.
 **Q: Can I refute a coding gap without adding it to the patient's conditions?**
 A: Yes. When assessing a coding gap, select "Refute" as the status, document the reason in the Note field, and commit the command. This removes the coding gap from the patient's record.
+**Q: Will accepting a coding gap add a duplicate condition?**
+A: No. When the patient already has a condition with the picked code, **Accept and Assess** assesses that condition, reactivating it if it was resolved, instead of adding a second one.
 **Q: Why can I add multiple diagnoses to a single coding gap?**
-A: The Create Coding Gap command supports multiple ICD-10 codes to represent a detected issue. Each code serves as evidence for the coding gap, supporting a one-to-many relationship. Common use cases include buddy codes (related diagnoses often documented together) and related conditions that collectively represent a single clinical issue. When you assess the coding gap, each ICD-10 code becomes a distinct condition in the patient's record.
+A: The Create Coding Gap command supports multiple ICD-10 codes to represent a detected issue. Each code serves as evidence for the coding gap, supporting a one-to-many relationship. Common use cases include buddy codes (related diagnoses often documented together) and related conditions that collectively represent a single clinical issue. When you assess the coding gap, each ICD-10 code you pick is assessed on the patient's record.
 ## Related Resources
   - [Documenting New Diagnoses](/articles/9221634314)
   - [Assessing and Updating Conditions](/articles/7989321964)
-**Keywords:** coding gaps, HCC, risk adjustment, diagnosis coding, validate coding gap, defer coding gap, assess coding gap, billing compliance, documentation accuracy
+**Keywords:** coding gaps, HCC, risk adjustment, diagnosis coding, validate coding gap, defer coding gap, assess coding gap, accept and assess, billing compliance, documentation accuracy
 **Categories:** Clinical Documentation, Condition Management, Risk Adjustment
 ----- END PAGE https://help.canvasmedical.com/articles/5456716623-understanding-coding-gaps
 
@@ -9373,7 +9380,8 @@ Settings > EPCS Dashboard lists your providers with two status columns.
 ### Directory Status
 This column compares the provider's name in Canvas with their listing in the Surescripts prescriber directory.
   - **OK:** The names match.
-  - **Name Mismatch: FIRST LAST:** The names differ, and the directory's version is shown. The directory usually stores names in all capitals, so a provider whose name is spelled the same way in both places can still show a mismatch. If the only difference is capitalization, you can ignore it; it doesn't block activation or prescribing. If the spelling itself is different (a typo, a missing or extra name, a name change), contact Canvas Support.
+  - **Name Mismatch: FIRST LAST:** The names differ, and the directory's version is shown. Differences only in capitalization, accents, punctuation, or spacing don't count as a mismatch. If the spelling itself is different (a typo, a missing or extra name, a name change), contact Canvas Support.
+  - **Directory lookup failed:** Canvas couldn't look up this provider in the Surescripts directory. Refresh the dashboard later, and contact Canvas Support if it keeps showing.
   - **Missing SPI** or **SPI not found:** The provider isn't set up for electronic prescribing yet. See [Using the Provider Enrollment Dashboard](https://help.canvasmedical.com/articles/3654117054-using-the-provider-enrollment-dashboard).
 ## Frequently asked questions
 **Q: Why does an administrator have to do this if the provider already enrolled?**
