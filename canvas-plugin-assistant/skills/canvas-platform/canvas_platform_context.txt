@@ -7646,7 +7646,7 @@ Document potential coding gaps by suggesting diagnoses that may be missing from 
 **To create a coding gap:**
   1. Add the Create Coding Gap command to a note
   2. Complete the following fields:
-     - **Create Coding Gap** : Diagnosis being evaluated for coding gap (you can add multiple ICD-10 codes to a single coding gap)
+     - **Create Coding Gap** : Diagnosis being evaluated for coding gap (you can add up to 10 ICD-10 codes to a single coding gap; after the 10th, the list shows **Max 10 selections allowed** until you remove one)
      - **Status** : Select the current status
        - **Created** : Coding gap suggested but requires further validation for relevancy (a protocol card will be created indicating review is needed)
        - **Create and Validate** : Suggested coding gap is relevant and can bypass validation
@@ -7701,7 +7701,7 @@ Choose one of these methods:
      - **Accept and Assess** : Diagnosis applies to the patient and is assessed at this visit
      - **Refute** : Diagnosis does not apply to the patient and is denied
   3. **Note** : Review carried-forward note from Validate Coding Gap command
-  4. **Diagnose** : Official diagnosis of the assessed condition (you can pick more than one)
+  4. **Diagnose** : Official diagnosis of the assessed condition (you can pick up to 10)
   5. **Background** : Review carried-forward background from Validate Coding Gap command and modify if necessary
   6. **Today's Assessment** : Document assessment made at the current visit
   7. **Show in problem list** : On by default. Leave it on to keep the conditions on the problem list, or turn it off to record them as encounter diagnoses for this visit only
@@ -13056,7 +13056,7 @@ The Refer command is available to document and send a referral. An outbound refe
     - **Notes to Specialist:** any free text to give specific notes to the specialist
     - **Include Visit Note:** toggle to include the current visit note
     - **Internal Comment:** any free text for notes within the office
-    - **Documents Include** provides the ability to select multiple documents to include with the referral packet.
+    - **Documents to Include:** select up to 5 documents to include with the referral packet. Once 5 are selected, the list shows **Max 5 selections allowed** until you remove one.
 ### Commit the Referral command
 **NOTE:** _A team with the responsibility to_** _coordinate referrals for a patient_** _must be created in_[ _teams_](/hc/en-us/articles/360057499933) _to be able to delegate the referral command._
   - Click **DELEGATE** or **REFER** after the command is completed. Access the **REFER** option by selecting the drop-down arrow next to **DELEGATE**.
@@ -13746,7 +13746,7 @@ If no care team lead is assigned, fallback logic ensures messaging and other wor
 # Addresses
 Patient addresses are required for any practices that will be ordering labs and/or prescribing medication.
   - At least one address must be marked with a use of **Home** and a type set to **Postal** or **Both** to ensure statements, lab orders, and e-prescriptions process correctly.
-  - Marking an address as **Old** prevents it from being used for these workflows.
+  - An address marked **Old** is used only when the patient has no other address. When a patient has several, Canvas uses a home address first, then work, then temporary, and the most recently added one within each.
   - 9-digit ZIP codes for patient addresses can be supported by navigating to the **Constance: Config** setting and enabling the **ALLOW_PATIENT_ADDRESS_ZIP4_INTERNATIONAL** option under the **General Configuration** heading. To enable this, check the box next to the setting and click **Save**.
 # Phone Numbers
 Add multiple phone numbers with free-text descriptions.
@@ -13761,17 +13761,17 @@ Add multiple email addresses with free-text descriptions.
   - Use the **Preferred** toggle to indicate the primary email.
   - An email will be sent to the patient to verify their contact in order for them to begin receiving communication.
 Verified emails must be unique to each patient. If an email needs to be shared across multiple patients, apply subaddressing as a workaround. The format is `address+tag@domain.com`.
-For example, if the shared email is **familycare@example.com** , you can use:
-    - **familycare+child1@example.com** for one child
-    - **familycare+child2@example.com** for another child
-These emails will all deliver to **familycare@example.com** , but each patient's chart will have a unique identifier.
+For example, if the shared email is [**familycare@example.com**](mailto:familycare@example.com), you can use:
+    - [**familycare+child1@example.com**](mailto:familycare+child1@example.com) for one child
+    - [**familycare+child2@example.com**](mailto:familycare+child2@example.com) for another child
+These emails will all deliver to [**familycare@example.com**](mailto:familycare@example.com), but each patient's chart will have a unique identifier.
 ![2024-12-18_13-19-57.png](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1734702711765-2024-12-18_13-19-57.png?Expires=253370764800&Signature=I~g00S-cH50K-Eovie8IqurJB1VbqS9hib37uR0FnKC9VHZZLItzuPOJAN4pwGugCQ0SKnSrO8WR8MrZRlDtKQ38V6k64TkXS-ODBQpuiAPDx6JMZgpQWXx9D4SOwH-dqNvJ0-1jRD0E8ejXQvbOb78yux2GbB1TiltTnqDvWKdX7fhZrUQFVlgp193-4swEFhj6RW-L0nPu3Cj~LVn4phHLnaJJuD~Xu~P0CZvoNBxi6sSf5z~fl~FarcHxwzfXo~eUbhQzNiYaoJu9pvIfMLaY65IM5V7zvXti66gIYA1BGgpmu5poaS6Bl9dGB2CtgoHRq1v261M6trg9e89HNQ__&Key-Pair-Id=K3NV4LZ47N8M46)
 Phone number and email verification can be disabled by an admin through **Constance: Config >** **ENABLE_VERIFICATION_MESSAGES** setting. Uncheck the box to disable contact verification messages.
 # Contacts
 The **Contacts** section ensures all relevant individuals connected to the patient are included. Contacts can be manually added, or you can link existing patient records. Each contact can include:
   - **Name:** Users can either add a free text name or search for an existing patient chart. As you type, the field will populate with search results. Choosing the top selection or tabbing will keep the text you typed.
     - Once you have navigated to the next field, the record can no longer be updated. You must retype the free text field or search for a different patient.
-![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1760988058085-Screenshot2025-10-20at12.20.38PM.png?Expires=253370764800&Signature=cWNnAkn2PZBF4jKxLKTBLaX~2ZZw9u8ch6E4Ib4IRHxe~hf~2iitJMTVg1gZW3e674vKUtrH20Yr1LS6YAMp3ReK56wnp9lwIgTzO6bQBk2Ded52SIhDwJXr4B2v4715L8dXOMMUpC4tDoegfEr5g-rDpU3FxT8oMYbPannEIjaIFjJ9CpgmDJ2EQA4NTKqG-Hn32V5oakjvLlQDZbKM~2XIeihu6nMkiRHhqgfP2sJduIuu5t-ex7AoaflFHtAW0V~jSNSTnoVydLfHU1jsty9th5oX601fkd~x454DlyI~VC2mq5OUoKjtnSyUODmMqcsafq4hxRGY31b8l~IwIg__&Key-Pair-Id=K3NV4LZ47N8M46)
+![Screenshot 2025-10-20 at 12.20.38 PM.png](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1760988058085-Screenshot2025-10-20at12.20.38PM.png?Expires=253370764800&Signature=cWNnAkn2PZBF4jKxLKTBLaX~2ZZw9u8ch6E4Ib4IRHxe~hf~2iitJMTVg1gZW3e674vKUtrH20Yr1LS6YAMp3ReK56wnp9lwIgTzO6bQBk2Ded52SIhDwJXr4B2v4715L8dXOMMUpC4tDoegfEr5g-rDpU3FxT8oMYbPannEIjaIFjJ9CpgmDJ2EQA4NTKqG-Hn32V5oakjvLlQDZbKM~2XIeihu6nMkiRHhqgfP2sJduIuu5t-ex7AoaflFHtAW0V~jSNSTnoVydLfHU1jsty9th5oX601fkd~x454DlyI~VC2mq5OUoKjtnSyUODmMqcsafq4hxRGY31b8l~IwIg__&Key-Pair-Id=K3NV4LZ47N8M46)
   - **Phone/Email:**
     - Add manually if the contact was added via free text
     - If a linked patient is selected, the phone and email will display the primary contact points from that patient as read only. Updates to that patient will be reflected in the record.
