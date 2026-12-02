@@ -2009,7 +2009,7 @@ There are three categories of notes in Canvas:
   - Appointment requests which can be booked or canceled.
   - Appointment notes which can be checked-in, rescheduled, canceled or marked as no shows.
   - Note Types (includes base note types and custom note types) which can be signed/locked, deleted, amended/unlocked, and can also be used to push charges.
-Billable notes are automatically associated to a claim that travels through the Canvas revenue queues. The header of any Canvas note has an indicator that displays the status of the note in real time. The footer of any Canvas note gives additional details including its location in the Canvas revenue queues and whether the note has been locked/unlocked or signed/amended. 
+Billable notes are automatically associated to a claim that travels through the Canvas revenue queues. The header of any Canvas note has an indicator that displays the status of the note in real time. The footer of any Canvas note gives additional details including its location in the Canvas revenue queues and whether the note has been locked/unlocked or signed/amended.
 ## Tips & Tricks
   - Changes made to the status of an appointment card within the Schedule view are not reflected in the note. _e.g. Marking an appointment as arrived does not automatically check in the note._
   - The note footer will display who made changes to the note as well as a timestamp in the logged in user's timezone. Of note: when printing the note timestamps are displayed in the installation timezone for that particular instance.
@@ -2036,9 +2036,14 @@ NOSHOW = 'NSW'| Appointment has been marked as _no show_
 REVERTED = 'RVT'| Appointment note change has been revert from the note footer  
 CONFIRM_IMPORT = 'CNF'| Data Import status has been confirmed  
 ### Note Header Statuses
-The note header will display a gray check mark when the note content is saved. After changes are made, users will see a _"Saving..."_ message indicating that the content is currently being saved. When the saving event has completed a _"Saved"_ message will display followed by the gray check mark again indicating that the content is currently in saved status. If the indicator remains in the _"Saving..."_ state for an extended period, there may be a weak connection. If the note status is displayed as _"Offline"_ , then additional content added to the note may not save to the database. 
+The note header will display a gray check mark when the note content is saved. After changes are made, users will see a _"Saving..."_ message indicating that the content is currently being saved. When the saving event has completed a _"Saved"_ message will display followed by the gray check mark again indicating that the content is currently in saved status. If the indicator remains in the _"Saving..."_ state for an extended period, there may be a weak connection. If the note status is displayed as _"Offline"_ , then additional content added to the note may not save to the database.
+If Canvas can't save a change, for example because the note was signed in another tab, the reason shows as a red line where the change was made:
+  - **Command changes** (saving, recording, entering a command in error, or a command action): the message shows under the command's header, and the command keeps its previous state.
+  - **Note-level changes** (editing the note body, adding, reordering, or sorting commands, linking to an Assess command, or Sign, Lock, and Unlock): the message shows at the end of the note header. If a Sign, Lock, or Unlock is refused for several reasons, each reason shows on its own line.
+When the note is closed, the message reads _"Note signed."_ , _"Note locked."_ , or _"Note deleted."_ followed by _"This note can't be changed."_ Select the reload icon to clear the message and load the note as saved. A message in the note header also clears once a later change to the note saves.
 ### Default Lock Functionality vs Note Restrictions
 By default notes in Canvas use the `Lock` button to indicate when a note has been completed and the `Unlock` button to make edits to an already signed note. However, if your organization has Note Signature Restrictions enabled you will see a `Sign Note` or `Amend Note` button that can only be acted on by the rendering provider.
+**Note:** When Note Signature Restrictions are enabled, a note can only be signed by the provider listed in the note heading. If a different provider needs to sign the note, they must first change the provider assignment using the triple dot menu in the note heading before the Sign Note button will become active.
 ### Appointment Note
 When a patient appointment is scheduled in Canvas an appointment note is created. Appointment notes start off in the appointments queue in Canvas, however, this is not displayed in the note footer until the status is changed for the first time. Status changes can be triggered using the following footer buttons:
   - `Check In`: Transitions appointment note to the specific note type that was scheduled also moves the associated claim from the **appointments queue** to the **clinicians queue**.
@@ -4263,6 +4268,7 @@ Commands facilitate structured data entry in patient charts and are essential fo
 ### Committing a Command
   - Click the colored button to the right of the command
     - Click the colored button to the right of the command (e.g., Record, Sign, Designate).
+  - If Canvas can't save a change to a command, for example because the note was signed in another tab, the reason shows as a red line under the command's header. This applies to saving, recording, entering a command in error, and command actions. The command keeps its previous state. Select the reload icon to clear the message and load the note as saved.
 ### Removing a Command
   - An uncommitted command can be removed from a note by clicking the `X` button to the right of the command
   - Once the command is committed, it cannot be reverted. If an error is made, the command will need to be entered in error.
@@ -4571,6 +4577,7 @@ If a controlled prescription shows a generic **Error** after the grant was appro
 Refills will error if they are being refilled from a free text medication statement.
 You can determine this by hovering over the medication in the patient summary and checking whether it is a free text medication entry.
 If the medication was documented as a free text medication statement, create a new prescription instead of using the refill workflow.
+A medication recorded with Medication Statement without a dose, such as **warfarin oral (no dose)** , can't be refilled either. On the Medications list it offers only **Stop** , and the **Refill** command doesn't list it. To prescribe it, use the **Prescribe** command.
 ### What does Error status mean on a prescription?
 An **Error** status means the prescription was not successfully transmitted.
 This can happen because of:
@@ -7165,7 +7172,7 @@ A: Teams can be assigned to a task to notify a group rather than an individual. 
 
 ----- BEGIN PAGE https://help.canvasmedical.com/articles/5128727084-managing-medication-commands
 Managing patient medications effectively is vital for quality healthcare documentation and patient safety. This comprehensive guide outlines the processes for document, prescribe, adjust, refill, stop medication. By following these instructions, healthcare providers can streamline medication management, ensure compliance, and maintain thorough patient records. From handling electronic refill requests to adjusting existing prescriptions, this guide covers all essential commands and fields, making it a valuable resource for maximizing Canvas's capabilities and improving patient care workflows.
-> Looking for help with failed prescriptions, DrFirst signing problems, or pharmacy transmission errors? See [Troubleshooting Prescription Errors in Canvas Medical](https://help.canvasmedical.com/articles/4d959e82-a9e3-488b-a61d-ced8d4504981-troubleshooting-prescription-errors).
+> Looking for help with failed prescriptions, DrFirst signing problems, or pharmacy transmission errors? See [Troubleshooting Prescription Errors in Canvas Medical](https://help.canvasmedical.com/articles/4252387326-troubleshooting-prescription-errors?lang=en).
 # User Guides
 ## Medication Statement | Documenting Active Medications
 The **Medication Statement** command is used to document active medications a patient is taking that were not prescribed by the provider. It ensures the patient's medication record is complete.
@@ -7173,15 +7180,25 @@ The **Medication Statement** command is used to document active medications a pa
     - **Medication Statement Heading** : Enter the name of the medication the patient is taking.
       - Medications are sourced from **First Databank (FDB)**. If unavailable, medications can be added as **free text**. Free-text entries appear in **gray** on the patient summary.
 ![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1730774203835-1730738842485-1730600809485-Screenshot2024-11-02at10.26.34PM.png-3dc73d47-67d7-49f2-80b8-fe9da1f35581-4333e5fa-236d-4e60-839c-485146bde9ff?Expires=253370764800&Signature=eknA545DbLCaZ1cCWHyuM1PDP0RgWMgvErgzphAvZyVjTfJyyPVBzHxiDXPcU0JVBl5b7j3q8s8spFc3Ak6SziAgr3nZxH6yEfnp9fyi7foPQ2Ht7xHruYnFOAzhYT7xmlkuguGN-42pEXIvOm1UB1DBUOOvXvJ14D73XC2A-ZbJ~~AhoHQEss-wM5ufWDIbt-3S3kAOgt-WmjR~soGYJ-v3HUaDomExg1UsmLjDt47LHbVU2A6Slpmx5BNxwFIHKRniEgey60NWAzevw6JDrPKxrSK9F5EoW~dOfhUQsD3yAaRkcfHJnq4RVH9Jlk7DHp7YUD-7wSF4UI1evoJchA__&Key-Pair-Id=K3NV4LZ47N8M46)
+      - Free-text entries don't get drug-drug or drug-allergy interaction checks.
+      - If the dose isn't known, choose a name-and-route option, such as **warfarin oral (no dose)**. These options are listed in the search after the dosed products. A medication recorded without a dose gets the same drug-drug and drug-allergy interaction checks as a dosed medication.
     - **SIG** : Specify the frequency and route of administration
     - Interaction checks are performed against all previously recorded medications and allergies. If the selected medication has an interaction, the interaction severity and warning will display.
 ![screenshot-202502132201.jpg](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1739470933894-screenshot-202502132201.jpg?Expires=253370764800&Signature=ds06LHpmozqtuQKKG5sQG9wHhVHSMA4Q6zZ~FQfwQwazwCfDyDhYGlzDvf1~rzFufSko7LsGCkwGXsAoptylc5aBwSeydT8903WSfZwXWLsp4D8wZTP6pfHZ2~mPbyGv1aDlftgkvLgQsot4lzFg9LEy8LiSZ-p~ieJC51OEqnLP9Gfk7grGgfAyfsri~F3vKVg24sGMzCwDEHlfKt1wMKrMFL71VC5LQUBVVeMBxvvSp4-w-Az5HR0i5QnnhWlWZKIM5eS1u65L6Ohj7NN3dVTNrVzxvcqsAT52llTkZCbna8j1pVMEMe7AFHNqc-H06~k1NtMdHb5LgxPP1YSy2g__&Key-Pair-Id=K3NV4LZ47N8M46)
   - Once the command is committed, the medication will display under Medications list in the patient summary. Medications added via free text will appear in **gray** on the patient summary.
+  - On the patient summary **Medications** list, a medication recorded without a dose offers only **Stop** , with a hint explaining why. Medications recorded without a dose aren't listed in the medication pickers of the **Refill** , **Adjust Prescription** , or **Change Medication** commands. If you need to refill this medication, the recommendation is to stop the medication with no dose and use the **Prescribe** command to select the medication with the correct dose.
+![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1796184981672-Screenshot2026-12-01at11.16.16PM.png?Expires=253370764800&Signature=Z-oKnJYIQHcAcR-Rps7s-D-depKUNsQcET3U2NFqmqYS6T13e6v2HK2~iI~ruUIC1wid-CloCE7JXLRcTQzIBhqSGdOjchVAEbjmAruOdgylNoggf3h4yywCuUwqkLqDhveqdaOuDGGnO2ukyZgHeNz3PpHtcB7HyApTLMAzLFY2YQ~ke6cdSSY2eohrcIJ3hy1uvOOaYi71pBP2du6j12bV1J0J98A6soq7SshvJ5Nbc0ZOgkpf1Ol856cQjM9n2S89M1rTXnMctNdYIIdrSxLfnZMg88lwVdCSXlonVoyOZIpFutoylnjjKef-Ix6sMDR4SeiPP9ba3K-LBPRbGw__&Key-Pair-Id=K3NV4LZ47N8M46)
 ## Prescribe | Prescribing a Medication
 The **Prescribe** command allows healthcare providers to issue new prescriptions for both controlled and non-controlled substances.
   - Add the **Prescribe** command into an empty line of the note and complete the fields. Red text fields are required.
   - **Prescribe Heading** : Name of medication
-  - **Indications** : Reason for prescribing
+  - **Indications** : Reason for prescribing. This field is available on **Prescribe** and is not part of **Adjust Prescription**.
+    - The search lists the patient's active conditions first. When you type a search term, matching ICD-10 codes follow. If an ICD-10 code matches an active condition already on the chart, the search shows that condition instead.
+    - Each condition on the chart shows its ICD-10 code beside its name.
+    - Select up to two indications.
+    - Picking a diagnosis that isn't on the patient's chart records it as an encounter diagnosis when the prescription is signed. It isn't added to the problem list.
+    - Picking a condition that is charted as resolved makes it active again.
+    - A condition recorded this way stays on the patient's chart even if the prescription is later cancelled.
   - **SIG** : Special characters and line breaks are not supported
   - **Days Supply** : Number of days prescription should cover
   - **Quantity to Dispense** : Specify the quantity X form (tablet, capsule, box, etc)
@@ -7255,11 +7272,12 @@ For simple orders like syringes or lancets, use the **Prescribe Command** for qu
 # Refill | Refilling a Medication
 This command provides the ability to easily issue a prescription refill for any medication on the current Medication List. This process is possible both manually through a chart note and electronically with requests from the pharmacy
 ## Manual Medication Refill
-  - Add the **Refill** command to the note and select the medication being refilled from the dropdown.
+  - Add the **Refill** command to the note and select the medication being refilled from the dropdown. Medications recorded without a dose aren't listed.
 ![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1730738011260-1730418267630-Screenshot2024-10-31at7.44.06PM.png-bad4d32a-a121-465b-a026-ddb034039e71?Expires=253370764800&Signature=eMXefoVEBl9aZTPhZUyp2cBvt-y-kh-U2~ii7aZqGUNPTZzZ17-Jw8noaBuE37mUWvoEbLUsot6dB-SoceRS0X1MUbwtc0NirZ8jIoBo15jS1-2rAFWXv82u94zBKZVqVFEPmf~9kKdD~r6zWwP-dqf5wLExXy4ptGMZvpSBHFOkio1n6MeMwvuv-n-S8~RVjfU1N9D2lFhdLg4IjYKKw2rklc~mb2T8MNQ1~xWyhpGxj-h02ouP1FhWxel8NNTL0Bcee~ku5dwUPffCLjxh9sxtB0NBP7XGzjsVEDoXstBe89Hm0jSOHLP2SMvwuJhLaJiIM2qwrPTC77MzMlHjAg__&Key-Pair-Id=K3NV4LZ47N8M46)
   - Alternatively, hover over the medication in the patient's Medications list and click Refill. If no note is open, a Chart Review note will be created.
 ![refill.png](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1730835419370-refill.png?Expires=253370764800&Signature=bS8m2b~Y3Y0IfLOo6plMb8jyxBZalXlmGxvRnPYTRnqloDyR0SjWcsDzUM9tbdvPl5A~wQxn4BwJ7UnmP0zsqBxFukW4t6ckUa5EGQk3Hdz5LBfVPBMpOXY4P8BFylgqCKsnu3wlSxi~J4VuEeyaBDLteT1zuKDbeYxcmEYDhCj3bqpdknOLAzWUVQGlNP8JfwkmkrVw-K3jNyy0KAy~xukrXxf55c47RcjZlORCslXAiX34elhbccUtfm5mZ5AR-VVloF1OyjcMYZuAkoGO5aGuTV8AAzy42hBFajCiupjWXZmS1YC4pjfY-KWwtoa37cctzPbUjkekASroybnzAg__&Key-Pair-Id=K3NV4LZ47N8M46)
   - **The Refill** command retrieves all the details from the previous order of the medication. Make any necessary adjustments if required.
+  - **Indications** works the same way as in the **Prescribe** command: search the patient's active conditions or ICD-10 codes and select up to two.
   - Complete the command by clicking **Review** and selecting the necessary action
     - **Sign & Send**: Prescription will be sent to the selected pharmacy
       - This will be the default if a pharmacy is added to the command
@@ -7286,7 +7304,7 @@ The Adjust Prescription command allows the user to adjust existing medications
 ![adjust.png](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1730835666546-adjust.png?Expires=253370764800&Signature=oEitpTbpBUDpQVVcHTT60camKvTdqbKrSiWO7AYSO4af639cPSnTuEmRhbyVUtv7eQMUMQJEqVURO~u7cv~teopsRcTa0QXDp7W617GWFIqQq5W1O3Z3WqWczXMsS1~XQk~FXaOEbDlM52O9ZdqGBg8OyYUnvgkXjxtzzDEShx0bzVqKG13LFSpHy627QiXH49iwqpMBb7eh0yKopB~bdSsiHca5fpSyFXQigukKf~cJUXTeTN5Va0rL4DZXvJjWPNH64vKTkK1dGjKd~0ac4FXRGNQefXSOhGASRCd3yPbLobm7aPyYW4FAguTBoDxIcyLvpbhx2GvbiMSgnpunMg__&Key-Pair-Id=K3NV4LZ47N8M46)
   - Update necessary fields:
     - **SIG** : Will automatically fill with SIG on previously sent prescription. Adjustments can be made, if needed
-    - **Click here to change medication or RX** : This will expand to the command to update additional fields. Previously prescribed information will populate, but they can be updated as needed. The medication can also be changed in this view as well.
+    - **Click here to change medication or RX** : This will expand to the command to update additional fields. Previously prescribed information will populate, but they can be updated as needed. The medication can also be changed in this view as well. Medications recorded without a dose can't be adjusted and aren't listed.
   - Complete the command by clicking **Review** and selecting the necessary action
     - **Sign & Send**: Prescription will be sent to the selected pharmacy
       - This will be the default if a pharmacy is added to the command
@@ -7301,6 +7319,7 @@ If **Sign** or **Print** are used to commit the command, the prescription can st
 # Stop Medication | Discontinuing a Medication
 Documenting the completion or cessation of historical medications is an important part of high quality charting.
   - Add the **Stop Medication** command to a note and select the medication or hover over the medication in the patient summary **Medications** list and click **Stop**.
+    - For a medication recorded without a dose, **Stop** is the only action on the **Medications** list.
   - Provide a **Rationale** or reason for stopping medication
   - Click **RECORD** to finalize and the medication will be removed from the patient summary
 # Compound Medications
@@ -7340,7 +7359,7 @@ Once a medication is sent a badge of the prescription status will display next t
 🟢 **Delivered**|  Final confirmation that the prescription was accepted by the pharmacy.  
 🔴 **Error**|  The transmission resulted in an error or was rejected by Surescripts or the pharmacy. Hover over the error badge on the Prescribe command for detailed information about the error.  
 🔴 **Canceled**|  The prescriber exited the signing window without signing the prescription.  
-If a prescription needs to be reissued, create a new command. For resend guidance and common error scenarios, see [Troubleshooting Prescription Errors in Canvas Medical](https://help.canvasmedical.com/articles/4d959e82-a9e3-488b-a61d-ced8d4504981-troubleshooting-prescription-errors).
+If a prescription needs to be reissued, create a new command. For resend guidance and common error scenarios, see [Troubleshooting](https://help.canvasmedical.com/articles/4252387326-troubleshooting-prescription-errors?lang=en)[ Prescription Errors in Canvas Medical](https://help.canvasmedical.com/articles/4d959e82-a9e3-488b-a61d-ced8d4504981-troubleshooting-prescription-errors).
 # References
 Due to the ever evolving nature of our product, recorded videos may be slightly out of date.
 [**Medication Statement**](https://www.loom.com/share/e236bb5166be4dd3ab2c2dc34262e418?sid=a4132ca3-403e-42da-b24c-51f8e183c831)
@@ -10286,6 +10305,7 @@ A: The user has multiple staff profiles in Canvas with the same email. Check the
 
 ----- BEGIN PAGE https://help.canvasmedical.com/articles/6989049547-how-to-sign-notes-in-canvas
 **Signing notes in Canvas** adds your formal provider signature to clinical documentation. This creates a clear audit trail and ensures you're meeting regulatory requirements—all while keeping your workflow smooth. We'll walk you through exactly how to sign notes, make amendments when needed, and track your signature history.
+**New to note states?** See [Understanding Note States in Canvas] for background on how notes move from open to locked to signed.
 ### Before You Begin
 **What you'll need:**
   - An open note that's ready to finalize
@@ -10354,7 +10374,7 @@ You sign your initial encounter note. Lab results come back—click **Amend** , 
 **I don't see a Sign button**
 Your note type might not require signatures. Look for a **Lock** button instead. If you think it should require a signature, check with your administrator about the note type configuration.
 **I can't sign this note**
-The note may have already been signed or you may not be the note creator if signature restrictions are enabled. The footer will indicate which user is authorized to sign the note, corresponding to the user assigned to it.
+The note may have already been signed or you may not be the note creator if signature restrictions are enabled. The footer will indicate which user is authorized to sign the note, corresponding to the user assigned to it. If Canvas refuses the signature, for example because the note was already signed in another tab, the reason shows as a red line at the end of the note header. Select the reload icon to clear the message and load the note as saved.
 ![image.png](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1766803738666-image.png?Expires=253370764800&Signature=DRxvRoU01Y1kFQ2BPZSPr20f6tWPKmmRFgOkjH0O7dBobHfANsCNpKGvvhdIlCObBfO1jbI~pU~GNWGnXiESzW3vMo9EpDsJ1hgBwl~Yo2-cQcfheZQ3TUKeODKHq7A2LLyQRwp8BPbKwx3cKor33mKeqXlKnFKTS~DS9afM3CCFgVc8fO3wtCL44Gk16nW1tDTZCV5xx5kjnlK8AL0Uu74GTRmzNLNyzsEsxfCiQtO7njfZyfy71WpojZFKwaAzH22LoDJZfy1MIUzK6yG6ZH09sI~zjC4U69~HcoVrcYR-4Yq9ZR92UMCh-L5zPibvV5YwkaRSa0nURI52esvQlg__&Key-Pair-Id=K3NV4LZ47N8M46)
 **The Sign button is grayed out**
 Some required fields might be missing or you may be restricted from signing the note. Look above the note log for message on why you cannot sign the note.
@@ -10372,6 +10392,9 @@ If signature restriction is enabled, you can't sign notes that other providers c
 Each time you sign, you get a fresh PDF — the previous ones will remain. You can access all versions through the **View PDF** links next to each sign event.
 **How long does signature history stay in the system?**
 Signature history is part of your legal medical record, so all signing and amendment events stay permanently. This supports compliance and audit requirements.
+### Related Articles
+  - [Understanding Note States in Canvas] — Learn how notes move through open, locked, and signed states
+  - [Configuring Note Signing Requirements] — Administrator guide for setting up which note types require signatures
 * * *
 **Keywords:** sign notes, amend signed note, signature history, note signing workflow, electronic signature, View PDF
 **Categories** : Clinical Documentation & Commands, Charting & Documentation, Workflows & Operations

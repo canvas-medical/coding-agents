@@ -1997,6 +1997,7 @@
     - Tips for Signing Notes
     - Troubleshooting
     - Frequently Asked Questions
+        - Related Articles
 - [Configuring Note Signing Requirements](https://help.canvasmedical.com/articles/5071031576-configuring-note-signing-requirements)
     - Before you begin
     - How to configure a note type to require signatures
