@@ -1721,6 +1721,7 @@ Canvas uses ID.me to confirm your identity before you are enrolled to send presc
   - A photo of your driver's license, state ID, passport, or passport card.
   - A smartphone with a camera and a web browser. ID.me texts you a link to take the photos.
   - The first name, last name, and date of birth on your Canvas staff record must match your ID.
+  - Verify from your practice's production Canvas instance, not a development, staging or sandbox environment. If you see a "SANDBOX MODE" banner from ID.me, you're in a test environment and the verification won't count.
 If you already have an ID.me account, you may only need to sign in and give permission to share your details.
 ## Step 1: Open Identity verification
   1. In Canvas, click the **menu** icon in the top left corner.
@@ -5795,15 +5796,17 @@ Saved Payment Methods, also known as "Card on File," allow patients and clinic s
 Managing appointments is a core function of any clinical workflow, and Canvas offers a comprehensive set of tools to help users streamline scheduling, manage provider availability, and deliver a seamless patient experience. This guide walks through appointment scheduling in Canvas, from basic methods to advanced features like telehealth support, timezone coordination, and appointment follow-up workflows.
 Canvas supports two primary methods for booking appointments:
   - **Schedule View** – For quick, calendar-based booking.
-  - **Patient Chart** – Ideal for follow-up visits directly from the patient's record.
+  - **Patient Chart or Profile** – Ideal for follow-up visits directly from the patient's record.
 Both methods are designed to provide flexibility and efficiency, ensuring appointments can be booked in a manner that best suits the workflow.
 # User's Guide
 ## Scheduling Appointments
-Users can schedule appointments directly from the Schedule View or from the patient's chart, offering flexibility and convenience depending on the workflows.
+Users can schedule appointments directly from the Schedule View or from the patient's chart or profile, offering flexibility and convenience depending on the workflows.
   1. The scheduling modal can be opened in various ways
      - From the schedule view:
        - **Click and drag** on the desired time slot for the selected provider
-       - Use the **Calendar button** from either the schedule view or within the patient chart
+       - Use the **Calendar button** on the schedule view
+     - From the patient's record:
+       - Use the **Calendar button** in the patient header on the patient's **Chart** or **Profile** tab
   2. Complete appointment details on the left side of the scheduling modal
      - **Patient** : The name of the patient scheduled for the appointment.
        - From the schedule view, the patient can be searched by:
@@ -5813,7 +5816,7 @@ Users can schedule appointments directly from the Schedule View or from the pati
          - Email address
 If the patient's name disappears after selecting their name, the patient is inactive
 ![2024-11-12_21-07-58 \(1\).gif](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1731463981499-2024-11-12_21-07-58%25281%2529.gif?Expires=253370764800&Signature=G-s8RedLcwS81bQfGv5ln6mda9-rrbXG1br6lG6T-pKViR2iQEuExqh17vLWfEAUHPl-kan0hi-rOqfNzGsuf59z-gIUCRjJG7loV7Syr4GDlLWN4-FG~qRgxqtfDeNNvhZ~T7BKX6ave9ioh~tGv-eGDMHpfQ4mS3dw6TTEdF6GCjXQIa9cii3P4xhUUnMMzZ9z3o-qEdJK78Bi9xLKxEmlwzhHbGXsiEtGB93~hCX8a~DVzJ1FZg65EEtBjG5GAmkk3T-GwBLeMT7r12OzMQ1kCQvvR-emREam7fmJ7nl5axFLSvSV1kQfp~n2imx9DcCp4~9tU5M9P3bM6yI4Lw__&Key-Pair-Id=K3NV4LZ47N8M46)
-       - From the patient's chart, the patient's name will auto populate and cannot be modified
+       - From the patient's chart or profile, the patient's name will auto populate and cannot be modified
      - **Provider(s)** : Provider(s) that will be overseeing the visit. Up to 3 providers can be selected.
        - If a provider is booking the appointment, their name will be auto-filled.
        - If a non-clinical staff member is scheduling the appointment via the calendar button, the field will be blank for flexibility.
@@ -5825,7 +5828,7 @@ If the patient's name disappears after selecting their name, the patient is inac
          - If a provider is booking, their primary practice location will auto-populate as the location
          - If a non-clinical staff member is booking the appointment, locations will auto-populate to the filtered location
            - If the scheduled view is filtered to **All Locations** the practice location field will be empty and require a selection
-       - From the patient's chart
+       - From the patient's chart or profile
          - The provider location will be blank regardless of who's scheduling and will require a selection
      - **Visit Type** : Make appropriate visit selection from the dropdown.
 Review [**Creating Note Types and Other Events**](https://canvas-medical.help.usepylon.com/articles/6785045644-appointment-event-note-types) to learn more about creating visit types
@@ -5872,9 +5875,9 @@ This feature in only available when **ALLOW_DOUBLE_BOOKING** is enabled under **
      - Appointment times will show in 15 minute durations but times can be changed using free text in the **Time** field.
 ![2024-11-11_18-03-07.png](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1731366219341-2024-11-11_18-03-07.png?Expires=253370764800&Signature=sotUHEFognZ551pwfb3IbBV-D5soml1cANjYsT~5SODZh-6DJR4hKosjtcVR9O9zH5UBbKapVatNWR3cKgoPdcJc4maFV0Gi2bqYBOkHTebU6MaAr5j0NC6HNzGEbtnmhiiM55L2leMowaQZiQKwTzUdqzcVu~47tLeJeGV2wlyT67DTLcEDrgweNdPec531nGkZdCVv-6OFmWnYjXUFNnrQHGC9hWXbvo3H6I62vhFmx-kW2rjI6RX6t1~X3-VG9NtguHDnE-Bg6nShkk7CxUTasAVKNe82mO3bltAuqQC4okxxHlCYHi30yiYuNizTbzuHsHtv29HfEmxnTt8vTw__&Key-Pair-Id=K3NV4LZ47N8M46)
 ## Scheduling Other Events
-Canvas enables scheduling non-patient events, such as meetings, travel time, and administrative tasks, directly within the scheduling modal, accessible from the patient chart or home scheduling view.
+Canvas enables scheduling non-patient events, such as meetings, travel time, and administrative tasks, directly within the scheduling modal, accessible from the patient chart, the patient profile, or the home scheduling view.
 ### Scheduling an Event
-  1. Open the scheduling modal either using click and drag on the schedule view or clicking the calendar icon on the schedule view or within a patient chart.
+  1. Open the scheduling modal either using click and drag on the schedule view or clicking the calendar icon on the schedule view or in the patient header on the patient's **Chart** or **Profile** tab.
   2. Click the **Other Events** tab in the modal
   3. Complete event information on the left of the modal
      - **Patient** : Connect the event to a patient. This is an **optional** field.
@@ -6058,6 +6061,7 @@ Follow up appointments are triggered by adding the **Follow Up** command to a ch
 ![2025-06-11_11-39-34.png](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1749656411166-2025-06-11_11-39-34.png?Expires=253370764800&Signature=Xq0KJJso2ncQ3B~1ZI8t6ocicZ18yb9pCzjqq0Wjsdqcp73kvHpFeCiUBCeu5AH1~acQiJFe5YWYTwT0ljasyLcRQC~gvvCoUdlg-UyTwSxzeGddSDCjUnahY65WDj-ssyrCNGNHAdIdxDIt4wSKtuwo7D6TutBvCcJ8qQwS~5u3N2ujm-TGhJuzo~6VH3AzZehym4f-vQ2sRedSoqiVqfK3ti5C2abV3kh8zrBoKjwzRKOMlnJp53rfaqMMRMMkNVK8LM2ZNpCSiE8lUUhRgjVO9o7wixB1IPViqxZh~9bOrkPnGOwXOGKujnGnSoJ7U4uI9Z3h7jFB0rKgh7oO2A__&Key-Pair-Id=K3NV4LZ47N8M46)
   - Click **Record**
     - A numbered badge will appear on the scheduling icon in the patient chart.
+    - The scheduling icon also appears on the patient's **Profile** tab. If you open the Profile tab directly without visiting the chart first, the badge may not show there, but clicking the icon still opens the scheduling modal.
 ![2025-06-11_11-26-02.png](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1749655575355-2025-06-11_11-26-02.png?Expires=253370764800&Signature=PMYIl09NEqv8INdRd875hznjdTSIHjzdkXlOZQoF-ij~OIgjLwZrWrcNB1qDSRbA68bURAeOzXs-Hr9kBoWo0V2qWgIGPN4gY8pGTDOeNjrhD7E8sXms6eE4oppdFO3qXMJ-kkZydRJocs3MsnmZZpWBMwRbmnoVjt8M6wDxj9oHFXFwBvdaTB0-LOOweBex0YrWeS2iOGekH4Bt5XYVX~w4q296ERenOzAuheX0YfrFMr4qoSxNE3WLtw76AWIdQOVkRwM6eHKMa8kaPgCbQ2QzP53LyGC1D7DXO~nRsP8WO4w2c5WSQupVsrRALXeJG6DsY1rjjwxiscC4MnR59g__&Key-Pair-Id=K3NV4LZ47N8M46)
   - Click the calendar icon to view follow-up appointments in the **Choose an Appointment** modal which include:
     - **Details** : Pulled from the **follow up** command. Includes date the follow up should be around and comments
@@ -6146,7 +6150,7 @@ Section| What it controls| Learn more
 **Patient App**  
  _9 settings_|  Whether the patient portal is enabled at all, which pages appear in it (messaging, payments, labs, contact), email-only portal accounts, patient document uploads, the banner on the portal login page, and which lab and imaging orders patients can download requisitions for from a plugin's link (`PATIENT_PORTAL_REQUISITION_ORDER_STATES`: open orders only by default, or open and completed orders).| [Managing the Canvas Patient Portal](https://help.canvasmedical.com/articles/7348270931-managing-the-patient-portal)  
 **Registration**  
- _5 settings_|  Preferred patient timezone, patient consents, the metadata section on the registration page, a free-text last known location for unhoused patients, and whether the Canvas Remote QR modal opens by default when adding a coverage.| [Custom Profile Fields & Patient Metadata](https://help.canvasmedical.com/articles/4551334461-patient-metadata), [Managing Consents](https://help.canvasmedical.com/articles/8144965836-manging-patient-consents), [Patient Profile](https://help.canvasmedical.com/articles/8802451810-patient-demographics)  
+ _6 settings_|  Preferred patient timezone, patient consents, the metadata section on the registration page, a free-text last known location for unhoused patients, whether the Canvas Remote QR modal opens by default when adding a coverage, and whether coverages require a payer address and phone. `REQUIRE_COVERAGE_PAYER_ADDRESS_AND_PHONE` is off by default. When turned on, the coverage modal no longer offers **Not Provided / Not sure** for the payer address and phone, so staff must pick one of the payer's addresses and phones or add a new one, including when editing an existing coverage. A new address or phone is saved on the payer, so it is entered once per payer. Coverages on the self-pay (**Patient**) payer are exempt, and coverages received through integrations are still accepted without them. Turn it on if you send lab orders through Health Gorilla, which need a payer address.| [Custom Profile Fields & Patient Metadata](https://help.canvasmedical.com/articles/4551334461-patient-metadata), [Managing Consents](https://help.canvasmedical.com/articles/8144965836-manging-patient-consents), [Patient Profile](https://help.canvasmedical.com/articles/8802451810-patient-demographics), [Coverages](https://help.canvasmedical.com/articles/5877696655-patient-coverages)  
 **Reporting**  
  _1 setting_|  The comma-separated list of email addresses that staff reports are sent to.| [Managing Canvas Staff Activity Report Recipients](https://help.canvasmedical.com/articles/7808408736-managing-canvas-staff-activity-report-recipients)  
 **Sfax Configuration**  
@@ -8529,6 +8533,7 @@ There are two options for uploading insurance card images: either upload an imag
   - **Claim Submission Address** & **Phone Number** :
     - If set to **Not Provided/Not Sure** , Canvas auto-creates a task for follow-up.
     - Manually added entries are saved for future use when adding the same coverage to additional patient profiles
+    - If your organization requires a payer address and phone, **Not Provided/Not Sure** is not offered. Pick one of the payer's addresses and phone numbers or add a new one, including when updating an existing coverage. Self-pay (**Patient**) coverages are exempt. See **Required Payer Address and Phone** under Configuration & Set Up.
 ![screenshot-202504220649.jpg](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1745327344780-screenshot-202504220649.jpg?Expires=253370764800&Signature=lAtt6YmKde2PsTYVLwz07wKqQRDMXnRboIoLDRjWOk7qgN7lx1OinSIsaqwtowkMKP4yw1A2WTg~xN-cgfoQ7UsS-99cEOwp-WfaXNMOYrwcLeiwC6bPrdrXyssKt5blBEKdJMNytytsoYPBPHFV0iXpTDPHyU0Jfnd8F4nF6TmCKni0BsVu9eVdoGfC2rvBR7AxgzMAKUm40-p4WE9tcXDBl7ALt3TutP8e5STGKqsRjU6JHvIOMPrBE4xn2Zqi3Ewb~~z6Aj0CxFWebNSex6QuK2YqX8ZT49NVtSFO7O39WUkKWmoe269-rXsUW1MEu56LAJi6isC0dIXT3P530Q__&Key-Pair-Id=K3NV4LZ47N8M46)
 Missing address or phone data may cause lab order or prescription errors.
 ## Adding a Subscriber
@@ -8692,6 +8697,14 @@ Some insurers process their submissions through alternate payers or accept ERAs 
     - Locate the **Accept remittances from** field
     - Select the payer(s) the coverage can accept remittances from in the dropdown
   - Save your changes
+### Required Payer Address and Phone
+Organizations can require a payer address and phone number on coverages that staff add or update in Canvas. Lab orders sent through Health Gorilla need a payer address, so turn this on if your organization orders labs through Health Gorilla.
+  - Go to **Settings**
+  - Click **Constance: Config**
+  - Find the `REQUIRE_COVERAGE_PAYER_ADDRESS_AND_PHONE` setting in the **Registration** section.
+    - **FALSE** _(default)_ : Users can choose **Not Provided/Not Sure** for the claim submission address and phone number.
+    - **TRUE** : **Not Provided/Not Sure** is removed. Users must pick one of the payer's addresses and phone numbers or add a new one, including when updating an existing coverage. A new address or phone number is saved on the payer, so it only needs to be entered once per payer. Coverages on the self-pay (**Patient**) payer are exempt, and coverages received through integrations are still accepted without them.
+![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F59bbd3c1-d9d6-404b-96b1-d8b6be2e54f3-68747470733a2f2f63616e7661732d6a616e75732e73332e616d617a6f6e6177732e636f6d2f73637265656e73686f74732f38333966393465643839636234653162393363646439383235353563383930662f6f6e5f626c6f636b65642e706e673f582d416d7a2d416c676f726974686d3d415753342d484d41432d53484132353626582d416d7a2d43726564656e7469616c3d414b494151423753494452374d3459554f465051253246323032363132303225324675732d656173742d322532467333253246617773345f7265717565737426582d416d7a2d446174653d3230323631323032543130303234345a26582d416d7a2d457870697265733d36303438303026582d416d7a2d5369676e6564486561646572733d686f737426582d416d7a2d5369676e61747572653d37636331343531346237623638363230366435356539346635343537653663663637653863316331396636306533616638626139663732626230663266623636?Expires=253370764800&Signature=BapgPhKc3pmyIcU2rI5a8RqXcpJi5tzfEGjBft8aujQK-vQwlRMEX0WtFke~30TtTl01F4~leqTd2yCFa5gYz9Unt9s251gRa3yMXMIB8r5SXB5wJj9Y6yVgd2IPEfWkyRQ4XV5izBCo4pUmZ46u5pMkpDXKgF-hIc5tEg6ZoZQfTwEh-M21rKVQqgkw9OI0nhVYReYW4L7WVdILDtUv4drq4IwtKnbBF0uY~q8DNSNh4Uw5TMcKklRq8GWn39WRJbK2DRRy1dxcBNKSmDyVQnnIcTMXIBvQxmrnxXiLiXra0li4ZmP0GNg334~eo7Xt8F98ZidqJHnh~NTnh8cl7A__&Key-Pair-Id=K3NV4LZ47N8M46)
 ### Image Upload Settings
 Organizations can opt to use Canvas Remote for processing insurance card images. Admins can toggle this setting based on organizational preference for image capture methods
   - Go to **Settings**
@@ -11099,6 +11112,7 @@ A: Reports typically take 1-5 minutes to generate.
 ----- BEGIN PAGE https://help.canvasmedical.com/articles/7242198818-verifying-prescriber-identity-with-id-me-administrators
 Prescribers at your practice confirm their identity with ID.me before they are enrolled to send prescriptions. For the prescriber's enrollment steps, see [Verifying Your Identity with ID.me: Step-by-Step Guide for Prescribers](/articles/2418476962).
 ## Before you begin
+  - Verify from your practice's production Canvas instance, not a development, staging or sandbox environment. If you see a "SANDBOX MODE" banner from ID.me, you're in a test environment and the verification won't count.
   - Make sure identity verification is enabled. If prescribers don't see **Identity verification** in the left hand menu, contact Canvas support.
   - Only staff with the **EPCS Administrator** role see the list of prescribers and their verification status. Give this role only to the people who manage prescriber enrollment.
 ## Update staff profiles with names and birth dates

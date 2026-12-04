@@ -763,6 +763,7 @@
         - Adding a New Insurer
         - Modifying or Inactivating an Insurer
         - Configuring Alternate Payers for Submissions and ERA Retrieval
+        - Required Payer Address and Phone
         - Image Upload Settings
     - Related Resources
 - [Patient Profile](https://help.canvasmedical.com/articles/8802451810-patient-demographics)
