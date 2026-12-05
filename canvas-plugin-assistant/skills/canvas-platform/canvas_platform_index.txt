@@ -1427,6 +1427,7 @@
         - Updating Google Delivered Planned Reports
         - Validating your SQL Query
         - Manually Running Google Delivered Planned Reports
+    - Troubleshooting: A Report Stops Updating Because the Spreadsheet Is Full
 - [Key Performance Indicators](https://help.canvasmedical.com/articles/4388376289-key-performance-indicators)
     - Step by Step
     - Revenue

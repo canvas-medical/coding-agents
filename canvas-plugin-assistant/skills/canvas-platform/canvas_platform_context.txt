@@ -11213,6 +11213,17 @@ A custom SQL query must be a `SELECT`, `WITH`, or `VALUES` query. If a custom SQ
 ### Manually Running Google Delivered Planned Reports
 The reports will run based on the schedule you set. If you need to run a report outside of that schedule, click the checkbox on the report, or reports, use the action dropdown, select `Run selected reports now`, and click `Go`. A banner at the top will appear with the status of the report, including any errors preventing it from running.
 ![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1730574525374-JessScreenshotfromGoogleChromeon2024-11-024%25402x.jpg?Expires=253370764800&Signature=jqZ7uFbPqWbsEARI7BU7uhyCAHCZ2HnQ8muxFjvP88OD~WElEhVIswoS4wYn~K8gtvx5UFgr-EkkEGSYTb9QhMdqleL05gf9GnWEAC~BbmeCOjReR6uA4c2qe6rABNhPcrpv7iajGyMvkwqVMC5j1HUIUvL8ovCInNIlAGb0fKvD4VVxDXD-57Tm5xTpIPC-hm5Mx8pQ8CCdm5SpUo5mJUvBCyGRI0Ti3lS~BG07eOpk5kt665SKuAnRWwpplhB9eMCOah9WYRrS7eqCDwh790XeKh8mxuEhzapgWuq8QB5X20y8yZhmcuok6P7ezKKXojAZ0KUTKc~6zLn4N-jx6Q__&Key-Pair-Id=K3NV4LZ47N8M46)
+## Troubleshooting: A Report Stops Updating Because the Spreadsheet Is Full
+Google Sheets allows a maximum of 20 million cells per spreadsheet. A report with **Data management** set to create a new tab each time it runs adds a full tab on every run, so its spreadsheet grows until it reaches that limit.
+Once the spreadsheet is full, the report can no longer add data to it. No new tab appears after a scheduled run, and the alert email stops arriving. Canvas does not show an error in Settings when this happens, so a report that creates a new tab each run and has quietly stopped updating has most likely reached the limit.
+Canvas Support can confirm the cause. For a full spreadsheet, the error recorded for the report is one of these:
+  - `the spreadsheet <ID> is at Google Sheets' cell limit. Delete old tabs from it, or point the report at a new spreadsheet.`
+  - `This action would increase the number of cells in the workbook above the limit of 20000000 cells`
+To get the report running again, choose one of the following:
+  - **Delete old tabs.** Open the report's spreadsheet and delete the tabs you no longer need. To keep the older data, first copy those tabs into a separate archive spreadsheet (right-click the tab, **Copy to** > **Existing spreadsheet**), then delete them from the report's spreadsheet. The report resumes on its next scheduled run, or right away with `Run selected reports now`.
+  - **Start a new spreadsheet.** Create a new sheet following the steps in Adding Google Delivered Planned Reports, share it with both Canvas service accounts as **Editor** , and paste the new ID into the report's **Google Spreadsheet ID** field. If the report's settings are read-only for you, send the new sheet's link to Canvas Support and we'll update the report.
+  - **Update the same tab.** If you only need the latest results and not a history of every run, change **Data management** to update the same tab each time. The spreadsheet then stays about the same size. Make room with one of the options above first if the spreadsheet is already full.
+To prevent this, check spreadsheets for reports that create a new tab daily every few months, and delete or archive tabs you no longer need.
 ----- END PAGE https://help.canvasmedical.com/articles/7316720617-scheduled-reports
 
 
