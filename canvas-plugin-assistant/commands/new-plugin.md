@@ -19,21 +19,17 @@ uv run python "${CLAUDE_PLUGIN_ROOT}/scripts/validate_cpa_environment.py" --plug
 
 **If the script exits with an error:** STOP and show the user the error message. Do NOT proceed.
 
-**If validation passes:** The output will indicate whether this is a new plugin creation or continuing implementation.
+**If validation passes:** The output will indicate whether this is a new plugin creation or continuing implementation. The output's `CPA_WORKSPACE_DIR=` and `CPA_PLUGIN_DIR=` lines are the folders to work in. When those variables are unset in the shell (the script inferred them from the working directory), use the printed paths wherever this command writes `$CPA_WORKSPACE_DIR` or `$CPA_PLUGIN_DIR`.
 
 ### Step 2: Determine Workflow Phase
 
-Check whether this is a new plugin creation or continuing implementation:
+Check whether this is a new plugin creation or continuing implementation by reading the `CPA_PLUGIN_DIR=` line the script printed in Step 1.
 
-```bash
-echo "CPA_PLUGIN_DIR: $CPA_PLUGIN_DIR"
-```
-
-**If CPA_PLUGIN_DIR is NOT set or empty:**
+**If CPA_PLUGIN_DIR is empty:**
 - This is a **new plugin creation**
 - Continue to **Phase 1: Gather Requirements** below
 
-**If CPA_PLUGIN_DIR IS set:**
+**If CPA_PLUGIN_DIR is a path** (set, or inferred because Claude is working inside a plugin folder):
 - This is **continuing implementation** after scaffolding
 - Change to the plugin directory and skip to **Phase 3: Implementation** below
 
@@ -48,24 +44,24 @@ echo "Continuing implementation for: $(basename "$CPA_PLUGIN_DIR")"
 
 This command handles three scenarios:
 
-1. **New Plugin Creation** (CPA_PLUGIN_DIR not set):
+1. **New Plugin Creation** (CPA_PLUGIN_DIR empty):
    - Phase 1: Gather Requirements
    - Phase 2: Scaffold Plugin Structure
-   - Then STOP and instruct user to set CPA_PLUGIN_DIR
+   - Then continue in the plugin folder, with no restart
 
-2. **Continue Implementation** (CPA_PLUGIN_DIR is set, user chooses "Continue implementation"):
+2. **Continue Implementation** (CPA_PLUGIN_DIR is a path, user chooses "Continue implementation"):
    - Skip directly to Phase 3: Implementation
 
-3. **Update Existing Plugin** (CPA_PLUGIN_DIR is set, user chooses "Update existing plugin"):
+3. **Update Existing Plugin** (CPA_PLUGIN_DIR is a path, user chooses "Update existing plugin"):
    - Skip directly to Phase 3: Update Mode
 
 ---
 
-Use the **plugin-brainstorm** agent for the full workflow from spec to deployment, or in **update mode** for modifying existing plugins.
+Use the **plugin-brainstorm** agent for the full workflow from spec to deployment, or in **update mode** for modifying existing plugins. Pass it the `CPA_WORKSPACE_DIR` and `CPA_PLUGIN_DIR` paths from Step 1.
 
 ### Phase 1: Gather Requirements
 
-**Only run this phase if CPA_PLUGIN_DIR is NOT set (new plugin creation).**
+**Only run this phase if CPA_PLUGIN_DIR is empty (new plugin creation).**
 
 #### Gate: Choose the publishing organization
 
@@ -118,7 +114,7 @@ If `$CPA_WORKSPACE_DIR/.cpa-workflow-artifacts/plugin-spec.md` already exists, a
 
 ### Phase 2: Scaffold Plugin (after user approves spec)
 
-**Only run this phase if CPA_PLUGIN_DIR is NOT set (new plugin creation).**
+**Only run this phase if CPA_PLUGIN_DIR is empty (new plugin creation).**
 
 **⚠️ CRITICAL: After the user approves the spec, you MUST run `canvas init` to create the plugin structure.**
 
@@ -318,30 +314,22 @@ Co-Authored-By: Claude <noreply@anthropic.com>"
 
 The commit stays local. `/cpa:deploy` pushes it to Canvas Platform.
 
-#### Step 7: Instruct User to Set CPA_PLUGIN_DIR
+#### Step 7: Continue in the Plugin Folder
 
-**STOP and tell the user:**
+Tell the user the plugin was scaffolded at `$CPA_WORKSPACE_DIR/{plugin_name}`, then move into it and re-run the environment check, which now infers the plugin folder:
 
+```bash
+cd "$CPA_WORKSPACE_DIR/{plugin_name}"
+uv run python "${CLAUDE_PLUGIN_ROOT}/scripts/validate_cpa_environment.py" --require-plugin-dir
 ```
-✓ Plugin scaffolded successfully!
 
-The plugin directory is: $CPA_WORKSPACE_DIR/{plugin_name}
-
-To continue with implementation, set CPA_PLUGIN_DIR and restart:
-
-1. /exit
-2. Run: export CPA_PLUGIN_DIR=$CPA_WORKSPACE_DIR/{plugin_name}
-3. Run: claude
-4. Run: /cpa:new-plugin (this will continue to Phase 3: Implementation)
-
-DO NOT PROCEED until the user has set CPA_PLUGIN_DIR and restarted Claude.
-```
+When it exits 0, continue to **Phase 3: Implementation** in this session, using its printed `CPA_PLUGIN_DIR` path. No restart is needed. When it exits 1, STOP and show the user the error.
 
 ---
 
-### Phase 3: Implementation or Update (when CPA_PLUGIN_DIR is set)
+### Phase 3: Implementation or Update (when CPA_PLUGIN_DIR is a path)
 
-**This phase runs when the user has already scaffolded the plugin and set CPA_PLUGIN_DIR.**
+**This phase runs when the plugin is already scaffolded and CPA_PLUGIN_DIR is known (set, or inferred from the working directory).**
 
 #### Step 1: Move .cpa-workflow-artifacts
 
@@ -446,4 +434,4 @@ This command is **step 2** in the Canvas Plugin Assistant workflow:
 /cpa:wrap-up          →  Final checklist before delivery
 ```
 
-After the user sets CPA_PLUGIN_DIR and restarts, guide them through implementation.
+Once the plugin folder is known (Step 7, or a later `/cpa:new-plugin` run from inside it), guide the user through implementation.
