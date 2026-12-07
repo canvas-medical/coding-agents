@@ -51,75 +51,26 @@ ls -la .claude/settings.local.json
 ### 2. Check CPA_RUNNING Environment Variable
 
 ```bash
-echo $CPA_RUNNING
+echo "${CPA_RUNNING:-<unset>}"
 ```
 
-- **If set to "1"**: Report "CPA_RUNNING is set correctly" and continue
-- **If not set or not "1"**: Report the issue:
-  ```
-  CPA_RUNNING must be set to "1" for Canvas Plugin Assistant to work.
+- **If unset or "1"**: Report "CPA is on" and continue. Unset means on.
+- **If anything else**: Report "CPA_RUNNING=[value] switches CPA commands off. Unset it, or set it to 1, to use CPA."
 
-  To start Claude with the correct environment:
-
-  export CPA_RUNNING=1
-  claude
-  ```
-  Then ask user to restart Claude with the correct environment.
-
-### 3. Check CPA_WORKSPACE_DIR Environment Variable
+### 3. Check the Workspace and Plugin Folders
 
 ```bash
-echo $CPA_WORKSPACE_DIR
-pwd
+uv run python "${CLAUDE_PLUGIN_ROOT}/scripts/validate_cpa_environment.py" --plugin-dir-optional
 ```
 
-- **If CPA_WORKSPACE_DIR matches current directory**: Report "CPA_WORKSPACE_DIR is set correctly: [value]" and continue
-- **If not set or doesn't match current directory**: Report the issue:
-  ```
-  CPA_WORKSPACE_DIR must be set to your current working directory.
+The script uses `CPA_WORKSPACE_DIR` and `CPA_PLUGIN_DIR` when they are set, and otherwise infers them from the working directory: the plugin is the nearest folder at or above it that holds `<package>/CANVAS_MANIFEST.json`, and the workspace is the folder above the plugin (or the working directory when there is no plugin).
 
-  To start Claude with the correct environment, navigate to your workspace directory and run:
+- **If it exits 0**: Report its `CPA_WORKSPACE_DIR=` and `CPA_PLUGIN_DIR=` lines, and say which were inferred. An empty `CPA_PLUGIN_DIR` means ready for a new plugin. Nothing needs to be exported and Claude does not need a restart.
+- **If it exits 1**: Report the error it printed.
 
-  export CPA_WORKSPACE_DIR=$(pwd)
-  export CPA_RUNNING=1
-  claude
-  ```
-  Then ask user to restart Claude with the correct environment.
+To work on a different plugin, run CPA commands from inside that plugin's folder, or export `CPA_PLUGIN_DIR` before starting Claude.
 
-### 4. Check CPA_PLUGIN_DIR Environment Variable
-
-```bash
-echo $CPA_PLUGIN_DIR
-# List non-hidden subdirectories
-find . -mindepth 1 -maxdepth 1 -type d -not -name '.*' | sed 's|^\./||'
-```
-
-**Validation logic:**
-
-- **If CPA_PLUGIN_DIR is set**:
-  - Check if it's a subdirectory of CPA_WORKSPACE_DIR: `[[ "$CPA_PLUGIN_DIR" == "$CPA_WORKSPACE_DIR"/* ]]`
-  - Check if the directory exists: `[ -d "$CPA_PLUGIN_DIR" ]`
-  - **If valid**: Report "CPA_PLUGIN_DIR is set to: [value]"
-  - **If invalid**: Report error:
-    ```
-    CPA_PLUGIN_DIR is set but invalid.
-
-    It must be a subdirectory of CPA_WORKSPACE_DIR and must exist.
-
-    Current value: $CPA_PLUGIN_DIR
-    Expected parent: $CPA_WORKSPACE_DIR
-
-    To fix:
-    - To work on a new plugin: unset CPA_PLUGIN_DIR
-    - To work on an existing plugin: export CPA_PLUGIN_DIR=$CPA_WORKSPACE_DIR/[plugin-name]
-    ```
-
-- **If CPA_PLUGIN_DIR is not set or empty**:
-  - List subdirectories (non-hidden)
-  - **If no subdirectories exist**: Report "CPA_PLUGIN_DIR is empty (ready for new plugin)"
-  - **If subdirectories exist**: Report "CPA_PLUGIN_DIR is empty. Existing plugins found: [list]. To work on a plugin, set: export CPA_PLUGIN_DIR=$CPA_WORKSPACE_DIR/[plugin-name]"
-
-### 5. Check for `git`
+### 4. Check for `git`
 
 ```bash
 which git
@@ -132,7 +83,7 @@ which git
   ```
   Then ask user to install it and re-run `/cpa:check-setup` after.
 
-### 6. Check for `uv`
+### 5. Check for `uv`
 
 ```bash
 which uv
@@ -145,7 +96,7 @@ which uv
   ```
   Then ask user to run the command and re-run `/cpa:check-setup` after.
 
-### 7. Check for `unbuffer`
+### 6. Check for `unbuffer`
 
 ```bash
 which unbuffer
@@ -159,7 +110,7 @@ which unbuffer
   (unbuffer is part of the expect package)
   Then ask user to run the command and re-run `/cpa:check-setup` after.
 
-### 8. Check for Canvas CLI
+### 7. Check for Canvas CLI
 
 ```bash
 uv run --with 'canvas>=1.2.0' canvas --version
@@ -170,7 +121,7 @@ uv run --with 'canvas>=1.2.0' canvas --version
 - **If works**: Report the Canvas CLI version
 - **If fails**: Note that Canvas CLI will be installed when creating a plugin (it's a dependency)
 
-### 9. Check Canvas Platform sign-in
+### 8. Check Canvas Platform sign-in
 
 ```bash
 uv run --with 'canvas>=1.2.0' python "${CLAUDE_PLUGIN_ROOT}/scripts/platform_session.py" whoami
@@ -178,13 +129,13 @@ uv run --with 'canvas>=1.2.0' python "${CLAUDE_PLUGIN_ROOT}/scripts/platform_ses
 ```
 
 - **If `whoami` passes**: Report the Platform host and email from its "Signed in to <url> as <email>" line, each publishing organization with its plugin prefix, and the instances you can deploy to
-  - **If `publishers` exits non-zero while `whoami` passes (signed in, no publishing organization)**: This is a blocking issue for creating plugins, because `/cpa:new-plugin` stops without a publishing organization. Report it in the failures summary (step 12) and not as "Environment ready!", and tell the user an organization admin must grant the Plugin developer role. `/cpa:deploy` and `/cpa:deploy-lite` push plugin code on every deploy, so they need the same role
+  - **If `publishers` exits non-zero while `whoami` passes (signed in, no publishing organization)**: This is a blocking issue for creating plugins, because `/cpa:new-plugin` stops without a publishing organization. Report it in the failures summary (step 11) and not as "Environment ready!", and tell the user an organization admin must grant the Plugin developer role. `/cpa:deploy` and `/cpa:deploy-lite` push plugin code on every deploy, so they need the same role
 - **If it fails**: Show its message and ask the user to run this in their own terminal (it opens a browser to sign in), then re-run `/cpa:check-setup`. Do not run `canvas login` yourself:
   ```bash
   uv run --with 'canvas>=1.2.0' canvas login
   ```
 
-### 10. Check Canvas Platform instances (optional)
+### 9. Check Canvas Platform instances (optional)
 
 ```bash
 uv run --with 'canvas>=1.2.0' python "${CLAUDE_PLUGIN_ROOT}/scripts/platform_session.py" instances
@@ -196,7 +147,7 @@ Each line is `<slug> test_instance=<true|false> production=<true|false> logs=<tr
 - **If no line has `test_instance=true`**: Report a note only: a Deploy manager or Organization admin designates a test instance on the instance's Plugin management tab in Canvas Platform. This is not a failure.
 - **If it exits non-zero**: Report a note only, with its message. This is not a failure.
 
-### 11. Check Claude Model
+### 10. Check Claude Model
 
 Identify which Claude model you are currently running (you know this from your system context).
 
@@ -211,7 +162,7 @@ Identify which Claude model you are currently running (you know this from your s
   To switch, use the /model command or update your .claude/settings.json file to set "model": "opus".
   ```
 
-### 12. Report Results
+### 11. Report Results
 
 If all checks pass, report:
 
@@ -233,8 +184,8 @@ If all checks pass, report:
 You're ready to start building Canvas plugins.
 
 Next step:
-- To create a new plugin: Ensure CPA_PLUGIN_DIR is empty and you are signed in to Canvas Platform, then run /cpa:new-plugin
-- To work on an existing plugin: Set CPA_PLUGIN_DIR to the plugin directory
+- To create a new plugin: Run /cpa:new-plugin from your workspace folder (outside any plugin) while signed in to Canvas Platform
+- To work on an existing plugin: Run CPA commands from inside the plugin's folder
 ```
 
 If any checks fail, including a signed-in person with no publishing organization, summarize what needs to be fixed before proceeding and provide clear instructions. Do not print "Environment ready!" in that case.

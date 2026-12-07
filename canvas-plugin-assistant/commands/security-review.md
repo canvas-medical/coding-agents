@@ -19,7 +19,7 @@ uv run python "${CLAUDE_PLUGIN_ROOT}/scripts/validate_cpa_environment.py" --requ
 
 **If the script exits with an error:** STOP and show the user the error message. Do NOT proceed.
 
-**If validation passes:** Continue with the steps below.
+**If validation passes:** Continue with the steps below. The output's `CPA_WORKSPACE_DIR=` and `CPA_PLUGIN_DIR=` lines are the folders to work in. When those variables are unset in the shell (the script inferred them from the working directory), use the printed paths wherever this command writes `$CPA_WORKSPACE_DIR` or `$CPA_PLUGIN_DIR`.
 
 ```bash
 cd "$CPA_PLUGIN_DIR"
