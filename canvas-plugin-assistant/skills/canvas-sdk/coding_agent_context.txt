@@ -2041,20 +2041,22 @@ Command field | Helper
 Prescribe / MedicationStatement / Refill / AdjustPrescription medication (`fdb_code`, `new_fdb_code`) | [Searching for medications](/sdk/utils/#searching-for-medications) (Ontologies)  
 Allergy allergen | [Searching for allergens](/sdk/utils/#searching-for-allergens) (Ontologies)  
 Assess and Diagnose ICD-10 codes (`icd10_code`) | [Looking up clinical codes](/sdk/utils/#looking-up-clinical-codes) (Ontologies)  
+Prescribe / Refill / AdjustPrescription indications (`icd10_codes`) | [Looking up clinical codes](/sdk/utils/#looking-up-clinical-codes) (Ontologies)  
 Family History, Surgical History, Instruct concepts | [Searching clinical concepts](/sdk/utils/#searching-clinical-concepts) (Ontologies)  
 Prescribe pharmacy (`pharmacy`) | [Searching for pharmacies](/sdk/utils/#searching-for-pharmacies) (Pharmacy)  
 ImagingOrder image code | [Searching for imaging codes](/sdk/utils/#searching-for-imaging-codes) (Science)  
 Refer / ImagingOrder / care-team service providers (including imaging centers) | [Searching for contacts and service providers](/sdk/utils/#searching-for-contacts-and-service-providers) (Science)  
-For example, the UI autocompletes a diagnosis; a plugin searches ICD-10 and passes the code it finds:
+For example, the UI autocompletes a diagnosis; a plugin searches ICD-10 and passes the code it finds. Passing today's `date` returns only codes that are current today, so the plugin doesn't pick a retired one:
     ```python
     import json
+    from datetime import date
     from urllib.parse import urlencode
     from canvas_sdk.utils.http import ontologies_http
     from canvas_sdk.commands import AssessCommand
     response = ontologies_http.get(
-        f"/icd/condition/?{urlencode({'search': 'type 2 diabetes'})}"
+        f"/icd/condition/?{urlencode({'search': 'type 2 diabetes', 'date': date.today().isoformat()})}"
     )
-    first = json.loads(response.text)[0]
+    first = json.loads(response.text)["results"][0]
     assess = AssessCommand(
         note_uuid="8f4b1e2c-9a3d-4c7e-b1f6-2d5a8c0e3b47",
         icd10_code=first["icd10_code"],
@@ -2072,7 +2074,7 @@ A single command often draws on more than one source. A Prescribe command, for i
     prescribe = PrescribeCommand(
         note_uuid="8f4b1e2c-9a3d-4c7e-b1f6-2d5a8c0e3b47",
         fdb_code=fdb_code,               # utils: medication search
-        icd10_codes=["E119"],            # from the patient's active conditions
+        icd10_codes=["E119"],            # utils: ICD-10 search, or an active condition's code
         pharmacy=ncpdp_id,               # utils: pharmacy search
         prescriber_id=staff.id,          # data module: Staff reference table
         substitutions=PrescribeCommand.Substitutions.ALLOWED,  # enum
@@ -2086,6 +2088,7 @@ Check | Helper
 ---|---  
 Drug–allergy | [Screening for drug–allergy interactions](/sdk/utils/#screening-for-drugallergy-interactions) (Ontologies)  
 Drug–drug | [Screening for drug–drug interactions](/sdk/utils/#screening-for-drugdrug-interactions) (Ontologies)  
+To screen a medication whose dose you don't know, such as one a patient reports on an intake form, [search routed medications](/sdk/utils/#get-fdbrouted-medication--search-dose-agnostic-medications) and send the routed medication's id with the `FDB_ROUTED_MED` coding type. A routed medication id isn't an FDB code, so don't pass it as a command's `fdb_code`.
 This is opt-in: only add it if your workflow charts medications programmatically and you want to reproduce the interaction warnings a provider would see in the UI.
 ##  Tips 
   - **Check the field description first.** Each command field in the [Commands reference](/sdk/commands/#commands) says whether it wants a code, an id, or an enum — and links to the data module or utils endpoint that supplies it.
@@ -3458,6 +3461,29 @@ A pipeline signs in as a [service account](/sdk/canvas_cli/#service-accounts-for
               CANVAS_PLATFORM_TOKEN: ${{ secrets.CANVAS_PLATFORM_TOKEN }}
     ```
 The commit on Canvas Platform is authored as the service account, and its message names the commit and path it came from (`Monorepo-Commit` and `Monorepo-Path`). Give each plugin its own job, or loop over the plugins a merge changed.
+##  Ship generated files and shared code 
+A snapshot holds the package as committed at HEAD, so a file reaches Canvas Platform only when it is committed. `canvas install` builds from your working tree instead, which picks up files that a build step writes into a package without committing them. Examples are shared modules a script copies into several plugin packages, and vendored or compiled output. When git ignores such files, a snapshot handles them this way:
+  - A Python file stops the deploy, as described in When a snapshot stops.
+  - Any other file, such as JavaScript, CSS or a template, is left out of the snapshot without a warning.
+A plugin can import only its own package, even from a plugin it names in [`dependencies`](/sdk/canvas_manifest/#dependencies-and-bundles). Code that several plugins share has to be inside each package that uses it. You can ship it in either of two ways.
+**Commit the generated copies.** Commit the files the build step writes, and have CI run the step on each pull request and fail when it changes anything. Remove their paths from `.gitignore` first: the check below reads `git status`, which lists no ignored file, so an ignored copy passes it and a snapshot leaves it out. Every snapshot then ships code your repository has reviewed, and the rollback check keeps working. Replace `./scripts/copy-shared-modules.sh` with your build step:
+    ```yaml
+    on: pull_request
+    jobs:
+      generated-files:
+        runs-on: ubuntu-latest
+        steps:
+          - uses: actions/checkout@v4
+          - run: ./scripts/copy-shared-modules.sh
+          - name: Fail if the committed copies are out of date
+            run: |
+              git status --porcelain
+              test -z "$(git status --porcelain)"
+    ```
+**Commit them on the runner.** The deploy job runs the build step, force-adds its output with `git add -f`, commits it on the runner, and snapshots that commit without pushing it back to your repository. Unlike a snapshot, that commit needs a git identity on the runner. This keeps generated files out of your repository, at a cost:
+  - `deploy` warns that HEAD is on no remote branch.
+  - The snapshot's `Monorepo-Commit` trailer names a commit that later checkouts don't have. The next deploy says on standard error that it could not check for a rollback, and continues. So while you deploy this way, no deploy is checked for rolling the plugin back.
+Both are warnings, so the deploy still goes ahead.
 ##  With Canvas Studio and gated release 
 When your organization builds plugins in Canvas Studio with gated release pointed at your repository, Studio's work reaches your release instances only through your repository's review:
   1. **Build and test.** Studio users build the plugin and test it on the Studio test instance. Studio keeps this work in progress on the `canvas-studio` branch of the plugin's Canvas Platform repository.
@@ -3471,6 +3497,7 @@ For the same flow as Studio users see it, share the Canvas help center's [Gated 
 ##  When a snapshot stops 
 `deploy --snapshot` exits non-zero without pushing when:
   - **The package has uncommitted changes** , or holds a git submodule, a symbolic link, or a file stored through a git filter such as Git LFS or git-crypt. Commit the changes, or replace those entries with regular files.
+  - **Git ignores a Python file in the package** , so the snapshot would leave it out and the plugin would be missing that module on the instance. `deploy` prints `Git ignores these Python files in '<package folder>', so the push would leave them out` and names the files. Stop ignoring them in `.gitignore` and commit them, or move them out of the package. A file committed with `git add -f` passes, because git tracks it. For files a build step writes, see Ship generated files and shared code.
   - **HEAD lacks changes`main` was last deployed with.** `deploy` lists the package files that the last deployed commit changed and HEAD does not, since deploying would roll them back. Update the checkout, for example with `git pull`, and deploy again. A branch that was deployed and then squash- or rebase-merged does not stop here, because HEAD carries its changes.
   - **`main` on Canvas Platform has changes the snapshot would replace**, such as an edit to the plugin's catalog listing made in Canvas Platform. `deploy` lists the files. To keep the changes, `canvas clone` the plugin, copy its versions of those files into your repository, commit them, and deploy again. To replace them, run the deploy at a terminal and confirm.
 A commit on `main` tagged `snapshot-baseline/<sha>` counts as the last snapshot. Canvas Studio tags the commit it starts a plugin's `main` from this way. That commit names no source commit, so there is nothing to roll back, and only package files changed on `main` since it count as changes the snapshot would replace. The first CI snapshot onto such a `main` needs `canvas` 0.263.0 or later, which reads these tags: an older CLI treats every package file on `main` as changed by pushes that were not snapshots, and stops.
@@ -3893,7 +3920,8 @@ Plugins are your tool for customizing the Canvas experience. By using the module
 ##  Video 
 The video below showcases a Canvas engineer working through this guide step-by-step.
 ##  1\. Install the Canvas CLI 
-To install the Canvas CLI, simply `pip install canvas`. Python 3.11–3.14 (`>=3.11, <3.15`) is required. You can find additional detail on the features of the Canvas CLI [here](/sdk/canvas_cli/).
+To install the Canvas CLI, run `pip install canvas`. Python 3.11–3.15 (`>=3.11, <3.16`) is required. You can find additional detail on the features of the Canvas CLI [here](/sdk/canvas_cli/).
+On Python 3.15, the install also needs a C++ compiler. One of the dependencies of `canvas` has no Python 3.15 wheels, so it is built from source.
 ##  2\. Sign in to Canvas Platform 
 The Canvas CLI deploys plugins through [Canvas Platform](https://platform.canvasmedical.com). Sign in once on your machine:
     ```sh
@@ -4325,10 +4353,11 @@ Value | Description
 > **Warning:** The Canvas CLI signs in with `canvas login` and ships plugins with `canvas deploy`. Instance API credentials in `credentials.ini` and `canvas install` are deprecated, and support for them ends on **December 14, 2026**. See [Upgrading to Canvas Platform](/guides/upgrading-to-canvas-platform/). 
 ##  Getting Started 
 ###  Installation using `pip`
-To install the Canvas CLI using `pip`, execute `pip install canvas`. Python 3.11, 3.12, or 3.13 is required.
+To install the Canvas CLI using `pip`, execute `pip install canvas`. Python 3.11–3.15 (`>=3.11, <3.16`) is required.
+On Python 3.15, installing `canvas` also requires a C++ compiler. The `snowflake-connector-python` package that `canvas` depends on publishes no Python 3.15 wheels, so the installer builds it from source.
 To upgrade the Canvas CLI if you installed using `pip`, execute `pip install --upgrade canvas`.
 ###  Installation using `uv`
-To install the Canvas CLI using `uv`, execute `uv tool install canvas`. `uv` will find or procure an acceptable Python version.
+To install the Canvas CLI using `uv`, execute `uv tool install canvas`. `uv` will find or procure an acceptable Python version. If it uses Python 3.15, the install needs a C++ compiler, as described in Installation using `pip`.
 To upgrade the Canvas CLI if you installed using `uv`, execute `uv tool upgrade canvas`.
 ###  Signing in to Canvas Platform 
 The Canvas CLI signs in to [Canvas Platform](https://platform.canvasmedical.com), which hosts each plugin's git repository and deploys it to the instances your organizations manage. Sign in once per machine:
@@ -4588,7 +4617,9 @@ A plugin that lives inside a larger repository, such as a monorepo holding many 
     $ canvas deploy plugins/acme__intake --snapshot --instance acme-staging
     ```
 With `--snapshot`, `deploy`:
-  1. Refuses uncommitted changes in the package rather than committing them, even with `--yes`. It also refuses a package holding a git submodule, a symbolic link, or a file stored through a git filter such as Git LFS or git-crypt, which would not reach an instance as their content.
+  1. Refuses uncommitted changes in the package rather than committing them, even with `--yes`. It also refuses a package holding a git submodule, a symbolic link, or a file stored through a git filter such as Git LFS or git-crypt, which would not reach an instance as their content. 
+     - It refuses a package holding a Python file that git ignores, as described in **Plugin repository layout** above, since that file is not committed. A file committed with `git add -f` is tracked, so it passes.
+     - Other ignored files, such as JavaScript, CSS or templates, are left out of the snapshot without a warning. To ship files a build step writes, see [Ship generated files and shared code](/guides/working-with-a-monorepo/#ship-generated-files-and-shared-code).
   2. Builds one new commit on top of Canvas Platform's `main` whose package folder is the package as committed at HEAD. Files on `main` beside the package folder are kept. If the package is unchanged, nothing is pushed and the commit already on `main` is deployed.
   3. Pushes that commit from a temporary repository, so the larger repository's `origin`, git config and index are never changed. It then deploys the commit, or stops there with `--push-only`.
 The commit is authored as the person or service account the CLI is signed in as, and its message names its source:
@@ -4653,7 +4684,7 @@ Install a plugin into a Canvas instance. A [bundle](/sdk/canvas_manifest/#bundle
 **Validation before upload**
 `canvas install` runs the same checks as `canvas validate` before it uploads anything:
   - Manifest validation (schema, tags, handler resolution)
-  - Static lint (scans your source for sandbox-forbidden constructs and Custom Data mistakes)
+  - Static lint (scans your source for sandbox-forbidden constructs and Custom Data mistakes, and every packaged file for credentials)
   - Sandbox-load validation (imports every handler in the sandbox)
 If the static lint reports an error, or a handler fails to load (for example, because of a disallowed import like `subprocess`), the install stops before the plugin is built or uploaded. Run `canvas validate` first for detailed per-handler results.
 **What gets packaged**
@@ -4742,14 +4773,14 @@ Validate a plugin's manifest and that all handlers load in the sandbox.
   - `--help`: Show this message and exit.
 This command runs full pre-flight validation combining:
   1. **Manifest validation** — Schema checks, tag validation, handler resolution, and unreferenced handler warnings (everything `validate-manifest` does).
-  2. **Static lint** — Scans the plugin's source for sandbox-forbidden constructs and Custom Data mistakes before any code runs.
+  2. **Static lint** — Scans the plugin's source before any code runs for sandbox-forbidden constructs, Custom Data mistakes, and code that runs but makes the plugin less secure, less reliable, or slower. It also scans every packaged file for credentials.
   3. **Sandbox-load validation** — Imports every handler the way the plugin runner will, catching violations that would otherwise surface only at runtime on the instance.
 ####  Static lint 
-Before it loads any handlers, `canvas validate` scans every `.py` file in the plugin — skipping directories like `tests`, `build`, and `dist` _within_ the plugin — for patterns that compile cleanly but fail, or silently misbehave, once your code runs on the instance. Each finding is reported with a rule code in brackets. Warnings are printed but do not block validation; any error fails the command and exits with code 1.
+Before it loads any handlers, `canvas validate` scans every `.py` file in the plugin, skipping directories like `tests`, `build`, and `dist` _within_ the plugin, for patterns that compile cleanly but fail, or silently misbehave, once your code runs on the instance. The credential rules read every packaged file instead (see **Credentials** below). Each finding is reported with a rule code in brackets. Warnings are printed but do not block validation; any error fails the command and exits with code 1.
     ```console
     $ canvas validate my_plugin
       ⚠ my_plugin/handlers/protocol.py:42  [custom-model-id-vs-dbid]  Widget.objects.filter(id=…) — CustomModels use `dbid` as their primary key (only core SDK models have `id`). Use `dbid=…` instead.
-    These issues will fail on the instance (sandbox / Custom Data):
+    These issues must be fixed before the plugin can be installed:
       ✗ my_plugin/handlers/protocol.py:18  [type-blocked]  `type()` takes one argument in the sandbox. Declare classes with `class … :` rather than `type(name, bases, dict)`.
     ```
 **Sandbox constructs (errors).** These compile under RestrictedPython but are rejected when a handler runs on the instance, so a plain sandbox load can miss them. See [Sandboxing and Allowed Imports](/sdk/sandboxing-and-allowed-imports/#forbidden-constructs) for the full list and the allowed alternatives.
@@ -4774,6 +4805,18 @@ Rule code | Flags
 ---|---  
 `secret-compared-with-eq` | `==` or `!=` between a plugin secret (`self.secrets[...]`, `self.secrets.get(...)`, or a local variable assigned from one) and a value from the request (a `credentials` field, a header, a query parameter, or a path parameter). Compare secrets in constant time instead: use [`APIKeyAuthMixin`](/sdk/handlers-simple-api-http/#authentication-mixins), or `hmac.compare_digest(a.encode(), b.encode())`. A secret compared with a constant isn't flagged.  
 `requests-no-timeout` | A `requests.get`, `post`, `put`, `patch`, `delete`, `head`, `options`, or `request` call with no `timeout=` argument and no `**kwargs`. Without a timeout, `requests` waits for a slow server indefinitely, and the handler waits with it. Pass `timeout=`, or use [`Http`](/sdk/utils/#making-requests-with-http), which always sets one.  
+**Queries (warnings).** A query inside a loop returns correct results, but each item of the loop costs a database round trip, so the handler slows as the data grows:
+Rule code | Flags  
+---|---  
+`query-in-loop` | A database query inside a `for` loop or comprehension whose items come from a queryset (a `.objects` chain, or a local variable assigned from one) or from an HTTP response's `.json()`. It flags a `<Model>.objects` read and, in a loop over a queryset, a read through a relation of the loop variable, such as `patient.conditions.filter(...)`. Writes such as `create()`, `update()`, and `delete()` aren't flagged, and neither are `all()`, `count()`, and `exists()` on a relation the loop's queryset names in `prefetch_related(...)`. A `Prefetch(...)` with `to_attr=` stores its rows on that attribute, so reads through the relation itself are still flagged. Fetch the rows before the loop, with `prefetch_related(...)` or one `filter(<field>__in=[...])` read into a dict, and look them up inside it. On a relation that's already prefetched, other reads such as `first()` or `filter()` still run a query per item: read `.all()` and pick from it in Python instead.  
+The rule checks one function at a time. It doesn't follow a query into a helper function that the loop calls, and it doesn't check a loop over a function parameter.
+**Credentials (errors and warnings).** These rules read every text file in the plugin package, not just `.py` files: the files listed under What gets packaged, including files under `tests/`. `canvas validate` and `canvas install` read these files. `canvas deploy` reads the files it pushes instead: tracked files and new files git does not ignore, hidden ones included, in the package with `--snapshot` or in the whole repository otherwise. Keep each credential in a [plugin variable](/sdk/secrets/) marked `sensitive` and read it with `self.secrets[...]`. When a finding reports a real credential, move it to a variable and rotate it. An API key finding shows the key's first four characters and its length, so you can tell which key it is. The other credential findings show no part of the value.
+Rule code | Flags  
+---|---  
+`hardcoded-credential` (error) | An API key or token: an Anthropic key (`sk-ant-api`, `sk-ant-admin`), a Slack bot or user token (`xoxb-`, `xoxp-`), a Stripe live secret or restricted key (`sk_live_`, `rk_live_`), a GitHub token (`ghp_`, `gho_`, `ghu_`, `ghs_`, `ghr_`, `github_pat_`), or an OpenAI project key (`sk-proj-`). In a Markdown or reStructuredText file (`.md`, `.rst`), where examples live, it's a warning instead.  
+`hardcoded-credential` (error) | A service-account private key: a JSON `private_key` field holding a key body, the shape of a downloaded Google service-account file. Store the service-account JSON in a sensitive plugin variable and sign with [`jwt`](/sdk/sandboxing-and-allowed-imports/): `jwt.encode(claims, key, algorithm="RS256")`. In a `.md` or `.rst` file it's a warning instead.  
+`hardcoded-credential` (warning) | Any other private key header, such as `-----BEGIN PRIVATE KEY-----` or `-----BEGIN RSA PRIVATE KEY-----`, in any packaged file. A mutual-TLS client key stays a warning because plugins can load one only from a file today.  
+`possible-credential` (warning) | A quoted value of 20 or more characters assigned with `=` or `:` to a name containing `api_key`, `apikey`, `secret`, `token`, `password`, `passwd`, or `private_key`, when the value mixes lowercase letters, uppercase letters, and digits or is a run of 32 or more lowercase hex characters. URLs aren't flagged, and neither are `.md` and `.rst` files or files under a `test` or `tests` folder.  
 ####  Sandbox-load validation 
 After the static lint passes, sandbox-load validation executes each handler module in the plugin sandbox to catch:
   - **Disallowed imports** — Modules like `subprocess`, `socket`, or `os` that are blocked by the sandbox.
@@ -5223,11 +5266,7 @@ Field | Type | Required | Description
         "screenshots": [
           {"path": "assets/summary.png", "caption": "In the note", "alt": "An intake summary in a note"}
         ],
-        "video": {
-          "sha256": "<the-mp4-sha256>",
-          "poster": "assets/video-poster.png",
-          "caption": "Summarizing an intake"
-        },
+        "video": {"library": "chart-chat", "caption": "Summarizing an intake"},
         "pricing": [
           {"unit": "visit", "price_per_unit": "1.50"},
           {"unit": "token", "markup_bps": 1500}
@@ -5252,7 +5291,7 @@ Field | Type | Required | Description
 `maintainer` | string | No | Who maintains the plugin: `publisher` for the plugin's publisher, or `installer` for each organization that installs it. Defaults to `publisher`.  
 `keywords` | array | No | Free search terms, separate from Tags: lowercase letters, digits and hyphens, up to 32 characters each.  
 `screenshots` | array | No | Up to eight images, in display order. Each has a `path` ending in `.png`, `.jpg`, `.jpeg` or `.webp` in lowercase, a required `alt` of at most 200 characters, and an optional `caption` of at most 40.  
-`video` | object | No | A video that the plugin's page plays first in its screenshot row. It has a `poster` image shown until the video plays (with the same rules as a screenshot `path`), an optional `caption` of at most 40 characters, and exactly one of `sha256` and `url` to name the video. `sha256` is the SHA-256 of an MP4 that Canvas holds on Canvas Platform, as 64 lowercase hex digits; the plugin's page plays the MP4 in the catalog's own player. `url` is a YouTube watch, `youtu.be` or embed link over `https`, naming the video's 11-character id, and the video must allow embedding, which is YouTube's default for an unlisted upload.  
+`video` | object | No | A video that the plugin's page plays first in its screenshot row. It has a required `library`, the video's slug in the Canvas video library, and an optional `caption` of at most 40 characters. The library holds each video's MP4 and its poster image, so the listing names neither. A slug is lowercase letters and digits in words joined by single hyphens, such as `chart-chat`, at most 64 characters.  
 `pricing` | array | No | What the plugin's publisher charges, up to 10 components in the order the plugin's page lists them. Each has a `unit` in the singular (at most 40 characters, named once) and a `price_per_unit`: a string of US dollars such as `"5.75"`, with at most four decimal places. The `token` unit takes no price, because the inference gateway prices tokens by model. It can take an optional `markup_bps` instead: how far above the gateway's list price the plugin's tokens bill, as a whole number of basis points from `0` to `10000`, so `1500` is 15%. For a plugin Canvas publishes that declares the sensitive variable `INFERENCE_GATEWAY_KEY`, Canvas Platform issues the installing organization an inference gateway key in that variable and bills its tokens at this markup. No other unit takes a `markup_bps`. For every other unit, the plugin counts the work it charges for by returning a [`RecordUsage`](/sdk/effect-record-usage/) effect. Leave `pricing` out for a plugin with no charge.  
 `vendors` | array | No | The third parties the plugin depends on, up to 10. Each has a `name` (at most 64 characters, named once), a `relationship` of `canvas_managed` (Canvas sets up the account) or `self_managed` (the customer does), and `additional_fees`: `true` when the vendor bills the customer directly for its own fees, separately from Canvas.  
 `icon` | string | No | Path to the image shown beside the title on the plugin's card, ending in `.png`, `.jpg`, `.jpeg` or `.webp` in lowercase.  
@@ -8299,6 +8338,7 @@ Name | Type | Required | Default | Description
 ---|---|---|---|---  
 `commit` | `bool` | No | `False` | When `True`, the command is automatically committed after origination. This is a simpler alternative to returning separate `originate()` and `commit()` effects. **Note:** This only applies to command types that support the COMMIT action. Commands that do not support committing (Reason For Visit, Prescribe, Refill, Adjust Prescription, Refer, and Order commands) will ignore this parameter. ApproveRefill and DenyRefill don't support `commit=True`. See the [command type table](/sdk/effects/#commands) for which commands support COMMIT.  
 `line_number` | `int` | No | `-1` | The line number in the note where the command should be inserted. By default the command will insert at the bottom of the note.  
+An originated command goes in its command type's own note section, such as Plan for a Plan command. An administrator can choose which note sections each command type can be added to. When those choices leave out the command type's own section, the command goes in the first allowed section in this order: Subjective, Objective, Assessment, Procedures, Plan, History, Internal. Commands from [Batch Originate Commands](/sdk/effect-batch-originate/) are placed the same way.
 **See also:** For efficiently inserting multiple commands at once, see [Batch Originate Commands](/sdk/effect-batch-originate/).
 **Examples** :
     ```python
@@ -8427,9 +8467,18 @@ Parameter | Type | Description
         return [existing_plan.upsert_metadata(key="priority", value="high")]
     ```
 ####  set_custom_html 
-Returns an effect that sets or clears custom HTML content on a command. The HTML is stored on the command and rendered alongside it in the note. In the [revamped note](/product-updates/note-revamp/), the HTML shows only while the command is open, not in a collapsed command's summary.
+Returns an effect that sets or clears custom HTML content on a command. The HTML is stored on the command and rendered alongside it in the note. In the [revamped note](/product-updates/note-revamp/), a collapsed command shows the HTML on its own line below the command's summary, so the provider sees it without opening the command. An open command shows the HTML under its title.
 The `command_uuid` field must be set on the command object before calling `set_custom_html`. The command must be in a staged (not committed) state. Calling this method on a committed command raises a validation error.
 `set_custom_html` isn't available on ApproveRefill or DenyRefill commands. Calling it on one raises a `ValueError`, because the provider sends the refill response from the command.
+While a revamped note is grouped into sections, its History section shows some commands as rows of a table instead of as cards. A row shows only the command's table columns, not its custom HTML. The HTML shows again when the provider views the whole note. These commands show as rows when their note section is History:
+  - AddCondition
+  - MedicalHistory
+  - Remove Past Medical History
+  - SurgicalHistory
+  - FamilyHistory
+  - Allergy
+  - RemoveAllergy
+  - MedicationStatement
 Parameter | Type | Description  
 ---|---|---  
 `custom_html` | _string_ or _None_ | The HTML content to set on the command, or `None` to clear it.  
@@ -8491,6 +8540,7 @@ Action | Description
 `carry_forward` | Populates the command with the last known data for this command type and patient, letting users quickly recreate a similar command from a previous entry.  
 How a printed note orders its commands depends on the note's format. A note in the older format, or any note on an instance outside the [revamped note beta program](/product-updates/note-revamp/), groups its commands by section in SOAP order, and this sorting can't be turned off. Within each section, commands print in a fixed order by command type, not in the order they were entered.
 A note in the revamped format prints the sections it shows on screen, History, Exam, and Assessment & Plan, in the note's SOAP or APSO order. Within each section, commands print in the order the provider arranged them in the note. Each Assess command prints with the commands [linked to it](/sdk/data-assessment/#commands-linked-to-an-assessment) indented below it. The Internal section isn't printed, and free text prints under a Notes heading after the sections. Faxed notes and the patient's entire-record print use the same layout.
+In either layout, a command prints under the section it was added to, which can differ from its command type's own section when an administrator allows the command in other sections. A note in the older format is the exception: its commands print under their command type's section.
 To control the print layout yourself, build a plugin that adds an [action button](/sdk/handlers-action-buttons/) with a custom print template. The [patient-visit-summary](https://github.com/medical-software-foundation/canvas/tree/main/extensions/patient-visit-summary) extension does this: staff choose and reorder the sections of a note, preview the result, and print it or save it as a PDF.
 > **Info:** The send action is the only command action available through the SDK, and only LabOrder, Prescribe, Refill and Adjust Prescription commands support it. 
 ###  Customizing Action Availability 
@@ -8558,7 +8608,7 @@ Four more commands act on a condition that is already on the chart.
 Command | Use it when  
 ---|---  
 Assess | You are recording an assessment against a condition on the chart, named by `condition_id` or `icd10_code`. Assessing a resolved condition makes it active again.  
-UpdateDiagnosis | The diagnosis was wrong or has been refined, and you want the new code to carry the original's history.  
+UpdateDiagnosis | The diagnosis was wrong or has been refined, and you want the new code to carry the original's history. If the patient already has the new code charted, that condition is assessed instead, so no duplicate is added.  
 Resolve Condition | An active condition is no longer relevant to track. It must be committed, not entered in error, and not already resolved.  
 Remove Past Medical History | A past medical history entry does not belong on the chart at all. It must have no committed assessment against it. Resolve Condition will not take it, because the entry is already resolved.  
 The last two are easy to confuse. Resolve Condition closes a condition that was genuinely present and leaves it on the record as resolved. Remove Past Medical History withdraws an entry that should not have been recorded, taking it off the conditions list entirely.
@@ -9079,7 +9129,7 @@ Name | Type | Required to delegate / sign | Description
 `comment` | _string_ | `false` | Additional comments (max length: 1024 characters).  
 `ordering_provider_key` | _string_ | `true` | The [Staff](/sdk/data-staff/#staff) `id` of the provider ordering the imaging.  
 `linked_items_urns` | _list[string]_ | `false` | List of URNs for items linked to the imaging order command. See Linked item URNs.  
-`assessment_id` | _string_ | `false` | The id (a UUID) of the [Assessment](/sdk/data-assessment/#assessment) that an Assess command in the same note records as its [anchor object](/sdk/data-command/#the-anchor-object). Any other id is rejected on `originate` and `edit`, including an id from another note, the Assessment a Diagnose command creates, and the Assessment of an Assess command entered in error. The link clears automatically if that Assessment is deleted or entered in error, or if [a move puts the two in different notes](/sdk/data-assessment/#commands-linked-to-an-assessment). Linking also adds the assessed condition's ICD-10 codes to `diagnosis_codes` unless they're already listed.  
+`assessment_id` | _string_ | `false` | The id (a UUID) of the [Assessment](/sdk/data-assessment/#assessment) that an Assess command in the same note records as its [anchor object](/sdk/data-command/#the-anchor-object). Any other id is rejected on `originate` and `edit`, including an id from another note, the Assessment a Diagnose command creates, and the Assessment of an Assess command entered in error. The link clears automatically if that Assessment is deleted or entered in error, or if [a move puts the two in different notes](/sdk/data-assessment/#commands-linked-to-an-assessment). Linking also adds the assessed condition's ICD-10 codes to `diagnosis_codes` unless they're already listed, with or without the dot (`M10.9` or `M109`). Clearing the link, or moving it to another Assess, removes only the codes the link added.  
 **Command-specific actions** :
 Action Name | Available When | Description  
 ---|---|---  
@@ -9296,7 +9346,7 @@ Name | Type | Required to send | Description
 `diagnosis_codes` | _list[string]_ | `false` | ICD-10 Diagnosis codes justifying the lab order. Search with the [ICD-10 condition endpoint](/sdk/utils/#get-icdcondition--icd-10-conditions).  
 `fasting_required` | _boolean_ | `false` | Indicates if fasting is required for the tests.  
 `comment` | _string_ | `false` | Additional comments related to the lab order (max length: 128 characters).  
-`assessment_id` | _string_ | `false` | The id (a UUID) of the [Assessment](/sdk/data-assessment/#assessment) that an Assess command in the same note records as its [anchor object](/sdk/data-command/#the-anchor-object). Any other id is rejected on `originate` and `edit`, including an id from another note, the Assessment a Diagnose command creates, and the Assessment of an Assess command entered in error. The link clears automatically if that Assessment is deleted or entered in error, or if [a move puts the two in different notes](/sdk/data-assessment/#commands-linked-to-an-assessment). Linking also adds the assessed condition's ICD-10 codes to `diagnosis_codes` unless they're already listed.  
+`assessment_id` | _string_ | `false` | The id (a UUID) of the [Assessment](/sdk/data-assessment/#assessment) that an Assess command in the same note records as its [anchor object](/sdk/data-command/#the-anchor-object). Any other id is rejected on `originate` and `edit`, including an id from another note, the Assessment a Diagnose command creates, and the Assessment of an Assess command entered in error. The link clears automatically if that Assessment is deleted or entered in error, or if [a move puts the two in different notes](/sdk/data-assessment/#commands-linked-to-an-assessment). Linking also adds the assessed condition's ICD-10 codes to `diagnosis_codes` unless they're already listed, with or without the dot (`M10.9` or `M109`). Clearing the link, or moving it to another Assess, removes only the codes the link added.  
 **Command-specific actions** :
 Action Name | Available When | Description  
 ---|---|---  
@@ -9360,6 +9410,11 @@ Name | Type | Required to commit | Description
 * * *
 ###  MedicalHistory 
 Backfills a condition the patient had in the past that is not active now. See Recording a condition for how it compares to Assess and AddCondition.
+MedicalHistory records a condition only when the patient's chart doesn't already have its ICD-10 code. Codes match regardless of dots and case. For a code that's already on the chart:
+  - If the condition is active, use Resolve Condition to move it to past medical history.
+  - If the condition is resolved, use Assess with `icd10_code`.
+A staged MedicalHistory with a charted code shows a message naming the command to use, and committing it records nothing. When a plugin commits one with `commit()`, the command stays staged and the plugin gets no error.
+The condition is recorded as a problem list item. Clinicians can also pick an optional **Category Domain**. `MedicalHistoryCommand` has no parameter for it, so a plugin's MedicalHistory records no domain. Plugins can read the choice as `category_domain` in the command's data: `sdoh`, `functional-status`, `disability-status`, `cognitive-status`, or an empty string for none.
 **Command-specific parameters** :
 Name | Type | Required to commit | Description  
 ---|---|---|---  
@@ -9388,6 +9443,7 @@ Name | Type | Required to commit | Description
         comments="Controlled with medication."
     )
     ```
+> **Info:** Once another command, such as an Assess, has a committed assessment of the condition this command recorded, the command can no longer be entered in error. This holds for plugins as well as for the note: an `ENTER_IN_ERROR` effect against such a command is rejected with _Command could not be entered in error due to command-specific business logic_. It can be entered in error again once that assessment is entered in error. 
 * * *
 ###  MedicationStatement 
 Records a medication the patient reports taking, without prescribing it. See Recording a medication for how it compares to the other medication commands.
@@ -9453,7 +9509,7 @@ Name | Type | Required to sign | Description
 `length_of_need` | _string_ | `false` | How long the patient needs the equipment, such as `"6 months"` or `"Lifetime"` (max length: 255 characters). Canvas prints this text on the order as written.  
 `service_provider` | _ServiceProvider_ | `false` | The supplier the order is sent to. Search with the [contacts endpoint](/sdk/utils/#searching-for-contacts-and-service-providers).  
 `ordering_provider_key` | _string_ | `true` | The [Staff](/sdk/data-staff/#staff) `id` of the provider ordering the equipment. The staff member must be active and able to prescribe.  
-`assessment_id` | _string_ | `false` | The id (a UUID) of the [Assessment](/sdk/data-assessment/#assessment) that an Assess command in the same note records as its [anchor object](/sdk/data-command/#the-anchor-object). Any other id is rejected on `originate` and `edit`, including an id from another note, the Assessment a Diagnose command creates, and the Assessment of an Assess command entered in error. The link clears automatically if that Assessment is deleted or entered in error, or if [a move puts the two in different notes](/sdk/data-assessment/#commands-linked-to-an-assessment). Linking also adds the assessed condition's ICD-10 codes to `diagnosis_codes` unless they're already listed.  
+`assessment_id` | _string_ | `false` | The id (a UUID) of the [Assessment](/sdk/data-assessment/#assessment) that an Assess command in the same note records as its [anchor object](/sdk/data-command/#the-anchor-object). Any other id is rejected on `originate` and `edit`, including an id from another note, the Assessment a Diagnose command creates, and the Assessment of an Assess command entered in error. The link clears automatically if that Assessment is deleted or entered in error, or if [a move puts the two in different notes](/sdk/data-assessment/#commands-linked-to-an-assessment). Linking also adds the assessed condition's ICD-10 codes to `diagnosis_codes` unless they're already listed, with or without the dot (`M10.9` or `M109`). Clearing the link, or moving it to another Assess, removes only the codes the link added.  
 Setting both `dme_product_id` and `free_text_item`, a `quantity` below 1, or a `length_of_need` longer than 255 characters raises a validation error when you create the command object.
 Canvas leaves a field empty when its value doesn't resolve. A `dme_product_id` resolves only to an active formulary product, and an `ordering_provider_key` only to an active staff member. Diagnosis codes that don't match an ICD-10 condition are dropped. The command can't be signed until every required field has a value. Signing also fails when the ordering provider isn't an active prescriber, because the printed order names them as the signer.
 Signing saves the item's formulary name and code and the indications with the order, along with the patient's latest height and weight. Later changes to the formulary or the patient's vitals don't change the printed order.
@@ -9681,7 +9737,7 @@ Name | Type | Required to review / send | Description
 `fdb_code` | _string_ | `false`* | The [FDB code](/sdk/utils/#fdb_code) of the medication.  
 `compound_medication_id` | _string_ | `false`* | The id of an existing [CompoundMedication](/sdk/data-compound-medication/#compoundmedication) to prescribe.  
 `compound_medication_data` | `CompoundMedicationData` | `false`* | Data for creating a new compound medication inline.  
-`icd10_codes` | _list[string]_ | `false` | List of ICD-10 codes (maximum 2) associated with the prescription. Must be active [Conditions](/sdk/data-condition/#condition) on the patient's chart, including encounter diagnoses kept off the problem list.  
+`icd10_codes` | _list[string]_ | `false` | List of ICD-10 codes (maximum 2) associated with the prescription, with or without the dot. A code that one of the patient's active [Conditions](/sdk/data-condition/#condition) has, including an encounter diagnosis kept off the problem list, names that condition. When the prescription is committed, any other valid ICD-10 code names the patient's most recently charted condition with that code and makes it active again if it's resolved. If the patient has no charted condition with that code, the commit records the code on the chart as a new active encounter diagnosis, kept off the problem list. A code that isn't a valid ICD-10 code is left out.  
 `sig` | _string_ | `true` | Administration instructions/details of the medication. Up to 1000 characters — see Limits.  
 `days_supply` | _integer_ | `false` | Number of days the prescription is intended to cover.  
 `quantity_to_dispense` | _Decimal | float | integer_ | `true` | The amount of medication to dispense. Must be greater than zero — see Limits.  
@@ -9692,7 +9748,7 @@ Name | Type | Required to review / send | Description
 `prescriber_id` | _string_ | `true` | The [Staff](/sdk/data-staff/#staff) id of the prescriber.  
 `supervising_provider_id` | _string_ | `false` | The [Staff](/sdk/data-staff/#staff) id of the supervising provider of the prescriber.  
 `note_to_pharmacist` | _string_ | `false` | Additional notes or instructions for the pharmacist. Up to 210 characters — see Limits.  
-`assessment_id` | _string_ | `false` | The id (a UUID) of the [Assessment](/sdk/data-assessment/#assessment) that an Assess command in the same note records as its [anchor object](/sdk/data-command/#the-anchor-object). Any other id is rejected on `originate` and `edit`, including an id from another note, the Assessment a Diagnose command creates, and the Assessment of an Assess command entered in error. The link clears automatically if that Assessment is deleted or entered in error, or if [a move puts the two in different notes](/sdk/data-assessment/#commands-linked-to-an-assessment). Linking also adds the assessed condition to `icd10_codes` unless it's already listed. A prescription holds at most two codes, so a link that would add a third is rejected.  
+`assessment_id` | _string_ | `false` | The id (a UUID) of the [Assessment](/sdk/data-assessment/#assessment) that an Assess command in the same note records as its [anchor object](/sdk/data-command/#the-anchor-object). Any other id is rejected on `originate` and `edit`, including an id from another note, the Assessment a Diagnose command creates, and the Assessment of an Assess command entered in error. The link clears automatically if that Assessment is deleted or entered in error, or if [a move puts the two in different notes](/sdk/data-assessment/#commands-linked-to-an-assessment). Linking also adds the assessed condition to `icd10_codes` unless `icd10_codes` already holds its ICD-10 code, with or without the dot (`M10.9` or `M109`). Clearing the link, or moving it to another Assess, removes only the condition the link added. A prescription holds at most two codes, so a link that would add a third is rejected. When a link moves to another Assess, the condition the earlier link added doesn't count toward that limit.  
 *Must provide exactly one of: fdb_code, compound_medication_id, or compound_medication_data
 **ClinicalQuantity is only required when `fdb_code` is provided. It is optional for compound medications.
 **Compound medications:** Compound medications have no FDB code, so they are referenced with `compound_medication_id` or `compound_medication_data` rather than `fdb_code`. Because a compound medication has no FDB code, the quantity-to-dispense format is not preselected — the same as the UI behavior — and must be chosen manually in the UI after the command is inserted. Do not supply `type_to_dispense` for compound medications.
@@ -10102,7 +10158,7 @@ Name | Type | Required to delegate / sign | Description
 `include_visit_note` | _boolean_ | `false` | Flag indicating whether the visit note should be included in the referral.  
 `comment` | _string_ | `false` | An optional comment providing further details about the referral.  
 `linked_items_urns` | _list[string]_ | `false` | List of URNs for items linked to the referral command. See Linked item URNs.  
-`assessment_id` | _string_ | `false` | The id (a UUID) of the [Assessment](/sdk/data-assessment/#assessment) that an Assess command in the same note records as its [anchor object](/sdk/data-command/#the-anchor-object). Any other id is rejected on `originate` and `edit`, including an id from another note, the Assessment a Diagnose command creates, and the Assessment of an Assess command entered in error. The link clears automatically if that Assessment is deleted or entered in error, or if [a move puts the two in different notes](/sdk/data-assessment/#commands-linked-to-an-assessment). Linking also adds the assessed condition's ICD-10 codes to `diagnosis_codes` unless they're already listed.  
+`assessment_id` | _string_ | `false` | The id (a UUID) of the [Assessment](/sdk/data-assessment/#assessment) that an Assess command in the same note records as its [anchor object](/sdk/data-command/#the-anchor-object). Any other id is rejected on `originate` and `edit`, including an id from another note, the Assessment a Diagnose command creates, and the Assessment of an Assess command entered in error. The link clears automatically if that Assessment is deleted or entered in error, or if [a move puts the two in different notes](/sdk/data-assessment/#commands-linked-to-an-assessment). Linking also adds the assessed condition's ICD-10 codes to `diagnosis_codes` unless they're already listed, with or without the dot (`M10.9` or `M109`). Clearing the link, or moving it to another Assess, removes only the codes the link added.  
 **Command-specific actions** :
 Action Name | Available When | Description  
 ---|---|---  
@@ -10455,7 +10511,42 @@ Name | Type | Required to commit | Description
     ```
 * * *
 ###  UpdateDiagnosis 
-Replaces an existing diagnosis with a different code, carrying the original's history onto the new condition. See Updating or removing a condition for how it compares to the other condition commands.
+Replaces an existing diagnosis with a different code. Committing the command resolves the original condition with the rationale "Change of diagnosis". What happens to the new code depends on whether the patient already has it charted:
+  - If the patient has no charted condition with `new_condition_code`, committing records a new condition that carries the original's history. The new condition takes the original's categories, so an encounter diagnosis stays an encounter diagnosis and a health concern stays a health concern.
+  - If the patient already has a charted condition with that code, committing assesses that condition instead of recording a duplicate, the way Assess with `icd10_code` does. This works the same for a plugin's `UpdateDiagnosisCommand` and for a clinician's Change Diagnosis in the note. Codes match regardless of dots and case, and an active condition is preferred over a resolved one. The `background` and `narrative` go on the new assessment, and a resolved condition becomes active again.
+The Assess fields are set only in the Canvas UI: approximate date of onset, status, **Show in problem list** , and **Category Domain**. The Change Diagnosis card shows them when a clinician picks a condition already on the chart as the new diagnosis. The onset date, the box, and the domain are filled in from the picked condition. Committing assesses that condition, even if another condition on the chart has the same code, and applies all four fields as an Assess commit does. Plugins can read what the clinician entered in the command's data as `approximate_date_of_onset`, `status`, `show_in_problem_list`, and `category_domain`.
+`UpdateDiagnosisCommand` has no parameters for these fields, so a plugin can't set them. A plugin's command keeps the charted condition's onset date and categories, and records the assessment with no status.
+**Finding the assessment a charted commit records**
+When the commit assesses a charted condition, the command records no condition of its own, so its [`anchor_object`](/sdk/data-command/#the-anchor-object) raises `Condition.DoesNotExist`. The command's `data` names what it assessed instead, in a `charted_condition` object that only this kind of commit writes:
+Key | Holds  
+---|---  
+`charted_condition["condition_id"]` | The `dbid` of the [Condition](/sdk/data-condition/#condition) the commit assessed. `new_condition["value"]` holds the same `dbid` after the commit.  
+`charted_condition["snapshot"]["assessment_id"]` | The `dbid` of the [Assessment](/sdk/data-assessment/#assessment) the commit recorded, which holds the `background`, `narrative`, and `status`.  
+Check for `charted_condition` before reading `anchor_object`. If the command is entered in error, `charted_condition` stays in its data and the assessment it names is entered in error.
+    ```python
+    from canvas_sdk.effects import Effect
+    from canvas_sdk.events import EventType
+    from canvas_sdk.handlers import BaseHandler
+    from canvas_sdk.v1.data import Assessment, Command, Condition
+    class ChangedDiagnosisHandler(BaseHandler):
+        RESPONDS_TO = EventType.Name(EventType.UPDATE_DIAGNOSIS_COMMAND__POST_COMMIT)
+        def compute(self) -> list[Effect]:
+            command = Command.objects.get(id=self.target)
+            charted = command.data.get("charted_condition")
+            if charted:
+                # The new code was already on the chart, so that condition was assessed.
+                condition = Condition.objects.get(dbid=charted["condition_id"])
+                assessment = Assessment.objects.get(dbid=charted["snapshot"]["assessment_id"])
+            else:
+                # The new code was recorded as a new condition.
+                condition = command.anchor_object
+            return []
+    ```
+Entering the command in error makes the original condition active again, unless it was resolved again after the change. If the command assessed a charted condition, entering it in error also withdraws that assessment and puts that condition back as it was:
+  - The commit's onset date and categories are undone.
+  - A condition the commit made active is resolved again.
+  - If another assessment has been committed against the condition since, its onset date, categories, and status stay as they are. Any of them changed another way since the commit also stays.
+Updating or removing a condition compares UpdateDiagnosis with the other condition commands.
 **Command-specific parameters** :
 Name | Type | Required to commit | Description  
 ---|---|---|---  
@@ -14123,6 +14214,18 @@ Listen for `APPOINTMENT_RESCHEDULED` rather than handling `APPOINTMENT_CREATED` 
   - The [Appointment effect](/sdk/effect-notes/#update-appointment)'s `update()` carrying a new `start_time`.
   - A FHIR API appointment update, which changes the appointment's attributes to comply with FHIR.
 The SDK can produce either shape, so which one your plugin sees depends on what the calling code chose. A plugin that has to catch every move of an appointment needs to handle both `APPOINTMENT_RESCHEDULED` and `APPOINTMENT_UPDATED`.
+##  Reading appointment reminders 
+Canvas records each reminder it sends, or tries to send, for an appointment as an AppointmentReminder. Read them through the appointment's `reminders` attribute, for example to find reminders that failed so your plugin can follow up another way:
+    ```python
+    from canvas_sdk.v1.data.appointment import Appointment, AppointmentReminderStatus
+    from logger import log
+    appointment = Appointment.objects.get(id="f53626e4-0683-43ac-a1b7-c52815639ce2")
+    for reminder in appointment.reminders.filter(status=AppointmentReminderStatus.FAILED):
+        log.info(f"Reminder to {reminder.phone_number or reminder.email} failed at {reminder.created}")
+    ```
+Canvas records one reminder for each channel it tries: `phone_number` is set for a text message, and `email` is set for an email. `status` is `None` while the send is in progress, and stays `None` if the attempt ended before Canvas recorded a result.
+For telehealth appointments, Canvas also records the connection instructions it sends before the visit, and any resend from the note, as reminders. A reminder doesn't record which of these messages it was.
+To find when and how far ahead Canvas sends reminders, and the text it adds to them, read the organization's [reminder settings](/sdk/data-organization/#organizationsetting).
 ##  Filtering 
 Appointments can be filtered by any attribute that exists on the model.
 Filtering for appointments is done with the `filter` method on the `Appointment` model manager.
@@ -14169,6 +14272,7 @@ children | Appointment[]
 appointment_rescheduled_to | Appointment[]  
 labels | [TaskLabel](/sdk/data-task/#tasklabel)[]  
 scheduled_together | Appointment[]  
+reminders | AppointmentReminder[]  
 ###  AppointmentExternalIdentifier 
 Field Name | Type  
 ---|---  
@@ -14203,6 +14307,7 @@ An appointment's `scheduled_together` attribute holds the other appointments boo
     booked_with = appointment.scheduled_together.select_related("provider")
     ```
 `AppointmentScheduledTogether` is the join behind it. Each row links one appointment to another appointment booked in the same request. Reach the group through the appointment's `scheduled_together` attribute rather than querying this model.
+Canvas sets the group only when appointments are booked together with the multi-provider scheduling workflow, and nothing adds an appointment to an existing group later. The [Appointment effect](/sdk/effect-notes/#appointment-effect) and the FHIR [Appointment](/api/appointment/) create and update endpoints have no field for it. To put a second provider on a visit that's already booked, create another appointment for that provider with the same patient and time. The new appointment isn't linked to the first, and its `scheduled_together` is empty.
 Field Name | Type  
 ---|---  
 dbid | Integer  
@@ -14227,6 +14332,24 @@ value | String
     for metadata in appointment_metadata:
        log.info(f"Appointment metadata: {metadata.key}, {metadata.value}")
     ```
+###  AppointmentReminder 
+Unlike most models, `dbid` is a UUID rather than an integer. It holds the same value as `id`.
+Field Name | Type  
+---|---  
+dbid | UUID  
+id | UUID  
+created | DateTime  
+modified | DateTime  
+appointment | Appointment  
+phone_number | String  
+email | String  
+status | AppointmentReminderStatus  
+##  Enumeration types 
+###  AppointmentReminderStatus 
+Value | Label  
+---|---  
+sent | Successfully sent  
+failed | Failed to send  
 ----- END PAGE https://docs.canvasmedical.com/sdk/data-appointment/
 
 
@@ -14285,7 +14408,12 @@ referrals | [Referral](/sdk/data-referral)[] |
 ###  Commands linked to an assessment 
 Plan- and Procedures-section commands, the order, medication, and educational material commands, and the Structured Assessment command can be linked to the assessment of an Assess command in the same note. The assessment a Diagnose command creates can't take links, and neither can the assessment of an Assess command entered in error. The command holds the link on its own `assessment` field, and each accessor below reads the link back from the assessment's side.
 A link only joins a command and an assessment in the same note. When a command moves to another note without its assessment, or an assessment moves without the commands linked to it, Canvas clears those links. A command and its assessment that move together stay linked. [Carrying a command forward](/sdk/commands/#command-actions) into a new note copies its data but not its link, so the new command starts with no `assessment`.
-Linking a prescription or an order also adds the assessed condition to the command's diagnosis codes. Each command's `assessment_id` parameter in the [commands module](/sdk/commands/) gives the details. Clearing the link leaves those codes in place.
+Linking a prescription or an order also adds the assessed condition to the command's diagnosis codes. That includes an ICD-10 code the [Assess command](/sdk/commands/#assess) picked that isn't on the patient's chart yet. Each command's `assessment_id` parameter in the [commands module](/sdk/commands/) gives the details.
+The link records which codes it added. Clearing the link, or moving it to another assessment, removes only those codes:
+  - A code the command listed before the link stays, because the link didn't add it.
+  - A code the link added and someone has since removed stays removed.
+  - Setting the link to the assessment it already has leaves the codes as they are.
+When Canvas clears a link automatically, because the assessment is deleted or entered in error or a move puts the two in different notes, the codes stay on the command.
 On an instance in the [revamped note beta program](/product-updates/note-revamp/), a [printed note](/sdk/commands/#command-actions) in the revamped format lists each linked command indented under its assessment.
 Field Name | Type  
 ---|---  
@@ -14627,6 +14755,36 @@ organization | [Organization](/sdk/data-organization)
 logo | File (S3 key)  
 logo_url | String (computed)  
 patients | QuerySet[[Patient](/sdk/data-patient/#patient)]  
+settings | QuerySet[BusinessLineSetting]  
+###  BusinessLineSetting 
+A business line's own settings, which Canvas uses for the business line's patients. Each setting has a `name` and a JSON `value`:
+Name | Value  
+---|---  
+`appointmentReminders` | A reminder schedule, in the same shape as the [organization's](/sdk/data-organization/#organizationsetting).  
+`appointmentReminderCustomization` | The text Canvas adds to reminder messages, in the same shape as the [organization's](/sdk/data-organization/#organizationsetting).  
+`phoneNumber` | The phone number Canvas sends the business line's patients text messages from, such as appointment reminders, as a string. Canvas assigns it when the business line is created with an area code.  
+Canvas uses a business line's `appointmentReminderCustomization` or `phoneNumber` for a patient when all of these are true:
+  - Business lines are enabled on the instance.
+  - The business line is active.
+  - The patient belongs to the business line.
+  - The business line's value isn't empty.
+Otherwise, Canvas uses the instance-wide value, such as the organization's `appointmentReminderCustomization`. The reminder schedule always comes from the organization's `appointmentReminders`.
+    ```python
+    from canvas_sdk.v1.data import Patient
+    patient = Patient.objects.get(id="aebe4d3f5d18410388dc69c4b5169fc3")
+    if patient.business_line:
+        customization = patient.business_line.settings.filter(
+            name="appointmentReminderCustomization"
+        ).first()
+    ```
+Field Name | Type  
+---|---  
+dbid | Integer  
+created | DateTime  
+modified | DateTime  
+business_line | BusinessLine  
+name | String  
+value | JSON  
 ##  Enumeration types 
 ###  BusinessLineState 
 Value | Label  
@@ -16179,6 +16337,11 @@ DeferCodingGapEvent | `deferred_coding_gap_events`
     assess_event = AssessCodingGapEvent.objects.get(id="0b2f2f8c-3c2c-4d9e-9a1a-2b6a4c7d8e90")
     conditions = assess_event.conditions.all()
     ```
+When a clinician accepts a coding gap with **Accept and Assess** , `conditions` holds one [condition](/sdk/data-condition/#condition) for each picked diagnosis, and the note gets an [assessment](/sdk/data-assessment/#assessment) of each one. In the command's data, this option's `status` value is `"accept and diagnose"`.
+  - If the patient already has a charted condition with the diagnosis's ICD-10 code, the command uses that condition instead of adding a duplicate. A resolved or investigative condition becomes active again.
+  - Otherwise, the command records a new condition.
+  - With **Show in problem list** on, which is the default, each condition becomes a problem list item. It takes the **Category Domain** picked in the command, and a charted condition keeps its own domain when none is picked. With the box off, each condition becomes an encounter diagnosis, with no domain.
+Entering the Assess Coding Gap command in error enters in error the conditions it recorded and the assessments it added. A charted condition it used stays on the chart, with its earlier categories and onset date. If the command made that condition active again, the condition is resolved again, unless an assessment committed afterward uses it.
 For a given condition, the assess events it was included in are reachable with the `assessed_coding_gaps` accessor on a `Condition` object:
     ```python
     from canvas_sdk.v1.data import Condition
@@ -20154,6 +20317,7 @@ Filter tasks by their source channel:
     uploads = IntegrationTask.objects.uploads()
     engine_tasks = IntegrationTask.objects.from_integration_engine()
     portal_tasks = IntegrationTask.objects.from_patient_portal()
+    lab_tasks = IntegrationTask.objects.electronic_labs()
     ```
 ###  By patient 
     ```python
@@ -20228,6 +20392,7 @@ fax | Fax
 document_upload | Document Upload  
 from_integration_engine | From Integration Engine  
 from_patient_portal | From Patient Portal  
+electronic_lab | Electronic Lab  
 ----- END PAGE https://docs.canvasmedical.com/sdk/data-integration-task/
 
 
@@ -20359,7 +20524,7 @@ e-mail | E-mail
 
 ----- BEGIN PAGE https://docs.canvasmedical.com/sdk/data-lab-partner-and-test/
 ##  Introduction 
-The **LabPartner** , **LabPartnerTest** , **LabPartnerTestQuestion** , and **LabPartnerTestQuestionChoice** models represent external lab partners, the tests they offer, and the ask-at-order-entry (AOE) questions associated with each test within Canvas.
+The **LabPartner** , **LabPartnerTest** , **LabPartnerTestQuestion** , and **LabPartnerTestQuestionChoice** models represent external lab partners, the tests they offer, and the ask-at-order-entry (AOE) questions associated with each test within Canvas. The lab account number models hold the Health Gorilla account numbers configured for each practice location and staff member.
 * * *
 ##  LabPartner 
 The `LabPartner` model stores information about a lab partner
@@ -20402,6 +20567,7 @@ electronic_ordering_enabled | Boolean | Indicates if electronic ordering is enab
 keywords | Text | Keywords associated with the lab partner.  
 default_lab_account_number | String | The default lab account number used for orders.  
 available_tests | LabPartnerTest[] | The tests offered by this lab partner (reverse relation, accessible via `available_tests`).  
+location_account_numbers | PracticeLocationLabAccountNumber[] | The practice location account numbers configured for this lab partner.  
 ###  LabPartnerTest Attributes 
 Field Name | Type | Description  
 ---|---|---  
@@ -20475,6 +20641,76 @@ label | String | The display label for this choice (shown to the user).
 value | String | The value submitted when this choice is selected.  
 created | DateTime | When the record was created.  
 modified | DateTime | When the record was last modified.  
+* * *
+##  Lab account numbers 
+Each practice location can have its own account number with a lab partner, and staff at that location can have their own account numbers under it. When Canvas sends an electronic lab order to Health Gorilla, it fills in two account numbers from these records:
+  - **Organization account number:** the account number for the lab partner and the note's practice location. If the location has none, Canvas uses the lab partner's `default_lab_account_number`.
+  - **Practitioner account number:** a staff account number under that location account that applies to all staff at the location or to the ordering provider. If none applies, Canvas uses the organization account number.
+A plugin can read these records to choose the account numbers it returns in a [`HealthGorillaLabOrderOverride`](/sdk/effect-health-gorilla-lab-order-override/) effect, which takes precedence over these defaults.
+Three models hold these account numbers:
+  - `PracticeLocationLabAccountNumber`: a practice location's account number with a lab partner. A location has at most one per lab partner.
+  - `StaffLabAccountNumber`: a staff account number under a practice location's account. It applies to every staff member at the location when `use_for_all_staff_at_location` is `True`, and otherwise to the staff members linked to it.
+  - `StaffLabAccountNumberStaff`: the link between a `StaffLabAccountNumber` and each staff member it's assigned to.
+###  Basic usage 
+To list a practice location's account numbers, with the lab partner each one is for:
+    ```python
+    from canvas_sdk.v1.data.practicelocation import PracticeLocation
+    from logger import log
+    practice_location = PracticeLocation.objects.get(id="your-uuid-here")
+    for location_account in practice_location.lab_account_numbers.select_related("lab_partner"):
+        log.info(f"{location_account.lab_partner.name}: {location_account.account_number}")
+    ```
+To find the account number a practice location uses with a lab partner, and the staff account numbers under it:
+    ```python
+    from canvas_sdk.v1.data.lab import PracticeLocationLabAccountNumber
+    from logger import log
+    location_account = PracticeLocationLabAccountNumber.objects.filter(
+        lab_partner__name="Quest Diagnostics",
+        practice_location__id="your-uuid-here",
+    ).first()
+    if location_account:
+        for staff_account in location_account.staff_account_numbers.all():
+            if staff_account.use_for_all_staff_at_location:
+                log.info(f"{staff_account.account_number}: all staff at the location")
+            else:
+                names = [staff.full_name for staff in staff_account.staff.all()]
+                log.info(f"{staff_account.account_number}: {', '.join(names)}")
+    ```
+[`staff.lab_account_numbers`](/sdk/data-staff/#staff) returns only the staff account numbers linked to that staff member. A staff account number with `use_for_all_staff_at_location` set to `True` also applies to staff members it isn't linked to. To find every staff account number that applies to a staff member at a practice location:
+    ```python
+    from django.db.models import Q
+    from canvas_sdk.v1.data.lab import StaffLabAccountNumber
+    from canvas_sdk.v1.data.staff import Staff
+    staff = Staff.objects.get(id="your-staff-id-here")
+    staff_accounts = StaffLabAccountNumber.objects.filter(
+        Q(use_for_all_staff_at_location=True) | Q(staff=staff),
+        practice_location_lab_account__practice_location__id="your-uuid-here",
+    ).distinct()
+    ```
+###  PracticeLocationLabAccountNumber 
+Field Name | Type | Description  
+---|---|---  
+id | UUID | The universally unique identifier for the account number record.  
+dbid | Integer | The internal database identifier (primary key) for the account number record.  
+lab_partner | LabPartner | The lab partner the account is with (related name `location_account_numbers`).  
+practice_location | [PracticeLocation](/sdk/data-practicelocation/#practicelocation) | The practice location the account number belongs to (related name `lab_account_numbers`).  
+account_number | String | The practice location's account number with the lab partner.  
+staff_account_numbers | StaffLabAccountNumber[] | The staff account numbers under this account.  
+###  StaffLabAccountNumber 
+Field Name | Type | Description  
+---|---|---  
+id | UUID | The universally unique identifier for the staff account number record.  
+dbid | Integer | The internal database identifier (primary key) for the staff account number record.  
+practice_location_lab_account | PracticeLocationLabAccountNumber | The practice location account this staff account number belongs to (related name `staff_account_numbers`).  
+account_number | String | The staff account number.  
+use_for_all_staff_at_location | Boolean | `True` when the account number applies to every staff member at the practice location.  
+staff | [Staff](/sdk/data-staff/#staff)[] | The staff members linked to this account number (related name `lab_account_numbers`).  
+###  StaffLabAccountNumberStaff 
+Field Name | Type | Description  
+---|---|---  
+dbid | Integer | The internal database identifier (primary key) for the link record.  
+staff_lab_account_number | StaffLabAccountNumber | The staff account number.  
+staff | [Staff](/sdk/data-staff/#staff) | The staff member the account number is linked to.  
 ----- END PAGE https://docs.canvasmedical.com/sdk/data-lab-partner-and-test/
 
 
@@ -21160,7 +21396,6 @@ units | String |
 source | String |   
 source_additional | String |   
 collection_date_time | DateTime |   
-body_site_id | Integer | The `dbid` of the specimen's body site. Body sites have no SDK model.  
 observations | [Observation](/sdk/data-observation/#observation)[] | Observations recorded for the specimen  
 ###  LabOrderReason 
 Field Name | Type  
@@ -21755,6 +21990,9 @@ The codings for a medication can be accessed with the `codings` attribute on an 
         log.info(f"code:    {coding.code}")
         log.info(f"display: {coding.display}")
     ```
+The codings depend on how the medication was recorded:
+  - A medication recorded with a dose has an FDB coding (system `http://www.fdbhealth.com/`), plus an RxNorm coding when FDB links one.
+  - A medication recorded without a dose, such as "warfarin oral", has one coding. Its system is `http://www.fdbhealth.com/routed-med-id`, and its code is the FDB [routed medication](/sdk/utils/#get-fdbrouted-medication--search-dose-agnostic-medications) ID. A [medication statement](/sdk/data-medication-statement/#medicationstatement) can record one. It has no FDB or RxNorm coding, so code that looks up a medication by FDB code or RxNorm code won't find it.
 ##  Filtering 
 Medications can be filtered by any attribute that exists on the model.
 Filtering for medications is done with the `filter` method on the `Medication` model manager.
@@ -21984,7 +22222,7 @@ The `body` of a note is a JSON array that represents the structure and layout of
     # The body is an array of objects
     print(json.dumps(note.body, indent=2))
     ```
-The body array contains objects of two types:
+The body array contains these types of objects:
   1. **Text objects** : Represent free-form text content 
          ```json
          {"type": "text", "value": "Patient reports feeling better"}
@@ -22000,6 +22238,11 @@ The body array contains objects of two types:
          }
          ```
 `command_uuid` identifies the command and is present on every command object. It matches the `id` of the [Command](/sdk/data-command/) model. A command object on a note that has not yet moved to the [refactored body structure](/release-notes/note-v2-2026-09-15/) can also carry an `id`, holding the integer identifier of the record the command created. A note on the refactored structure never carries one, so read the [Command](/sdk/data-command/) through `command_uuid` and take `anchor_object` from it instead.
+  3. **Imported text objects** : Represent free-form text that a data import brought into the note 
+         ```json
+         {"type": "text_import", "value": "Imported history of present illness"}
+         ```
+Only a note that has not yet moved to the refactored body structure returns `text_import` objects. On a note that has moved, `body` returns these lines as text objects.
 ####  Querying on the body 
 `body` is computed on each access rather than stored in a column, because Canvas assembles it from more than one column. That does not change the value you read, but it does limit which query operations can name it:
 Operation | Supported | Notes  
@@ -22717,6 +22960,7 @@ practice_locations | QuerySet[[PracticeLocation](/sdk/data-practicelocation/#pra
 addresses | QuerySet[OrganizationAddress]  
 telecom | QuerySet[OrganizationContactPoint]  
 business_lines | QuerySet[[BusinessLine](/sdk/data-business-line/#businessline)]  
+settings | QuerySet[OrganizationSetting]  
 ##  OrganizationAddress 
 The `OrganizationAddress` model represents a physical or mailing address associated with an Organization. Multiple addresses can be linked to a single Organization, each with its own type and details.
 ###  Attributes 
@@ -22758,6 +23002,33 @@ use | [ContactPointUse](/sdk/data-enumeration-types/#contactpointuse)
 use_notes | String  
 rank | Integer  
 state | [ContactPointState](/sdk/data-enumeration-types/#contactpointstate)  
+##  OrganizationSetting 
+The `OrganizationSetting` model holds the organization's appointment reminder configuration and the staff roles Canvas treats as schedulable or as prescribers. Each setting has a `name` and a JSON `value`:
+Name | Value  
+---|---  
+`appointmentReminders` | The reminder schedule, as `{"daysAhead": int, "hourOfDay": int}`. Canvas sends reminders for appointments from tomorrow through `daysAhead` days ahead, starting at `hourOfDay` in the instance's time zone.  
+`appointmentReminderCustomization` | The text Canvas adds to reminder messages.  
+`SCHEDULABLE_STAFF_ROLES` | The role codes that make a staff member schedulable, as a list such as `["MD", "DO", "NP", "PA"]`. A staff member is schedulable when any of their [roles](/sdk/data-staff/#staffrole) has an `internal_code` in the list.  
+`PRESCRIBER_STAFF_ROLES` | The role codes Canvas treats as [prescriber roles](/sdk/data-staff/#finding-staff-who-can-e-prescribe), as a list such as `["MD", "DO", "NP", "PA"]`.  
+When an instance has no `SCHEDULABLE_STAFF_ROLES` or `PRESCRIBER_STAFF_ROLES` setting, Canvas uses `MD`, `DO`, `NP`, and `PA`.
+The reminder schedule always comes from the organization. A [business line](/sdk/data-business-line/#businesslinesetting) can replace the organization's `appointmentReminderCustomization` for its own patients.
+    ```python
+    from canvas_sdk.v1.data.organization import Organization
+    organization = Organization.objects.first()
+    schedule = organization.settings.filter(name="appointmentReminders").first()
+    if schedule:
+        days_ahead = schedule.value.get("daysAhead")
+        hour_of_day = schedule.value.get("hourOfDay")
+    ```
+###  Attributes 
+Field Name | Type  
+---|---  
+dbid | Integer  
+created | DateTime  
+modified | DateTime  
+organization | Organization  
+name | String  
+value | JSON  
 ----- END PAGE https://docs.canvasmedical.com/sdk/data-organization/
 
 
@@ -23713,6 +23984,7 @@ expiration_year | String
 card_holder_name | String  
 postal_code | String  
 is_default | Boolean  
+credit_card_charges | QuerySet[[CreditCardCharge](/sdk/data-posting/#creditcardcharge)]  
 ----- END PAGE https://docs.canvasmedical.com/sdk/data-payment-card/
 
 
@@ -24085,6 +24357,16 @@ On a remit, each coverage posting also records the amount the payer allowed on e
         print(remark.claim_line_item.proc_code, remark.remark_code)
     ```
 > **Warning:** **Deprecation Notice:** The `billing_line_item` attribute on `NewLineItemPayment`, `NewLineItemAdjustment`, and `LineItemTransfer` is deprecated. It can return an unrelated charge, because the stored ID belongs to a claim line item, not a billing line item. Use `claim_line_item.billing_line_item` instead. `billing_line_item_id` holds the same claim line item ID as `claim_line_item_id`. 
+To see the card charges behind a payment collection, and whether each one went through:
+    ```python
+    from canvas_sdk.v1.data import CreditCardChargeState, PaymentCollection
+    collection = PaymentCollection.objects.get(id="f47ac10b-58cc-4372-a567-0e02b2c3d479")
+    for charge in collection.credit_card_charges.select_related("payment_method"):
+        card = charge.payment_method
+        last_four = card.card_last_four_digits if card else None
+        print(charge.state, charge.provider, last_four)
+    failed = collection.credit_card_charges.filter(state=CreditCardChargeState.FAILED)
+    ```
 ##  Remits 
 A remit is a payer's payment and explanation for one or more claims. Canvas stores each one as a BaseRemittanceAdvice, which is either an ElectronicRemittanceAdvice received from a clearinghouse or a ManualRemittanceAdvice posted by hand. Query the subtype to get only one kind, along with its own fields:
     ```python
@@ -24231,6 +24513,24 @@ created | DateTime
 modified | DateTime  
 postings | QuerySet[BasePosting]  
 receipt | [Receipt](/sdk/data-receipt/#receipt)  
+credit_card_charges | QuerySet[CreditCardCharge]  
+###  CreditCardCharge 
+A card charge made through a payment provider for a payment collection. Deleted charges aren't returned.
+Field Name | Type | Description  
+---|---|---  
+id | UUID |   
+dbid | Integer |   
+created | DateTime |   
+modified | DateTime |   
+payment_collection | PaymentCollection |   
+payment_method | [PaymentCard](/sdk/data-payment-card/#paymentcard) | The card charged, or `None` when the card has since been removed  
+state | CreditCardChargeState | Defaults to `Pending`  
+provider | String | The payment provider, for example `stripe`  
+originator | [CanvasUser](/sdk/data-canvasuser/#user) |   
+editors | Integer[] | The `dbid` of each [CanvasUser](/sdk/data-canvasuser/#user) who edited the charge  
+committer | [CanvasUser](/sdk/data-canvasuser/#user) |   
+entered_in_error | [CanvasUser](/sdk/data-canvasuser/#user) |   
+deleted | Boolean |   
 ###  NewLineItemPayment 
 Represents a payment applied to a claim line item.
 Field Name | Type  
@@ -24319,7 +24619,14 @@ Value | Label
 cash | Cash  
 check | Check  
 card | Card  
-other | Other
+other | Other  
+###  CreditCardChargeState 
+Value | Label  
+---|---  
+Pending | Pending  
+Charged | Charged  
+Successful | Successful  
+Failed | Failed
 ----- END PAGE https://docs.canvasmedical.com/sdk/data-posting/
 
 
@@ -24382,6 +24689,7 @@ include_zz_qualifier | Boolean
 addresses | PracticeLocationAddress  
 settings | PracticeLocationSetting  
 telecom | PracticeLocationContactPoint  
+lab_account_numbers | [PracticeLocationLabAccountNumber](/sdk/data-lab-partner-and-test/#practicelocationlabaccountnumber)[]  
 ###  PracticeLocationAddress 
 Field Name | Type  
 ---|---  
@@ -24874,7 +25182,7 @@ snooze_date | DateTime
 
 ----- BEGIN PAGE https://docs.canvasmedical.com/sdk/data-protocol-override/
 ##  Introduction 
-The `ProtocolOverride` model represents an instance of a protocol being snoozed for a patient.
+The `ProtocolOverride` model represents an instance of a protocol being snoozed for a patient. The ProtocolOverrideSnoozeReason model represents a reason a protocol can be snoozed for.
 ##  Basic usage 
 To get a protocol override by identifier, use the `get` method on the `ProtocolOverride` model manager:
     ```python
@@ -24925,6 +25233,25 @@ Each method returns a queryset, so you can chain them with `for_patient`, `commi
         .adjustments("HCC001v1")
     )
     ```
+##  Snooze reasons 
+When a clinician snoozes a protocol, they choose a reason from a list that Canvas admins maintain. Each override's `reason` attribute is the ProtocolOverrideSnoozeReason record for that choice. Use it to show or report why a protocol was snoozed:
+    ```python
+    from canvas_sdk.v1.data.protocol_override import ProtocolOverride
+    for override in ProtocolOverride.objects.snoozes("HCC001v1").select_related("reason"):
+        print(override.reason.snooze_reason, override.reason.description)
+    ```
+Every override has a reason. When no reason was chosen, Canvas sets it to the reason whose `snooze_reason` is `OTHER`.
+To list the reasons that clinicians can currently choose from, in the order Canvas shows them, filter `ProtocolOverrideSnoozeReason` by `active`:
+    ```python
+    from canvas_sdk.v1.data.protocol_override import ProtocolOverrideSnoozeReason
+    reasons = ProtocolOverrideSnoozeReason.objects.filter(active=True).order_by("sort")
+    ```
+To find the overrides that use a reason, use its `overrides` attribute:
+    ```python
+    from canvas_sdk.v1.data.protocol_override import ProtocolOverrideSnoozeReason
+    reason = ProtocolOverrideSnoozeReason.objects.get(snooze_reason="PATIENT_REFUSED")
+    refused = reason.overrides.filter(is_snooze=True)
+    ```
 ##  Attributes 
 ###  ProtocolOverride 
 Field Name | Type  
@@ -24944,11 +25271,23 @@ cycle_in_days | Integer
 is_snooze | Boolean  
 snooze_date | Date  
 snoozed_days | Integer  
+reason | ProtocolOverrideSnoozeReason  
 snooze_comment | String  
 narrative | String  
 cycle_quantity | Integer  
 cycle_unit | IntervalUnit  
 status | Status  
+###  ProtocolOverrideSnoozeReason 
+Field Name | Type | Description  
+---|---|---  
+id | UUID | Unique identifier for the snooze reason.  
+dbid | Integer | Database identifier.  
+snooze_reason | String | Unique code for the reason, in capital letters and underscores, such as `PATIENT_REFUSED`.  
+description | String | The label clinicians see when they choose a reason, such as `Patient refused`.  
+snomed_code | String | The SNOMED CT code for the reason.  
+active | Boolean | Whether clinicians can choose the reason when they snooze a protocol.  
+sort | Integer | The reason's position in the list of choices.  
+overrides | ProtocolOverride[] | The overrides that use this reason.  
 ##  Enumeration types 
 ###  IntervalUnit 
 Value | Label  
@@ -25833,7 +26172,10 @@ If you have a patient ID, you can get the refill requests for the patient with t
     refill_requests = RefillRequest.objects.for_patient(patient_id)
     ```
 ###  Pending requests 
-The `pending` method returns the requests in the refill queue, the ones the refill panel shows: requests that aren't ignored and have no committed response.
+The `pending` method returns the requests still waiting for an answer: requests that aren't ignored and haven't been answered by a sent response.
+A response answers its request once the provider sends it, unless it failed to reach the pharmacy (its `status` is [`PrescriptionStatus.ERROR`](/sdk/data-prescription/#prescriptionstatus)). A request whose only responses are unsent or failed is still pending.
+Entering a response in error doesn't retract a message the pharmacy already received. A response with a `message_id` still answers its request after it's entered in error. A response entered in error before the pharmacy received it, with an empty `message_id`, doesn't answer the request.
+An upcoming release brings the refill panel and the [`UpdateRefillRequest`](/sdk/effect-update-refill-request/) effect in line with this rule. Until then, they count any sent response as an answer, including one that failed or was entered in error. So for now, `pending` can return a request that the refill panel doesn't show and the effect can't update: one whose only sent responses failed, or were entered in error before the pharmacy received them.
     ```python
     from canvas_sdk.v1.data.refill_request import RefillRequest
     pending_requests = RefillRequest.objects.pending()
@@ -26547,11 +26889,15 @@ To get `Staff` licenses.
 Canvas treats a staff member as able to e-prescribe when all three are true:
   - **Active:** `active` is `True`.
   - **Set up with Surescripts:** `spi_number` is set. This is the staff member's Surescripts prescriber ID.
-  - **A prescriber role:** the `internal_code` of their `top_clinical_role` is one of your instance's prescriber roles. By default those are `MD`, `DO`, `NP`, and `PA`.
+  - **A prescriber role:** the `internal_code` of their `top_clinical_role` is one of your instance's prescriber roles. The organization's [`PRESCRIBER_STAFF_ROLES` setting](/sdk/data-organization/#organizationsetting) lists them, and they default to `MD`, `DO`, `NP`, and `PA`.
 The same rule decides who can be [assigned a refill request](/sdk/effect-update-refill-request/#choosing-an-assignee). To list these staff members:
     ```python
+    from canvas_sdk.v1.data.organization import Organization
     from canvas_sdk.v1.data.staff import Staff
-    PRESCRIBER_ROLES = {"MD", "DO", "NP", "PA"}
+    roles_setting = (
+        Organization.objects.first().settings.filter(name="PRESCRIBER_STAFF_ROLES").first()
+    )
+    PRESCRIBER_ROLES = set(roles_setting.value) if roles_setting else {"MD", "DO", "NP", "PA"}
     def can_eprescribe(staff: Staff) -> bool:
         role = staff.top_clinical_role
         return bool(
@@ -26568,7 +26914,7 @@ The same rule decides who can be [assigned a refill request](/sdk/effect-update-
         if can_eprescribe(staff)
     ]
     ```
-`prefetch_related("roles")` loads every staff member's roles in one query, since `top_clinical_role` reads them. If your instance uses different prescriber roles, change `PRESCRIBER_ROLES` to match.
+`prefetch_related("roles")` loads every staff member's roles in one query, since `top_clinical_role` reads them.
 ##  Accessing the staff signature 
 The `signature_url` property returns a presigned S3 URL for securely accessing the staff member's signature file, when one is on file. If no signature has been uploaded, the property returns `None`.
     ```python
@@ -26576,6 +26922,23 @@ The `signature_url` property returns a presigned S3 URL for securely accessing t
     staff = Staff.objects.get(id="4150cd20de8a470aa570a852859ac87e")
     # Returns a presigned S3 URL (valid for 1 hour) or None
     url = staff.signature_url
+    ```
+##  Reading the auth groups a role assigns 
+A Role is a role defined on your instance, such as a registered nurse or a physician. Each role can have role groups, and each RoleGroup lists the auth groups Canvas adds a new staff member to when they are created with that role. Those auth groups set the staff member's initial permissions. Changing a role's groups later doesn't change the groups of staff who already hold the role.
+Each of a staff member's StaffRole records links to the `Role` it holds through `role`. To list the auth groups behind each of a staff member's roles:
+    ```python
+    from canvas_sdk.v1.data import Staff
+    staff = Staff.objects.get(id="4150cd20de8a470aa570a852859ac87e")
+    staff_roles = staff.roles.select_related("role").prefetch_related("role__role_groups__groups")
+    for staff_role in staff_roles:
+        for role_group in staff_role.role.role_groups.all():
+            print(staff_role.role.name, [group.name for group in role_group.groups.all()])
+    ```
+To find the roles that assign a given auth group, start from the AuthGroup:
+    ```python
+    from canvas_sdk.v1.data import AuthGroup
+    group = AuthGroup.objects.get(name="Nurses")
+    roles = {role_group.role.name for role_group in group.role_groups.select_related("role")}
     ```
 ##  Attributes 
 ###  Staff 
@@ -26637,6 +27000,7 @@ addresses | StaffAddress[] |
 photos | StaffPhoto[] |   
 roles | StaffRole[] |   
 licenses | StaffLicense[] |   
+lab_account_numbers | [StaffLabAccountNumber](/sdk/data-lab-partner-and-test/#stafflabaccountnumber)[] | The staff lab account numbers linked to this staff member. Doesn't include those set to apply to all staff at a location  
 letters | [Letter](/sdk/data-letter/#letter)[] |   
 interventions | [Intervention](/sdk/data-campaign/#intervention)[] |   
 imaging_orders | [ImagingOrder](/sdk/data-imaging/#imagingorder)[] |   
@@ -26735,6 +27099,7 @@ dbid | Integer
 created | DateTime  
 modified | DateTime  
 staff | Staff  
+role | Role  
 internal_code | String  
 public_abbreviation | String  
 domain | RoleDomain  
@@ -26742,6 +27107,44 @@ name | String
 domain_privilege_level | Integer  
 permissions | JSON  
 role_type | RoleType  
+###  Role 
+Field Name | Type  
+---|---  
+id | UUID  
+dbid | Integer  
+created | DateTime  
+modified | DateTime  
+internal_code | String  
+public_abbreviation | String  
+domain | RoleDomain  
+name | String  
+domain_privilege_level | Integer  
+permissions | JSON  
+role_type | RoleType  
+role_groups | QuerySet[RoleGroup]  
+staff_roles | QuerySet[StaffRole]  
+###  RoleGroup 
+The auth groups a Role assigns to staff created with it.
+Field Name | Type  
+---|---  
+id | UUID  
+dbid | Integer  
+role | Role  
+groups | QuerySet[AuthGroup]  
+###  AuthGroup 
+A named group of permissions that staff users belong to.
+Field Name | Type  
+---|---  
+dbid | Integer  
+name | String  
+role_groups | QuerySet[RoleGroup]  
+###  RoleGroupGroup 
+The join between a RoleGroup and an AuthGroup. Reach the auth groups through the role group's `groups` attribute rather than querying this model.
+Field Name | Type  
+---|---  
+dbid | Integer  
+role_group | RoleGroup  
+group | AuthGroup  
 ###  StaffExternalIdentifier 
 Field Name | Type  
 ---|---  
@@ -27802,7 +28205,7 @@ Data module classes are Django ORM models, which allow easy retrieval of data at
 Access to these models is **read-only** , and mutations to them are allowed only via use of [Effects](/sdk/effects/) and the FHIR API.
 Use the [Custom Data](/sdk/custom-data/) features for creating and maintaining your plugin's own data.
 The pages below provide listings of the models, their attributes, and examples of usage.
-[ AllergyIntolerance Harmful or undesired physiological responses associated with exposure to a substance. ](/sdk/data-allergy-intolerance/) [ Application A plugin application. ](/sdk/data-application/) [ Appointment A scheduled meeting between a patient and a provider. ](/sdk/data-appointment/) [ AssessCodingGapEvent A record of a coding gap being assessed, with the conditions it was assessed against. ](/sdk/data-coding-gap-event/#assesscodinggapevent) [ Assessment Clinical assessment of a patient's condition. ](/sdk/data-assessment/) [ Authorization A payer's prior authorization for a patient, with the charges, diagnosis codes, and visits it covers. ](/sdk/data-authorization/) [ AuthorizationDiagnosisCode A diagnosis code a prior authorization covers. ](/sdk/data-authorization/#authorizationdiagnosiscode) [ BannerAlert An alert notification linked to a patient. ](/sdk/data-banner-alert/) [ BillingLineItem A billable code linked to a patient note. ](/sdk/data-billing-line-item/) [ BusinessLine A group of patients that share a common brand under an organization. ](/sdk/data-business-line/) [ Calendar Calendars associated with providers. ](/sdk/data-calendar/) [ Campaign Outreach campaigns built on a protocol, with their interventions. ](/sdk/data-campaign/) [ CancelPrescription A request to cancel a patient's prescription (the CancelPrescription command). ](/sdk/data-cancel-prescription/) [ CancelPrescriptionResponse The response to a CancelPrescription request. ](/sdk/data-cancel-prescription-response/) [ CanvasUser User accounts associated with other records. ](/sdk/data-canvasuser/) [ CarePlan A patient's care plans, with their status, intent, and category. ](/sdk/data-care-plan/) [ CareTeam Teams assigned for patient care. ](/sdk/data-care-team/) [ Change Medication A record of a Change Medication command, used to update a medication's directions (sig) without issuing a new prescription. ](/sdk/data-change-medication/) [ ChargeDescriptionMaster Billing charges in Canvas that can be added to the note footer. ](/sdk/data-charge-description-master/) [ ChartSectionReview Reviewed chart sections captured on a note, with their pre-rendered title and narrative content. ](/sdk/data-chart-section-review/) [ Claim A healthcare claim. ](/sdk/data-claim/) [ Clipboard Free-text content staged on a note by a clipboard command. ](/sdk/data-clipboard/) [ Command Structured units of documentation in a patient's chart. ](/sdk/data-command/) [ CommandTypeSetting Whether each command type is turned on for the instance. ](/sdk/data-command-type-setting/) [ CommonEnumerationTypes Common choice classes used in multiple models. ](/sdk/data-enumeration-types/) [ CompoundMedication Compound medications, which are custom-made medications tailored to a patient's specific needs. ](/sdk/data-compound-medication/) [ Condition Condition, diagnosis, or reason for seeking medical attention. ](/sdk/data-condition/) [ ContentType Django content type ids used for generic relations and permalink generation. ](/sdk/data-content-type/) [ Coverage Patient insurance coverage. ](/sdk/data-coverage/) [ CreateCodingGapEvent A record of a coding gap being created. ](/sdk/data-coding-gap-event/#createcodinggapevent) [ CustomCommand A plugin-defined read-only command recorded on a note (the custom command). ](/sdk/data-custom-command/) [ DeferCodingGapEvent A record of a coding gap being deferred. ](/sdk/data-coding-gap-event/#defercodinggapevent) [ DetectedIssue Actual or potential clinical issue with or between one or more active or proposed clinical actions for a patient. ](/sdk/data-detected-issue/) [ Device Type of a manufactured item that is used in the provision of healthcare. ](/sdk/data-device/) [ DiagnosticView A saved set of lab tests and questionnaire codes whose timeseries can be embedded in a note with the Reference command. ](/sdk/data-diagnostic-view/) [ DME Durable medical equipment formulary products and the signed orders placed for them with the Order DME command. ](/sdk/data-dme/) [ DocumentAnnotation Annotated and signed versions of lab, imaging, and referral reports and other documents. ](/sdk/data-document-annotation/) [ DocumentHistoryEvent An entry in a reviewable document's history, such as a reassignment, comment, signature request, signature, or recorded review. ](/sdk/data-document-history-event/) [ DocumentReference References to documents stored in Canvas, with presigned URL support. ](/sdk/data-document-reference/) [ DocumentReviewDelegation A reviewable document sent to a provider for signature, or returned signed to whoever sent it. ](/sdk/data-document-review-delegation/) [ EducationalMaterial Patient educational material shared from a note via the Educational Material command. ](/sdk/data-educational-material/) [ EligibilityResponse A coverage eligibility (270/271) request and response, with the derived check status. ](/sdk/data-eligibility-response/) [ EligibilitySummary Summary of copay and coinsurance for a Coverage. ](/sdk/data-coverage/#eligibilitysummary) [ Encounter A patient Encounter connected to a Note in Canvas. ](/sdk/data-encounter/) [ ExternalEvent External clinical events from ADT feeds such as admissions, discharges, and transfers. ](/sdk/data-external-event/) [ Facility A location where healthcare services are provided. ](/sdk/data-facility/) [ FamilyHistory A patient's family medical history — conditions recorded for a relative. ](/sdk/data-family-history/) [ Fax Faxes sent or received through Canvas, and the action events that record a document's fax delivery status. ](/sdk/data-fax/) [ FaxStatusModel The status recorded when Canvas receives a fax. ](/sdk/data-fax/#faxstatusmodel) [ FollowUp A requested follow-up (recall) recorded on a note via the follow_up command. ](/sdk/data-follow-up/) [ Goal A goal for a patient. ](/sdk/data-goal/) [ Google Calendar Provider busy time and connection status from native Google Calendar sync. ](/sdk/data-google-calendar/) [ Group A stable external identifier linking a Team or PatientGroup, as surfaced by the FHIR Group resource. ](/sdk/data-group/) [ HistoryOfPresentIllness The History of Present Illness (HPI) narrative recorded on a note. ](/sdk/data-history-present-illness/) [ Imaging Analysis of imaging tests to obtain information about the health of a patient. ](/sdk/data-imaging/) [ ImagingOrderActionEvent Faxes of an imaging order, with their delivery status. ](/sdk/data-fax/#imagingorderactionevent) [ ImagingReportTemplate Templates used for imaging reports, defining fields and options. ](/sdk/data-imaging-report-template/) [ Immunization A record of a vaccination that is being administered to a patient, either now, in the past, or in the future. ](/sdk/data-immunization/) [ InpatientFacility A facility where a patient is admitted for an inpatient stay. ](/sdk/data-inpatient-stay/#inpatientfacility) [ InpatientStay A patient's admission to an inpatient facility, and the rounding notes written during it. ](/sdk/data-inpatient-stay/) [ Instruction An Instruct command committed in a patient's note — clinical guidance such as cessation counseling or dietary instructions. ](/sdk/data-instruction/) [ IntegrationTask Incoming documents that need processing, including faxes, uploads, and portal submissions. ](/sdk/data-integration-task/) [ IntegrationTaskActionEvent Faxes of an integration task, with their delivery status. ](/sdk/data-fax/#integrationtaskactionevent) [ Intervention One outreach step of a campaign, sent to its patients with a letter template. ](/sdk/data-campaign/#intervention) [ Invoice A patient statement generated for a patient or guarantor, with its total, delivery method, and status. ](/sdk/data-invoice/) [ LabOrderActionEvent Faxes of a lab order, with their delivery status. ](/sdk/data-fax/#laborderactionevent) [ LabOrderSpecimen A specimen collected for a lab order. ](/sdk/data-labs/#laborderspecimen) [ LabPartner Lab partners and the tests they offer within Canvas. ](/sdk/data-lab-partner-and-test/) [ LabReportTemplate Templates for point-of-care labs and custom lab reports, defining fields and options. ](/sdk/data-lab-report-template/) [ Labs Analysis of clinical specimens to obtain information about the health of a patient. ](/sdk/data-labs/) [ LabValuePerformer The lab that performed a lab result value. ](/sdk/data-labs/#labvalueperformer) [ Letter Patient correspondence letters created within Canvas. ](/sdk/data-letter/) [ LetterActionEvent Actions taken on a letter, such as printing or faxing. ](/sdk/data-letter-action-event/) [ LetterLanguageTemplate The header, content, and footer of a letter template in one language. ](/sdk/data-letter/#letterlanguagetemplate) [ LetterTemplate A reusable template for letters and messages. ](/sdk/data-letter/#lettertemplate) [ Medication A record of a medication that is being consumed by a patient, either now, in the past, or in the future. ](/sdk/data-medication/) [ Medication History A record of a patient's medication history, including medications that were taken in the past but are no longer active. ](/sdk/data-medication-history/) [ Medication Statement A record of a medication statement by a patient from the past. ](/sdk/data-medication-statement/) [ Message Messages sent to and from Canvas. ](/sdk/data-message/) [ Note Clinical notes on patient charts. ](/sdk/data-note/) [ NoteActionEvent Faxes of a note, with their delivery status. ](/sdk/data-fax/#noteactionevent) [ Observation Measurements and simple assertions made about a patient. ](/sdk/data-observation/) [ Organization The clinical organization present in the Canvas EMR. ](/sdk/data-organization/) [ OrganizationalEntity External entities, such as service providers, referenced by a patient's external care team members. ](/sdk/data-organizational-entity/) [ Patient Data used to categorize individuals for identification, records matching, and other purposes. ](/sdk/data-patient/) [ PatientAdministrativeDocument Patient-facing administrative documents, such as signed consent forms and statements. ](/sdk/data-patient-administrative-document/) [ PatientConsent Documented patient consents that ensure legal compliance and protect patient rights. ](/sdk/data-patient-consent/) [ PatientGroup A collection of patients. ](/sdk/data-patient-group/) [ PaymentCard A patient's stored payment card on file. ](/sdk/data-payment-card/) [ PayorSpecificCharge A billing charge specific to a certain transactor in Canvas. ](/sdk/data-payor-specific-charge/) [ Plan A Plan (plan of care) narrative recorded on a note. ](/sdk/data-plan/) [ PluginCommand Custom commands registered by plugins via the manifest configuration. ](/sdk/data-plugin-command/) [ PortalAccessGrant Family portal access given to a login for a patient's chart. ](/sdk/data-portal-access-grant/) [ PortalInvitation Patient portal invite and password reset links, with when each was opened, claimed, or refused. ](/sdk/data-portal-invitation/) [ Posting Payments and postings associated with healthcare claims. ](/sdk/data-posting/) [ PracticeLocation The practice locations present in the Canvas EMR. ](/sdk/data-practicelocation/) [ Prescription The practice locations present in the Canvas EMR. ](/sdk/data-prescription/) [ PrescriptionChangeRequest An incoming Surescripts request to change a prescription, with its medication codings. ](/sdk/data-prescription-change-request/) [ PrescriptionChangeResponse A response (approve/deny) to a Surescripts prescription change request. ](/sdk/data-prescription-change-response/) [ Procedure A procedure performed on or ordered for a patient, with its CPT codings. ](/sdk/data-procedure/) [ ProtocolCurrent The current state of clinical protocols applied to patients within Canvas. ](/sdk/data-protocol-current/) [ ProtocolOverride A record of a protocol being snoozed for a patient. ](/sdk/data-protocol-override/) [ Provenance Who created or updated a clinical record, and when. ](/sdk/data-provenance/) [ Questionnaire Groups of coded questions and the coded patient responses. ](/sdk/data-questionnaire/) [ ReasonForVisit The reason for a patient's visit. ](/sdk/data-reason-for-visit/) [ Receipt A Canvas-generated payment receipt for a payment collection. ](/sdk/data-receipt/) [ Reference The record of a diagnostic view embedded in a note, with a snapshot of its rendered table. ](/sdk/data-reference/) [ Referral A referral directing a specific patient to another provider or specialist. ](/sdk/data-referral/) [ ReferralActionEvent Faxes of a referral, with their delivery status. ](/sdk/data-fax/#referralactionevent) [ RefillRequest An incoming request to refill a patient's medication and its responding prescriptions. ](/sdk/data-refill-request/) [ RemoveAllergyEvent A record of an allergy being removed via the remove_allergy command. ](/sdk/data-remove-allergy-event/) [ RemovePastMedicalHistoryEvent A record of a past medical history entry being removed via the remove_past_medical_history command. ](/sdk/data-remove-past-medical-history-event/) [ ResolveConditionEvent A record of a condition being resolved via the resolve_condition command. ](/sdk/data-resolve-condition-event/) [ ServiceProvider Data associated with Service Providers. ](/sdk/data-serviceprovider/) [ ServiceRequest The FHIR ServiceRequest over an imaging order, lab order, referral, or procedure. ](/sdk/data-service-request/) [ Snapshot Images captured via the Canvas iOS application. ](/sdk/data-snapshot/) [ SpecialtyReportTemplate Templates for specialty and referral reports, including specialty taxonomy codes. ](/sdk/data-specialty-report-template/) [ Staff Data associated with Staff members. ](/sdk/data-staff/) [ Stop Medication Event A record of a Stop Medication Event, when a medication is removed from a patient's medication list. ](/sdk/data-stop-medication-event/) [ Task Data associated with Tasks. ](/sdk/data-task/) [ Team Data associated with Teams. ](/sdk/data-team/) [ Uncategorized Clinical Documents Data associated with uncategorized clinical documents and their reviews. ](/sdk/data-uncategorized-clinical-document/) [ Vaccine A vaccine in the instance's catalog and the lots of it held in inventory. ](/sdk/data-vaccine/) [ ValidateCodingGapEvent A record of a coding gap being validated. ](/sdk/data-coding-gap-event/#validatecodinggapevent) [ ValueSets Lists of codes and terms from various clinical coding systems grouped by a defining concept. ](/sdk/data-value-sets/) [ VisualExamFinding Visual exam findings captured on a note — a titled image with a narrative description. ](/sdk/data-visual-exam-finding/) [ VitalSignReading Vital-sign readings recorded via the vitals command — the reading anchor and its individual measurements. ](/sdk/data-vital-sign-reading/)
+[ AllergyIntolerance Harmful or undesired physiological responses associated with exposure to a substance. ](/sdk/data-allergy-intolerance/) [ Application A plugin application. ](/sdk/data-application/) [ Appointment A scheduled meeting between a patient and a provider. ](/sdk/data-appointment/) [ AssessCodingGapEvent A record of a coding gap being assessed, with the conditions it was assessed against. ](/sdk/data-coding-gap-event/#assesscodinggapevent) [ Assessment Clinical assessment of a patient's condition. ](/sdk/data-assessment/) [ Authorization A payer's prior authorization for a patient, with the charges, diagnosis codes, and visits it covers. ](/sdk/data-authorization/) [ AuthorizationDiagnosisCode A diagnosis code a prior authorization covers. ](/sdk/data-authorization/#authorizationdiagnosiscode) [ BannerAlert An alert notification linked to a patient. ](/sdk/data-banner-alert/) [ BillingLineItem A billable code linked to a patient note. ](/sdk/data-billing-line-item/) [ BusinessLine A group of patients that share a common brand under an organization. ](/sdk/data-business-line/) [ Calendar Calendars associated with providers. ](/sdk/data-calendar/) [ Campaign Outreach campaigns built on a protocol, with their interventions. ](/sdk/data-campaign/) [ CancelPrescription A request to cancel a patient's prescription (the CancelPrescription command). ](/sdk/data-cancel-prescription/) [ CancelPrescriptionResponse The response to a CancelPrescription request. ](/sdk/data-cancel-prescription-response/) [ CanvasUser User accounts associated with other records. ](/sdk/data-canvasuser/) [ CarePlan A patient's care plans, with their status, intent, and category. ](/sdk/data-care-plan/) [ CareTeam Teams assigned for patient care. ](/sdk/data-care-team/) [ Change Medication A record of a Change Medication command, used to update a medication's directions (sig) without issuing a new prescription. ](/sdk/data-change-medication/) [ ChargeDescriptionMaster Billing charges in Canvas that can be added to the note footer. ](/sdk/data-charge-description-master/) [ ChartSectionReview Reviewed chart sections captured on a note, with their pre-rendered title and narrative content. ](/sdk/data-chart-section-review/) [ Claim A healthcare claim. ](/sdk/data-claim/) [ Clipboard Free-text content staged on a note by a clipboard command. ](/sdk/data-clipboard/) [ Command Structured units of documentation in a patient's chart. ](/sdk/data-command/) [ CommandTypeSetting Whether each command type is turned on for the instance. ](/sdk/data-command-type-setting/) [ CommonEnumerationTypes Common choice classes used in multiple models. ](/sdk/data-enumeration-types/) [ CompoundMedication Compound medications, which are custom-made medications tailored to a patient's specific needs. ](/sdk/data-compound-medication/) [ Condition Condition, diagnosis, or reason for seeking medical attention. ](/sdk/data-condition/) [ ContentType Django content type ids used for generic relations and permalink generation. ](/sdk/data-content-type/) [ Coverage Patient insurance coverage. ](/sdk/data-coverage/) [ CreateCodingGapEvent A record of a coding gap being created. ](/sdk/data-coding-gap-event/#createcodinggapevent) [ CustomCommand A plugin-defined read-only command recorded on a note (the custom command). ](/sdk/data-custom-command/) [ DeferCodingGapEvent A record of a coding gap being deferred. ](/sdk/data-coding-gap-event/#defercodinggapevent) [ DetectedIssue Actual or potential clinical issue with or between one or more active or proposed clinical actions for a patient. ](/sdk/data-detected-issue/) [ Device Type of a manufactured item that is used in the provision of healthcare. ](/sdk/data-device/) [ DiagnosticView A saved set of lab tests and questionnaire codes whose timeseries can be embedded in a note with the Reference command. ](/sdk/data-diagnostic-view/) [ DME Durable medical equipment formulary products and the signed orders placed for them with the Order DME command. ](/sdk/data-dme/) [ DocumentAnnotation Annotated and signed versions of lab, imaging, and referral reports and other documents. ](/sdk/data-document-annotation/) [ DocumentHistoryEvent An entry in a reviewable document's history, such as a reassignment, comment, signature request, signature, or recorded review. ](/sdk/data-document-history-event/) [ DocumentReference References to documents stored in Canvas, with presigned URL support. ](/sdk/data-document-reference/) [ DocumentReviewDelegation A reviewable document sent to a provider for signature, or returned signed to whoever sent it. ](/sdk/data-document-review-delegation/) [ EducationalMaterial Patient educational material shared from a note via the Educational Material command. ](/sdk/data-educational-material/) [ EligibilityResponse A coverage eligibility (270/271) request and response, with the derived check status. ](/sdk/data-eligibility-response/) [ EligibilitySummary Summary of copay and coinsurance for a Coverage. ](/sdk/data-coverage/#eligibilitysummary) [ Encounter A patient Encounter connected to a Note in Canvas. ](/sdk/data-encounter/) [ ExternalEvent External clinical events from ADT feeds such as admissions, discharges, and transfers. ](/sdk/data-external-event/) [ Facility A location where healthcare services are provided. ](/sdk/data-facility/) [ FamilyHistory A patient's family medical history — conditions recorded for a relative. ](/sdk/data-family-history/) [ Fax Faxes sent or received through Canvas, and the action events that record a document's fax delivery status. ](/sdk/data-fax/) [ FaxStatusModel The status recorded when Canvas receives a fax. ](/sdk/data-fax/#faxstatusmodel) [ FollowUp A requested follow-up (recall) recorded on a note via the follow_up command. ](/sdk/data-follow-up/) [ Goal A goal for a patient. ](/sdk/data-goal/) [ Google Calendar Provider busy time and connection status from native Google Calendar sync. ](/sdk/data-google-calendar/) [ Group A stable external identifier linking a Team or PatientGroup, as surfaced by the FHIR Group resource. ](/sdk/data-group/) [ HistoryOfPresentIllness The History of Present Illness (HPI) narrative recorded on a note. ](/sdk/data-history-present-illness/) [ Imaging Analysis of imaging tests to obtain information about the health of a patient. ](/sdk/data-imaging/) [ ImagingOrderActionEvent Faxes of an imaging order, with their delivery status. ](/sdk/data-fax/#imagingorderactionevent) [ ImagingReportTemplate Templates used for imaging reports, defining fields and options. ](/sdk/data-imaging-report-template/) [ Immunization A record of a vaccination that is being administered to a patient, either now, in the past, or in the future. ](/sdk/data-immunization/) [ InpatientFacility A facility where a patient is admitted for an inpatient stay. ](/sdk/data-inpatient-stay/#inpatientfacility) [ InpatientStay A patient's admission to an inpatient facility, and the rounding notes written during it. ](/sdk/data-inpatient-stay/) [ Instruction An Instruct command committed in a patient's note — clinical guidance such as cessation counseling or dietary instructions. ](/sdk/data-instruction/) [ IntegrationTask Incoming documents that need processing, including faxes, uploads, and portal submissions. ](/sdk/data-integration-task/) [ IntegrationTaskActionEvent Faxes of an integration task, with their delivery status. ](/sdk/data-fax/#integrationtaskactionevent) [ Intervention One outreach step of a campaign, sent to its patients with a letter template. ](/sdk/data-campaign/#intervention) [ Invoice A patient statement generated for a patient or guarantor, with its total, delivery method, and status. ](/sdk/data-invoice/) [ LabOrderActionEvent Faxes of a lab order, with their delivery status. ](/sdk/data-fax/#laborderactionevent) [ LabOrderSpecimen A specimen collected for a lab order. ](/sdk/data-labs/#laborderspecimen) [ LabPartner Lab partners and the tests they offer within Canvas. ](/sdk/data-lab-partner-and-test/) [ LabReportTemplate Templates for point-of-care labs and custom lab reports, defining fields and options. ](/sdk/data-lab-report-template/) [ Labs Analysis of clinical specimens to obtain information about the health of a patient. ](/sdk/data-labs/) [ LabValuePerformer The lab that performed a lab result value. ](/sdk/data-labs/#labvalueperformer) [ Letter Patient correspondence letters created within Canvas. ](/sdk/data-letter/) [ LetterActionEvent Actions taken on a letter, such as printing or faxing. ](/sdk/data-letter-action-event/) [ LetterLanguageTemplate The header, content, and footer of a letter template in one language. ](/sdk/data-letter/#letterlanguagetemplate) [ LetterTemplate A reusable template for letters and messages. ](/sdk/data-letter/#lettertemplate) [ Medication A record of a medication that is being consumed by a patient, either now, in the past, or in the future. ](/sdk/data-medication/) [ Medication History A record of a patient's medication history, including medications that were taken in the past but are no longer active. ](/sdk/data-medication-history/) [ Medication Statement A record of a medication statement by a patient from the past. ](/sdk/data-medication-statement/) [ Message Messages sent to and from Canvas. ](/sdk/data-message/) [ Note Clinical notes on patient charts. ](/sdk/data-note/) [ NoteActionEvent Faxes of a note, with their delivery status. ](/sdk/data-fax/#noteactionevent) [ Observation Measurements and simple assertions made about a patient. ](/sdk/data-observation/) [ Organization The clinical organization present in the Canvas EMR. ](/sdk/data-organization/) [ OrganizationalEntity External entities, such as service providers, referenced by a patient's external care team members. ](/sdk/data-organizational-entity/) [ Patient Data used to categorize individuals for identification, records matching, and other purposes. ](/sdk/data-patient/) [ PatientAdministrativeDocument Patient-facing administrative documents, such as signed consent forms and statements. ](/sdk/data-patient-administrative-document/) [ PatientConsent Documented patient consents that ensure legal compliance and protect patient rights. ](/sdk/data-patient-consent/) [ PatientGroup A collection of patients. ](/sdk/data-patient-group/) [ PaymentCard A patient's stored payment card on file. ](/sdk/data-payment-card/) [ PayorSpecificCharge A billing charge specific to a certain transactor in Canvas. ](/sdk/data-payor-specific-charge/) [ Plan A Plan (plan of care) narrative recorded on a note. ](/sdk/data-plan/) [ PluginCommand Custom commands registered by plugins via the manifest configuration. ](/sdk/data-plugin-command/) [ PortalAccessGrant Family portal access given to a login for a patient's chart. ](/sdk/data-portal-access-grant/) [ PortalInvitation Patient portal invite and password reset links, with when each was opened, claimed, or refused. ](/sdk/data-portal-invitation/) [ Posting Payments and postings associated with healthcare claims. ](/sdk/data-posting/) [ PracticeLocation The practice locations present in the Canvas EMR. ](/sdk/data-practicelocation/) [ PracticeLocationLabAccountNumber A practice location's Health Gorilla account number with a lab partner. ](/sdk/data-lab-partner-and-test/#practicelocationlabaccountnumber) [ Prescription The practice locations present in the Canvas EMR. ](/sdk/data-prescription/) [ PrescriptionChangeRequest An incoming Surescripts request to change a prescription, with its medication codings. ](/sdk/data-prescription-change-request/) [ PrescriptionChangeResponse A response (approve/deny) to a Surescripts prescription change request. ](/sdk/data-prescription-change-response/) [ Procedure A procedure performed on or ordered for a patient, with its CPT codings. ](/sdk/data-procedure/) [ ProtocolCurrent The current state of clinical protocols applied to patients within Canvas. ](/sdk/data-protocol-current/) [ ProtocolOverride A record of a protocol being snoozed for a patient. ](/sdk/data-protocol-override/) [ Provenance Who created or updated a clinical record, and when. ](/sdk/data-provenance/) [ Questionnaire Groups of coded questions and the coded patient responses. ](/sdk/data-questionnaire/) [ ReasonForVisit The reason for a patient's visit. ](/sdk/data-reason-for-visit/) [ Receipt A Canvas-generated payment receipt for a payment collection. ](/sdk/data-receipt/) [ Reference The record of a diagnostic view embedded in a note, with a snapshot of its rendered table. ](/sdk/data-reference/) [ Referral A referral directing a specific patient to another provider or specialist. ](/sdk/data-referral/) [ ReferralActionEvent Faxes of a referral, with their delivery status. ](/sdk/data-fax/#referralactionevent) [ RefillRequest An incoming request to refill a patient's medication and its responding prescriptions. ](/sdk/data-refill-request/) [ RemoveAllergyEvent A record of an allergy being removed via the remove_allergy command. ](/sdk/data-remove-allergy-event/) [ RemovePastMedicalHistoryEvent A record of a past medical history entry being removed via the remove_past_medical_history command. ](/sdk/data-remove-past-medical-history-event/) [ ResolveConditionEvent A record of a condition being resolved via the resolve_condition command. ](/sdk/data-resolve-condition-event/) [ ServiceProvider Data associated with Service Providers. ](/sdk/data-serviceprovider/) [ ServiceRequest The FHIR ServiceRequest over an imaging order, lab order, referral, or procedure. ](/sdk/data-service-request/) [ Snapshot Images captured via the Canvas iOS application. ](/sdk/data-snapshot/) [ SpecialtyReportTemplate Templates for specialty and referral reports, including specialty taxonomy codes. ](/sdk/data-specialty-report-template/) [ Staff Data associated with Staff members. ](/sdk/data-staff/) [ StaffLabAccountNumber A staff account number under a practice location's lab account. ](/sdk/data-lab-partner-and-test/#stafflabaccountnumber) [ Stop Medication Event A record of a Stop Medication Event, when a medication is removed from a patient's medication list. ](/sdk/data-stop-medication-event/) [ Task Data associated with Tasks. ](/sdk/data-task/) [ Team Data associated with Teams. ](/sdk/data-team/) [ Uncategorized Clinical Documents Data associated with uncategorized clinical documents and their reviews. ](/sdk/data-uncategorized-clinical-document/) [ Vaccine A vaccine in the instance's catalog and the lots of it held in inventory. ](/sdk/data-vaccine/) [ ValidateCodingGapEvent A record of a coding gap being validated. ](/sdk/data-coding-gap-event/#validatecodinggapevent) [ ValueSets Lists of codes and terms from various clinical coding systems grouped by a defining concept. ](/sdk/data-value-sets/) [ VisualExamFinding Visual exam findings captured on a note — a titled image with a narrative description. ](/sdk/data-visual-exam-finding/) [ VitalSignReading Vital-sign readings recorded via the vitals command — the reading anchor and its individual measurements. ](/sdk/data-vital-sign-reading/)
 ----- END PAGE https://docs.canvasmedical.com/sdk/data/
 
 
@@ -28616,6 +29019,11 @@ A [custom payment processor](/sdk/handlers-payment-processors/) keeps its own ca
 ##  Idempotency 
 Every charge requires an `idempotency_key`. Pass either a `UUID` object or its string form, dashed or not; a string that does not parse as a UUID is rejected.
 Reusing the same key on a retry guarantees the patient is not charged twice, so the key must be **stable across retries of the same logical charge**. Generate it deterministically from a stable identifier — for example `uuid5(namespace, f"appointment-{id}-charge")` — or persist a `uuid4` before emitting the effect. Do not generate a fresh key on each attempt.
+###  Idempotency with a custom processor 
+Canvas does not look up earlier charges by key before calling the processor. Every `ChargeStoredCard` effect that passes Canvas's own checks, retries included, reaches the processor. The built-in Stripe processor forwards the key to Stripe, which returns the result of the first charge instead of charging the card again. A [custom payment processor](/sdk/handlers-payment-processors/) must honor the key itself:
+  - The key arrives in the `REVENUE__PAYMENT_PROCESSOR__CHARGE` event context as `idempotency_key`. It is not passed as an argument to `charge()`, so read it from `self.event.context`.
+  - Forward it to your provider's own idempotency mechanism, or record the keys you've already charged and return the earlier result for a repeat.
+See [Charging a Card](/sdk/handlers-payment-processors/#charging-a-card) for an example.
 ##  Payment allocation 
 The payment is always applied to the patient's account:
   - **Outstanding balance (default).** When no `claim_id` is given, the payment is allocated across the patient's outstanding balance. This is the only case where the amount is measured against a balance: the charge is rejected before the card is touched if the patient has no outstanding balance, and again if the amount exceeds it, so every charged dollar lands on a claim.
@@ -31025,7 +31433,7 @@ Return an `EventValidationError` from your protocol's `compute` method to block 
 ##  Supported Events 
 Event | Behavior  
 ---|---  
-[`NOTE_STATE_CHANGE_EVENT_PRE_CREATE`](/sdk/events/#notes) | Blocks the note state change (e.g. lock, push charges) and displays errors in the UI.  
+[`NOTE_STATE_CHANGE_EVENT_PRE_CREATE`](/sdk/events/#notes) | Blocks the note state change, such as lock or push charges. Each error appears on its own line at the end of the note header, where it stays until the user reloads the note or a later change to the note succeeds.  
 [`APPOINTMENT__FORM__UPDATED`](/sdk/events/#appointments) | Disables the Book button on the appointment scheduling modal and displays errors as a tooltip.  
 ##  Implementation Details 
   - If an `EventValidationError` is returned, the event is aborted and the error message is shown in the UI (if initiated from the UI).
@@ -32531,7 +32939,7 @@ Effect | Moves the note to | Allowed from
 `push_charges()` | `PSH` | `NEW`, `CVD`, `PSH`, `ULK`, `UND`. Billable encounter note types only, and only when the Push charges button is enabled.  
 `lock()` | `LKD` | `NEW`, `CVD`, `ULK`, `UND`, and also `PSH` for encounter notes. Appointment notes lock only from `NSW`.  
 `sign()` | `SGN` | `LKD`, or `SGN` to sign again. Note types with `is_sig_required` only.  
-`unlock()` | `ULK` | `LKD`, and also `SGN` for note types with `is_sig_required`. On appointment notes, unlocking moves `LKD` back to `NSW`.  
+`unlock()` | `ULK` | `LKD`, and also `SGN` for note types with `is_sig_required`. Appointment notes move from `LKD` or `SGN` back to `NSW` instead. This doesn't repeat the no-show's side effects, such as the no-show charge and the [`APPOINTMENT_NO_SHOWED`](/sdk/events/#appointments) event.  
 `check_in()` | `CVD` | `BKD`, `RVT`, `NSW`. Appointment notes only.  
 `no_show()` | `NSW` | `BKD`, `RVT`. Appointment notes only.  
 `delete()` | `DLT` | `NEW`, `CVD`, `ULK`, `UND`, and also `PSH` for encounter notes. Appointment notes delete only from `SCH`.  
@@ -32577,6 +32985,7 @@ Attribute | Type | Description | Required
             return [note_effect.lock()]
     ```
 > **Info:** This effect will be originated by the current actor that triggered the event, with a fallback to Canvas Bot if no actor is found. 
+> **Warning:** When `RESTRICT_NOTE_SIGNING_TO_PROVIDER` is turned on in Settings, the actor must be the note's provider. With any other actor, including Canvas Bot, the effect fails with `This note can only be locked by the provider.` To run the effect as the provider from outside Canvas, see [Acting as a Canvas user](/sdk/handlers-simple-api-http/#acting-as-a-canvas-user). 
 ####  Validating before a note is locked or signed 
 To conditionally allow or block a note from being locked or signed — for example, requiring that a specific command or CPT code is present, that the signer is on the patient's care team, or that the signer holds a matching state license — use the [`NOTE_STATE_CHANGE_EVENT_PRE_CREATE`](/sdk/effect-event-validation-error/) validation-error effect. When the validation fails, the effect prevents the state change and surfaces an error to the user. See the [`pre-lock-validation` example plugin](https://github.com/Medical-Software-Foundation/canvas/tree/main/extensions/pre-lock-validation/pre_lock_validation).
 For example, to block a lock until the note has a billing line item:
@@ -32626,6 +33035,7 @@ To lock and sign a note in a single plugin action, return the `lock()` effect be
     return [note.lock(), note.sign()]
     ```
 > **Info:** This effect will be originated by the current actor that triggered the event, with a fallback to Canvas Bot if no actor is found. 
+> **Warning:** When `RESTRICT_NOTE_SIGNING_TO_PROVIDER` is turned on in Settings, the actor must be the note's provider. With any other actor, including Canvas Bot, the effect fails with `This note can only be signed by the provider.` To run the effect as the provider from outside Canvas, see [Acting as a Canvas user](/sdk/handlers-simple-api-http/#acting-as-a-canvas-user). 
 ###  Unlock 
 `unlock() → Effect`
 Unlocks a previously locked/signed note, allowing modifications again. Has the exact same effect as clicking on the `Unlock/Amend` button in the Note footer.
@@ -32644,6 +33054,7 @@ Attribute | Type | Description | Required
             return [note_effect.unlock()]
     ```
 > **Info:** This effect will be originated by the current actor that triggered the event, with a fallback to Canvas Bot if no actor is found. 
+> **Warning:** When `RESTRICT_NOTE_SIGNING_TO_PROVIDER` is turned on in Settings, the actor must be the note's provider. With any other actor, including Canvas Bot, the effect fails with `This note can only be unlocked by the provider.` To run the effect as the provider from outside Canvas, see [Acting as a Canvas user](/sdk/handlers-simple-api-http/#acting-as-a-canvas-user). 
 ###  Check In 
 `check_in() → Effect`
 Marks a patient as checked in for their appointment. Has the exact same effect as clicking on the `Check In` button in the Appointment note.
@@ -35193,8 +35604,9 @@ A plugin recording several units of one piece of work passes `quantity`, such as
 
 
 ----- BEGIN PAGE https://docs.canvasmedical.com/sdk/effect-redirect/
-The `RedirectEffect` tells the Canvas frontend to navigate the browser to a destination. The plugin returns the effect from a handler and the frontend performs a full-page navigation. In the patient portal, portal pages change in place instead (see Redirects in the patient portal). The headline use case is sending a user onward after a note is signed — for example, navigating back to a work queue to pick up the next patient.
+The `RedirectEffect` tells the Canvas frontend to navigate the browser to a destination. The plugin returns the effect from a handler and the frontend navigates: routes the EHR's own router handles change in place, and everything else loads as a new page (see How a same-tab redirect navigates). In the patient portal, portal pages change in place instead (see Redirects in the patient portal). The headline use case is sending a user onward after a note is signed — for example, navigating back to a work queue to pick up the next patient.
 A redirect is delivered only to the **acting user** who triggered the handler — and only to that user's browser. Because of that, it takes effect only when the handler runs in the context of a real user with an active browser session. Return it from user-initiated handlers — a note state-change (sign/lock) handler, an action-button handler, an application handler, or an authenticated [SimpleAPI](/sdk/handlers-simple-api/) call. If a handler has no user actor — for example a `CronTask`, other background processing, or any event whose actor defaults to canvas-bot — there is no browser to navigate and the redirect is silently ignored. See [Event Actor](/sdk/events/#event-actor) for which events carry an actor.
+The redirect is broadcast to the acting user, not to a single tab. Every Canvas EHR tab or window that user has open receives it and navigates, in any browser or on any device they are signed in on, not only the tab where the button was clicked or the note was signed.
 Provide **exactly one** destination:
   - `url` — a full URL string the plugin composes in Python (it may include patient/note ids). Either an external URL (`https://...`) or an internal Canvas path (`/panel`, `/patient/{id}?noteId=...`).
   - `application_id` — the identifier of a Canvas application to open.
@@ -35217,8 +35629,12 @@ Name | Type | Description | Required
 A `StrEnum` of the supported navigation targets. You can also pass the string value.
 Member | Value | Behavior  
 ---|---|---  
-`RedirectEffect.TargetType.SAME_TAB` | `"same_tab"` | Replaces the current EHR view (full-page navigation). The default.  
+`RedirectEffect.TargetType.SAME_TAB` | `"same_tab"` | Replaces the current EHR view. In-app routes change in place; other destinations load as a new page (see below). The default.  
 `RedirectEffect.TargetType.NEW_TAB` | `"new_tab"` | Opens the destination in a new browser tab.  
+###  How a same-tab redirect navigates 
+A same-tab redirect to a path the EHR's client-side router owns changes the view in place, without reloading the page. Those are the paths in the [Pages a pane sees](/sdk/handlers-embedded-applications/#pages-a-pane-sees) table, anything under them, and `/`. Docked panes stay open.
+Any other destination is a full page load. This covers other Canvas paths, such as `/admin`, `/app/...`, and `/plugin-io/...`, and every external `https://...` URL.
+Because in-app routes don't reload the page, a redirect is not a way to make the chart refetch its data. A same-tab redirect to the patient's own chart (`/patient/{id}`) does not show changes the handler just made. A full `https://...` URL to the same page does reload it, but in every tab the user has open (see above). The SDK has no effect that refreshes chart or profile data in place. The only reload effects refresh [action buttons](/sdk/effect-reload-action-buttons/).
 ##  Security & Allowlist 
 Every destination is validated **on the server** before the browser navigates — the frontend is never trusted to decide whether a target is allowed. This blocks open-redirect abuse and accidental leakage of PHI through query parameters. **Targets are denied by default.**
 The allowlist governs only _where a plugin may send a user_ — it does **not** change what that user is allowed to see, and cannot be used to bypass their permissions. A redirect performs an ordinary browser navigation, so the destination still enforces the user's own access: redirecting a user to a page or application they lack permission for behaves exactly as if they navigated there themselves (they're denied by that destination), and never elevates their access.
@@ -36271,11 +36687,11 @@ There is no need to create the task first and listen for a follow-up event — j
 ----- BEGIN PAGE https://docs.canvasmedical.com/sdk/effect-update-refill-request/
 The `UpdateRefillRequest` effect changes a [refill request](/sdk/data-refill-request/) that is still in the refill queue. Use it to assign the request to a staff member, or to ignore it.
 Ignoring a request does the same thing as the **Ignore** button in the refill panel: the request leaves the queue, and nothing is sent to the pharmacy. Use it for a request that was already handled some other way. To send the pharmacy an answer, approve or deny the request instead.
-Only pending requests can be updated: requests that aren't ignored and have no committed response. These are the requests that [`RefillRequest.objects.pending()`](/sdk/data-refill-request/#pending-requests) returns.
+Only requests that aren't ignored and have no sent response can be updated. [`RefillRequest.objects.pending()`](/sdk/data-refill-request/#pending-requests) also returns requests whose only sent responses failed, or were entered in error before the pharmacy received them. This effect can't update those requests yet; an upcoming release lets it update every request that `pending()` returns.
 ##  Methods 
 ###  apply() → Effect 
 Updates the refill request.
-  - `id` must be the id of a [pending refill request](/sdk/data-refill-request/#pending-requests), one that `RefillRequest.objects.pending()` returns. A request that was already ignored or answered can't be updated, including to reassign it.
+  - `id` must be the id of a refill request that isn't ignored and has no sent response. A request that was already ignored or answered can't be updated, including to reassign it.
   - Set `assignee_id` to reassign the request, or `ignored=True` to take it out of the queue. One of them is required.
 Ignoring sets the request's `ignored` attribute and fires the [`REFILL_REQUEST_UPDATED`](/sdk/events/#refill-requests) event. It doesn't write a response to the request.
 ##  Attributes 
@@ -37215,7 +37631,7 @@ Target object | Context object
         "id": pt_id  
 APPOINTMENT_NO_SHOWED  
 ---  
-Occurs when an appointment is marked as a no-show.  
+Occurs when an appointment is marked as a no-show. Unlocking or amending a no-show appointment note moves it back to No show without firing this event again.  
 Target object | Context object  
     "id": appointment_id
     "type": [Appointment](/sdk/data-appointment/#appointment)
@@ -41500,6 +41916,8 @@ Target object | Context object
       "background": str
       "approximate_date_of_onset": str
       "todays_assessment": str
+      "show_in_problem_list": bool
+      "category_domain": str
     "note":
       "uuid": note_id
     "patient":
@@ -41518,6 +41936,8 @@ Target object | Context object
       "background": str
       "approximate_date_of_onset": str
       "todays_assessment": str
+      "show_in_problem_list": bool
+      "category_domain": str
     "note":
       "uuid": note_id
     "patient":
@@ -41536,6 +41956,8 @@ Target object | Context object
       "background": str
       "approximate_date_of_onset": str
       "todays_assessment": str
+      "show_in_problem_list": bool
+      "category_domain": str
     "note":
       "uuid": note_id
     "patient":
@@ -41554,6 +41976,8 @@ Target object | Context object
       "background": str
       "approximate_date_of_onset": str
       "todays_assessment": str
+      "show_in_problem_list": bool
+      "category_domain": str
     "note":
       "uuid": note_id
     "patient":
@@ -41572,6 +41996,8 @@ Target object | Context object
       "background": str
       "approximate_date_of_onset": str
       "todays_assessment": str
+      "show_in_problem_list": bool
+      "category_domain": str
     "note":
       "uuid": note_id
     "patient":
@@ -41590,6 +42016,8 @@ Target object | Context object
       "background": str
       "approximate_date_of_onset": str
       "todays_assessment": str
+      "show_in_problem_list": bool
+      "category_domain": str
     "note":
       "uuid": note_id
     "patient":
@@ -41608,6 +42036,8 @@ Target object | Context object
       "background": str
       "approximate_date_of_onset": str
       "todays_assessment": str
+      "show_in_problem_list": bool
+      "category_domain": str
     "note":
       "uuid": note_id
     "patient":
@@ -41626,6 +42056,8 @@ Target object | Context object
       "background": str
       "approximate_date_of_onset": str
       "todays_assessment": str
+      "show_in_problem_list": bool
+      "category_domain": str
     "note":
       "uuid": note_id
     "patient":
@@ -41644,6 +42076,8 @@ Target object | Context object
       "background": str
       "approximate_date_of_onset": str
       "todays_assessment": str
+      "show_in_problem_list": bool
+      "category_domain": str
     "note":
       "uuid": note_id
     "patient":
@@ -41662,6 +42096,8 @@ Target object | Context object
       "background": str
       "approximate_date_of_onset": str
       "todays_assessment": str
+      "show_in_problem_list": bool
+      "category_domain": str
     "note":
       "uuid": note_id
     "patient":
@@ -41680,6 +42116,8 @@ Target object | Context object
       "background": str
       "approximate_date_of_onset": str
       "todays_assessment": str
+      "show_in_problem_list": bool
+      "category_domain": str
     "note":
       "uuid": note_id
     "patient":
@@ -41698,6 +42136,8 @@ Target object | Context object
       "background": str
       "approximate_date_of_onset": str
       "todays_assessment": str
+      "show_in_problem_list": bool
+      "category_domain": str
     "note":
       "uuid": note_id
     "patient":
@@ -41716,6 +42156,8 @@ Target object | Context object
       "background": str
       "approximate_date_of_onset": str
       "todays_assessment": str
+      "show_in_problem_list": bool
+      "category_domain": str
     "note":
       "uuid": note_id
     "patient":
@@ -41734,6 +42176,8 @@ Target object | Context object
       "background": str
       "approximate_date_of_onset": str
       "todays_assessment": str
+      "show_in_problem_list": bool
+      "category_domain": str
     "note":
       "uuid": note_id
     "patient":
@@ -45968,6 +46412,7 @@ Target object | Context object
         "date": str
         "input": str
       "show_on_condition_list": bool
+      "category_domain": str
       "comments": str
     "note":
       "uuid": note_id
@@ -45988,6 +46433,7 @@ Target object | Context object
         "date": str
         "input": str
       "show_on_condition_list": bool
+      "category_domain": str
       "comments": str
     "note":
       "uuid": note_id
@@ -46008,6 +46454,7 @@ Target object | Context object
         "date": str
         "input": str
       "show_on_condition_list": bool
+      "category_domain": str
       "comments": str
     "note":
       "uuid": note_id
@@ -46038,6 +46485,7 @@ Target object | Context object
         "date": str
         "input": str
       "show_on_condition_list": bool
+      "category_domain": str
       "comments": str
     "note":
       "uuid": note_id
@@ -46058,6 +46506,7 @@ Target object | Context object
         "date": str
         "input": str
       "show_on_condition_list": bool
+      "category_domain": str
       "comments": str
     "note":
       "uuid": note_id
@@ -46078,6 +46527,7 @@ Target object | Context object
         "date": str
         "input": str
       "show_on_condition_list": bool
+      "category_domain": str
       "comments": str
     "note":
       "uuid": note_id
@@ -46098,6 +46548,7 @@ Target object | Context object
         "date": str
         "input": str
       "show_on_condition_list": bool
+      "category_domain": str
       "comments": str
     "note":
       "uuid": note_id
@@ -46118,6 +46569,7 @@ Target object | Context object
         "date": str
         "input": str
       "show_on_condition_list": bool
+      "category_domain": str
       "comments": str
     "note":
       "uuid": note_id
@@ -46138,6 +46590,7 @@ Target object | Context object
         "date": str
         "input": str
       "show_on_condition_list": bool
+      "category_domain": str
       "comments": str
     "note":
       "uuid": note_id
@@ -46158,6 +46611,7 @@ Target object | Context object
         "date": str
         "input": str
       "show_on_condition_list": bool
+      "category_domain": str
       "comments": str
     "note":
       "uuid": note_id
@@ -46178,6 +46632,7 @@ Target object | Context object
         "date": str
         "input": str
       "show_on_condition_list": bool
+      "category_domain": str
       "comments": str
     "note":
       "uuid": note_id
@@ -46198,6 +46653,7 @@ Target object | Context object
         "date": str
         "input": str
       "show_on_condition_list": bool
+      "category_domain": str
       "comments": str
     "note":
       "uuid": note_id
@@ -46218,6 +46674,7 @@ Target object | Context object
         "date": str
         "input": str
       "show_on_condition_list": bool
+      "category_domain": str
       "comments": str
     "note":
       "uuid": note_id
@@ -46238,6 +46695,7 @@ Target object | Context object
         "date": str
         "input": str
       "show_on_condition_list": bool
+      "category_domain": str
       "comments": str
     "note":
       "uuid": note_id
@@ -48068,6 +48526,11 @@ Target object | Context object
     "user": {
       "staff": staff_key
     }  
+The `PRESCRIBE__INDICATIONS__*` events fire each time a user changes the search term in the **Indications** field, with that term in `search_term`. Canvas runs the search on the server for every term, so a `POST_SEARCH` handler sees the results for the current term. The results list:
+  - First, the patient's active [conditions](/sdk/data-condition/#condition) that match the term. Each has the condition's `dbid` as its `value` and, when the condition has one, its ICD-10 code in `annotations`.
+  - Then, when the term isn't empty, ICD-10 conditions, each with its ICD-10 code as its `value`. An ICD-10 result whose code an active condition already has is returned as that condition instead.
+A user can pick up to two indications. When the prescription is committed, each ICD-10 pick names the patient's charted condition with that code, an active one first, and makes a resolved condition active again. If the patient has no charted condition with that code, the commit records a new active encounter diagnosis, kept off the problem list.
+The **Indications** field of [Refill](/sdk/commands/#refill) works the same way and fires the `REFILL__INDICATIONS__*` events. [Adjust Prescription](/sdk/commands/#adjustprescription) has no **Indications** field, because its form shows **Change medication to** in that place. Its new indications come only from a plugin's [`icd10_codes`](/sdk/commands/#prescribe), and committing it records them the same way.
 PRESCRIBE__PHARMACY__POST_SEARCH  
 ---  
 Target object | Context object  
@@ -60263,6 +60726,10 @@ Event | Method Canvas calls | Returns
 Every handler has an `identifier`, available as `self.identifier`, that Canvas derives from the handler's module path and class name. Every event after `REVENUE__PAYMENT_PROCESSOR__LIST` carries the `identifier` of the processor it targets, and your methods run only when it matches. Several payment processor plugins can be installed side by side without handling each other's events.
 > **Warning:** Keep your handler's module path and class name stable once the processor is in use. Canvas routes every payment event by `identifier`, and renaming or moving the class changes it. 
 The handler loads the [`Patient`](/sdk/data-patient/) from the event context and passes it to your methods. Some workflows have no patient context, so `payment_form`, `add_card_form`, `charge`, and `payment_methods` receive `patient=None` there. `add_payment_method` and `remove_payment_method` always receive a patient: when an event arrives without one, Canvas doesn't call them.
+####  Which processor charges a stored card 
+A [`ChargeStoredCard`](/sdk/effect-charge-stored-card/) effect has no user choosing a processor, so Canvas picks one. It sends `REVENUE__PAYMENT_PROCESSOR__LIST` for the `card` payment type and uses the first processor that answers. The built-in Stripe processor is used only when no card processor plugin answers.
+  - With one card processor plugin installed, every stored-card charge goes to that plugin, including charges for patients whose cards were saved with Stripe. Canvas passes the effect's `payment_card_id` to that plugin's `charge` as `token`, so a Canvas [PaymentCard](/sdk/data-payment-card/) id saved under Stripe won't resolve there.
+  - With more than one installed, Canvas doesn't define which one answers first. If your plugins use `ChargeStoredCard`, install only one card processor.
 * * *
 ##  Defining a `CardPaymentProcessor`
 When implementing a `CardPaymentProcessor`, you must define how Canvas should display forms for adding and charging cards, how to process those payments, and how to manage saved payment methods.
@@ -60324,6 +60791,32 @@ Handles the actual payment. This method is triggered after tokenization and is r
             "metadata": {"patient_id": patient.id if patient else None},
         }
         result = self.api.charge(payload)
+        return CardTransaction(
+            transaction_id=result["transaction_id"],
+            success=True,
+            api_response=result,
+        )
+    ```
+####  Idempotency key 
+When the charge comes from a [`ChargeStoredCard`](/sdk/effect-charge-stored-card/) effect, the event context carries the effect's `idempotency_key`. Canvas calls `charge` again for a retry with the same key, so preventing a second charge is the processor's job. The key isn't passed to `charge` as an argument. Read it from the event:
+    ```python
+    from decimal import Decimal
+    from typing import Any
+    from canvas_sdk.effects.payment_processor import CardTransaction
+    from canvas_sdk.v1.data import Patient
+    def charge(
+        self,
+        amount: Decimal,
+        token: str,
+        patient: Patient | None = None,
+        **kwargs: Any
+    ) -> CardTransaction:
+        # None for charges that didn't come with a key
+        idempotency_key = self.event.context.get("idempotency_key")
+        result = self.api.charge(
+            {"token": token, "amount": int(amount * 100)},
+            idempotency_key=idempotency_key,
+        )
         return CardTransaction(
             transaction_id=result["transaction_id"],
             success=True,
@@ -61442,6 +61935,9 @@ To have a request run **as a specific Canvas staff member** — for example, so 
       --header 'Authorization: Bearer <access-token>'
     ```
 In this example the note is signed and recorded in Canvas as signed by the staff member who authorized the access token, not by Canvas Bot.
+When `RESTRICT_NOTE_SIGNING_TO_PROVIDER` is turned on in Settings, only the note's provider can lock, sign, or unlock it, and that includes the [`lock()`](/sdk/effect-notes/#lock), [`sign()`](/sdk/effect-notes/#sign), and [`unlock()`](/sdk/effect-notes/#unlock) effects a SimpleAPI handler returns:
+  - Get the access token from the staff member set as the note's provider, which is the `provider_id` given when the note is created.
+  - With a token from any other staff member, or a request that runs as Canvas Bot, the effect fails with `This note can only be signed by the provider.` For `lock()` and `unlock()`, the message says `locked` or `unlocked`.
 ##  Common use cases 
 SimpleAPI is the supported way to react to external (non-Canvas) events and to expose functionality that the FHIR API does not cover. A few recurring patterns:
 ###  Reacting to external events 
@@ -64277,7 +64773,7 @@ Add the following to your `pyproject.toml`:
     [project]
     name = "canvas-plugins"
     version = "0.1.0"
-    requires-python = ">=3.11,<3.13"
+    requires-python = ">=3.11,<3.16"
     dependencies = [
         "canvas[test-utils]",
         # other dependencies...
@@ -64377,6 +64873,34 @@ The Canvas SDK offers a helper class for completing HTTP calls.
     from canvas_sdk.utils import Http
     http = Http()
     ```
+**Parameters** :
+Name | Type | Required | Description  
+---|---|---|---  
+`base_url` | _string_ | `false` | The URL that each request's path is joined to.  
+`client_cert` | _string_ | `false` | A PEM client certificate to present to `base_url` for mutual TLS. Requires `client_key`.  
+`client_key` | _string_ | `false` | The unencrypted PEM private key for `client_cert`. Requires `client_cert`.  
+With `base_url`, pass each method a path instead of a full URL. End `base_url` with `/` and leave the leading `/` off the path. A path with a leading `/`, or a `base_url` without a trailing `/`, resolves outside the base URL, and the request raises `ValueError`.
+###  Presenting a client certificate 
+Some APIs authenticate callers with a client certificate instead of a token, which is called mutual TLS. To call one, pass the certificate and its private key to `Http` as PEM strings. Store them as [sensitive variables](/sdk/secrets/) so they stay out of your plugin package and repository.
+    ```python
+    from canvas_sdk.effects import Effect
+    from canvas_sdk.handlers import BaseHandler
+    from canvas_sdk.utils import Http
+    class VendorSync(BaseHandler):
+        def compute(self) -> list[Effect]:
+            http = Http(
+                "https://api.vendor.example/v1/",
+                client_cert=self.secrets["VENDOR_CLIENT_CERT"],
+                client_key=self.secrets["VENDOR_CLIENT_KEY"],
+            )
+            # Sent to https://api.vendor.example/v1/patients with the client certificate.
+            response = http.get("patients")
+            ...
+            return []
+    ```
+The client presents the certificate only to the scheme, host, and port of `base_url`, and verifies the server against public certificate authorities. Batched requests from the same client present it too.
+  - Pass `client_cert` and `client_key` together, with an `https` `base_url`. Otherwise, creating the client raises `ValueError`.
+  - The key must be unencrypted and must match the certificate. A key that doesn't match raises `ssl.SSLError` when you create the client.
 ###  get 
 Sends a GET request.
 **Parameters** :
@@ -64772,6 +65296,43 @@ The response is a dictionary keyed by NDC; each value is the full medication obj
     }
     ```
 **Codes that resolve vs. free text.** A `med_medication_id` returned above resolves cleanly when passed as an `fdb_code` to a command. Some FDB entries — for example the `THSC …`-prefixed results the FHIR `/Medication` search can return — are not in this catalog and will render with a **blank medication name** if used. To record a historical or non-catalog medication as free text instead, pass a `Coding` with `system=CodeSystems.UNSTRUCTURED` (its `display` is used as-is) — see [MedicationStatement](/sdk/commands/#medicationstatement).
+####  `GET /fdb/routed-medication/` — search dose-agnostic medications 
+A routed medication is a drug name and route with no strength or dose form, such as "warfarin oral". Search routed medications when you know what a patient takes but not the dose, for example to screen a medication reported on an intake form for drug–drug and drug–allergy interactions. The search returns only active routed medications, shortest description first. Query parameters:
+Parameter | Type | Description  
+---|---|---  
+`search` | string | Full-text search over the routed medication description.  
+`code` | string | Optional. A `med_routed_medication_id` to look up.  
+`limit` | int | Optional. Maximum number of results.  
+    ```python
+    from urllib.parse import urlencode
+    from canvas_sdk.utils.http import ontologies_http
+    response_json = ontologies_http.get_json(
+        f"/fdb/routed-medication/?{urlencode({'search': 'warfarin'})}"
+    ).json()
+    ```
+The response contains a `results` list:
+    ```json
+    {
+      "results": [
+        {
+          "med_routed_medication_id": 3949,
+          "med_routed_medication_description": "warfarin oral"
+        }
+      ]
+    }
+    ```
+To check that an id names an active routed medication, for example before you chart a code received from another system, pass it as `code`. The `results` list then holds that one routed medication, or is empty when the id doesn't match an active routed medication:
+    ```python
+    from urllib.parse import urlencode
+    from canvas_sdk.utils.http import ontologies_http
+    response_json = ontologies_http.get_json(
+        f"/fdb/routed-medication/?{urlencode({'code': '3949'})}"
+    ).json()
+    is_known = any(
+        row["med_routed_medication_id"] == 3949 for row in response_json["results"]
+    )
+    ```
+A `med_routed_medication_id` is not a `med_medication_id`, so don't pass it as an `fdb_code` to a command. To screen a routed medication, send its id with the `FDB_ROUTED_MED` coding type, as Screening for drug–allergy interactions and Screening for drug–drug interactions describe.
 ###  Searching for allergens 
 Plugin authors can search the allergen catalog — the same catalog behind the chart's allergen autocomplete — by full-text or by RxNorm code.
 ####  `GET /fdb/allergy` — full-text search 
@@ -64859,14 +65420,16 @@ For example, an allergy to chocolate is ingredient concept `19561` → category 
 ###  Looking up clinical codes 
 Beyond medications and allergens, the ontologies service resolves coded concepts that back several commands — ICD-10 conditions and CVX immunizations. (SNOMED concept searches are under Searching clinical concepts.)
 ####  `GET /icd/condition/` — ICD-10 conditions 
-**Used by:** [Diagnose](/sdk/commands/#diagnose) (`icd10_code`), [Assess](/sdk/commands/#assess) (`icd10_code`), [Medical History](/sdk/commands/#medicalhistory) (`past_medical_history`), and the `diagnosis_codes` fields on [Refer](/sdk/commands/#refer), [Imaging Order](/sdk/commands/#imagingorder), and other diagnosis-code commands. _(Prescribe/Refill`icd10_codes` come from the patient's active conditions, not this search.)_
+**Used by:** [Diagnose](/sdk/commands/#diagnose) (`icd10_code`), [Assess](/sdk/commands/#assess) (`icd10_code`), [Medical History](/sdk/commands/#medicalhistory) (`past_medical_history`), [Prescribe](/sdk/commands/#prescribe), [Refill](/sdk/commands/#refill), and [Adjust Prescription](/sdk/commands/#adjustprescription) (`icd10_codes` the patient doesn't have charted as an active condition), and the `diagnosis_codes` fields on [Refer](/sdk/commands/#refer), [Imaging Order](/sdk/commands/#imagingorder), and other diagnosis-code commands.
 Search ICD-10 conditions by text, or resolve a specific code. This backs the condition/diagnosis autocompletes on commands such as [Diagnose](/sdk/commands/#diagnose), [Assess](/sdk/commands/#assess), and [Medical History](/sdk/commands/#medicalhistory). Query parameters:
 Parameter | Type | Description  
 ---|---|---  
-`search` | string | Full-text search over ICD-10 conditions.  
-`icd10_code` | string | Resolve an exact ICD-10 code instead of searching. Dots optional (`E119` / `E11.9`).  
-`date` | string | Optional. `YYYY-MM-DD`; resolves codes as of that date.  
-`limit` | int | Optional. Maximum number of results.  
+`search` | string | Full-text search over ICD-10 conditions. A code or code prefix, with or without dots, matches by code.  
+`icd10_code` | string | Resolve one exact ICD-10 code instead of searching. Pass the code without dots (`E119`).  
+`icd10_code__in` | string | Resolve several exact ICD-10 codes in one request. Pass a comma-separated list without dots (`E784,E7841`).  
+`date` | string | Optional. `YYYY-MM-DD`; returns only codes effective on that date.  
+`limit` | int | Optional. Number of results per page. Defaults to 1000.  
+`page` | int | Optional. Page number to return, starting at 1.  
     ```python
     from urllib.parse import urlencode
     from canvas_sdk.utils.http import ontologies_http
@@ -64878,20 +65441,35 @@ Parameter | Type | Description
     response_json = ontologies_http.get_json(
         f"/icd/condition/?{urlencode({'icd10_code': 'E119'})}"
     ).json()
+    # resolve several codes in one request
+    codes = ["E784", "E7841", "E119"]
+    response_json = ontologies_http.get_json(
+        f"/icd/condition/?{urlencode({'icd10_code__in': ','.join(codes)})}"
+    ).json()
     ```
-Returns a `results` list of matching conditions:
+Returns a page of matching conditions in `results`, with the total match count in `count`:
     ```json
     {
+      "count": 1,
+      "next": null,
+      "previous": null,
       "results": [
         {
-          "icd10_code": "E11.9",
+          "icd10_code": "E119",
           "icd10_text": "Type 2 diabetes mellitus without complications",
           "snomed_concept_id": "44054006",
-          "preferred_snomed_term": "Type 2 diabetes mellitus"
+          "preferred_snomed_term": "Type 2 diabetes mellitus",
+          "end_effective_date": null
         }
       ]
     }
     ```
+Each result's `end_effective_date` is the last day that result is valid (`YYYY-MM-DD`), or `null` while the result is current. A `date` on the end date still returns the result.
+One code can return several results:
+  - One result for each SNOMED mapping.
+  - An end-dated result for each earlier period. A release that changes a code's description, or brings back a code an earlier release retired, adds a result and keeps the earlier one.
+A code is retired only when every result for it has an end date. To find charted conditions that still carry a retired code, look up their codes with `icd10_code__in` and leave out `date`, which would drop retired codes from the results. A code that doesn't exist returns no result.
+When `next` isn't `null`, more results remain. Request the next `page` with the same parameters until `next` is `null`. Code lookups with `icd10_code` or `icd10_code__in` return results in a fixed order, so paging through them returns each result once.
 ####  `GET /cpt/immunization/` — search immunizations 
 **Used by:** [Immunization Statement](/sdk/commands/#immunizationstatement) (`cvx_code` / `cpt_code`).
 Search vaccines by name or code. Query parameters:
@@ -65064,7 +65642,7 @@ Parameter | Type | Description
         )
         return ontologies_http.get_json(f"/fdb/medication-allergy/?{params}").json()
     ```
-The response is a list of interaction objects — one per matched allergy, distinguishing a direct match from a cross-sensitive one (e.g. a penicillin allergy against a cephalosporin). An empty list `[]` means no interactions (all clear):
+The response is a list of interaction objects — one per matched allergy, distinguishing a direct match from a cross-sensitive one (e.g. a penicillin allergy against a cephalosporin). An `RXNORM` code can map to several FDB medications, and each one that matches an allergy gets its own object. An empty list `[]` means no interactions (all clear):
     ```json
     [
       {
@@ -65079,6 +65657,13 @@ The response is a list of interaction objects — one per matched allergy, disti
       }
     ]
     ```
+To screen a routed medication, give it in `consideredMedication` as a `[med_routed_medication_id, "FDB_ROUTED_MED"]` pair, for example `[["3949", "FDB_ROUTED_MED"]]`. If the codings also include an `FDB` or `RXNORM` code, the check uses that code instead. In the response, `drug` then holds only the routed medication's id and description:
+    ```json
+    "drug": {
+      "med_routed_medication_id": 3949,
+      "med_routed_medication_description": "warfarin oral"
+    }
+    ```
 ###  Screening for drug–drug interactions 
 **Used by:** the [Prescribe](/sdk/commands/#prescribe) safety screening; also callable directly from a plugin (it is not tied to a command field).
 > **Info:** Canvas runs this screening automatically on staged medication commands in the UI and displays the results to the provider. If you are using the SDK to automate the charting of these commands, that interactive screening may not surface — you may want to run this check yourself. 
@@ -65087,6 +65672,7 @@ Parameter | Type | Description
 ---|---|---  
 `consideredMedication` | JSON string | The candidate drug's FDB codings as a flat list of `[code, "FDB"]` pairs, e.g. `[["217012", "FDB"]]`.  
 `medicationList` | JSON string | The patient's existing meds as a list of per-drug coding lists — **one inner list per drug** , e.g. `[[["155744", "FDB"]], [["261266", "FDB"]]]`.  
+To screen a routed medication in either parameter, give it as a `[med_routed_medication_id, "FDB_ROUTED_MED"]` pair, for example `[["3949", "FDB_ROUTED_MED"]]`. If a drug's codings also include an `FDB` or `RXNORM` code, the check uses that code instead. In the response, `existing_medication` or `considered_medication` then holds the routed medication id, and `existing_medication_description` holds its description, such as `warfarin oral`.
 > **Group`medicationList` one inner list per drug.** If you flatten it to one entry per coding row, a multi-coding drug can appear to interact with itself and produce false positives.
     ```python
     import json
