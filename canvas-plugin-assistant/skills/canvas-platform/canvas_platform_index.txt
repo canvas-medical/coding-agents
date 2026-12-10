@@ -44,11 +44,21 @@
         - When your organization moves
         - Signing in for the first time
     - FAQ
+- [Introducing the Canvas Plugin Catalog](https://help.canvasmedical.com/articles/6025421026-introducing-the-canvas-plugin-catalog)
+    - What You Can Do in the Plugin Catalog
+    - AI Agents, Now in Beta
+    - If Your Organization Just Got Studio
+    - Who Can Do What
+    - Before You Install: The AI Agreement
+    - Usage and Costs
+    - Managing Access
+    - Learn More
 
 ## Getting Started
 
 ### Introduction to Canvas
 - [Accessing Canvas](https://help.canvasmedical.com/articles/6790260277-accessing-canvas)
+    - Password requirements
     - Password Reset Process
     - User Lockout
         - Removing User Access Attempts
@@ -1124,6 +1134,7 @@
     - User's Guide
         - Assessing a Condition
         - Selecting a Condition
+        - Conditions with a Retired ICD-10 Code
         - How a Condition's Background Stays Current
         - Using Carry Forward
         - Viewing Condition History
@@ -1226,12 +1237,14 @@
         - What happens when you ignore a request
     - Refill Responses Prepared by a Plugin
         - Send a prepared response
+    - When a Response Doesn't Reach the Pharmacy
     - Duplicate Refill Requests
     - Choosing the Right Action
     - Frequently Asked Questions
         - Requests remaining in the queue
         - Ignore option
         - Duplicate requests
+        - Responses that didn't go through
         - Assigning requests
         - Responses prepared by a plugin
 

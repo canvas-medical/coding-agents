@@ -6,7 +6,9 @@ The Canvas AI Agreement establishes the terms for using Canvas AI products, incl
 ### **Does signing the agreement cost anything?**
 No. Signing the agreement does not create any charges. Your organization is billed only for the AI products it chooses to enable or use, according to each product's pricing.
 ### **Why does my organization need to sign?**
-The existing Canvas Master Subscription Agreement we have on file was drafted before Canvas began offering AI products. These products are not adequately covered under the commercial terms of your MSA. A signed agreement is required to use Canvas AI products, including Studio, the Onboarding Agent, Navigator, and developer-created AI keys. Organizations must sign by **November 15, 2026** , to maintain full access to Studio and the Onboarding Agent. Without a signed agreement, Studio and the Onboarding Agent are read-only products. Signing restores full access.
+The existing Canvas Master Subscription Agreement (MSA) we have on file was drafted before Canvas introduced AI products and does not adequately cover them under its commercial terms.
+A signed AI Agreement is required to use Canvas AI products, including Studio, the Onboarding Agent, Navigator, and developer-created AI keys.
+For organizations that did not sign the AI Agreement by November 15, 2026, Studio and the Onboarding Agent are now in read-only mode. Full access is restored once the agreement is signed.
 ### **How do we sign?**
 Anyone in your organization can send the agreement for signature from Canvas Platform:
   1. Sign in to [Canvas Platform](https://platform.canvasmedical.com/) and go to Home.
@@ -7091,6 +7093,7 @@ Studio roles are granted when inviting users. An Organization Admin can invite u
 ---|---  
 Studio User| Create, build, test, and publish plugins in Studio, subject to release permissions.  
 Studio Admin| Access all Studio projects and manage organization-wide Studio settings.  
+Deploy Manager| Install, upgrade, configure and remove plugins, promote configuration between instances, approve plugin access, and manage service accounts  
 Onboarding Admin| Manage implementation activities without building plugins in Studio.  
 # Inviting a User
 Only Organization Admins can invite users and manage their roles. Studio Admins cannot grant access to other users.
@@ -7875,7 +7878,7 @@ Your roles decide what you can see and do in Canvas Platform. Each person can ho
   3. **Enter their details.** Add their **Email** , **First name** and **Last name**.
   4. **Choose their roles.** Pick one or more roles. See The Roles below for what each one allows.
   5. **Send it.** They get an email. If their address is on a domain your organization signs in to through single sign-on, they sign in there. Anyone else chooses a password from the link.
-They show as **Invited** on the Users page until they sign in for the first time.
+They show as **Invited** on the Users page until they sign in for the first time. Someone who already has a Canvas Platform account shows as **Invited** until they accept.
 💡 If an Organization admin has turned on **Managed by your identity provider** (under **Organization → Provisioning**), inviting is off: add people in your identity provider instead. People your provider added are also removed there, and they lose access to Canvas Platform the next time your provider sends its changes.
 # How to Change Someone's Roles
   1. **Open Users.** Click your name at the bottom of the sidebar, then **Users**.
@@ -7884,7 +7887,7 @@ They show as **Invited** on the Users page until they sign in for the first time
   4. **Save.** Click **Save roles**. Every change is recorded in your organization's audit log.
 ![1793395145523-04-edit-roles.png](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1793395145523-04-edit-roles.png?Expires=253370764800&Signature=NdVwo3E9NzN2EhJDtwMf2ko5N25X5rSRjYbMsnqgxFVzQNGPTqoigT3d-6uvy74oLKAxdNneuLOp~-ogT1HZFJN3DsfVSKFTukYEAFrVVTN53qdTrzqfdEXgyBj1-TFf~ZYbRvVhABCNEX17Xh9~qfnyCLyrU4OsBjZaewHkqop4dLVRUvsgQoHRXzJSicI1KsPUaoha-qtpd-IObrQ2XTJOLmIVjSl3GbJ1HA-6pTCCz6vJsSydhcrRNsSlWrWdG4CL0hlsaEAfgIasMdk9pk9FLbIj0FUs5VYQrqLCfbqnxwe98TQ70gVIYhZJ6clIJXA-PWd5rneptfjzXutzsw__&Key-Pair-Id=K3NV4LZ47N8M46)
 # How to Remove Someone
-Click **Remove** beside the person on the Users page. You can't remove yourself, so your organization always keeps at least one admin.
+Click **Remove** beside the person on the Users page. You can't remove yourself, so another admin has to remove you.
 # How Roles Work
   - **Roles are cumulative.** Users receive the combined permissions of all their assigned roles.
   - **Read-only access is separate.** All other roles include access to view your organization's plugins and configuration. The Read-only role cannot be combined with other roles.
@@ -7894,9 +7897,9 @@ Click **Remove** beside the person on the Users page. You can't remove yourself,
 Role| Who it's for| What it lets you do  
 ---|---|---  
 **Read-only**|  Anyone who needs to see the organization's work and change nothing| See plugins, configuration and instances. Compare instances and read promotions.  
-**Plugin developer**|  The engineers who write the organization's plugins| Everything Read-only can, plus push plugin code and manage service accounts  
-**Deploy manager**|  Whoever decides what runs on each of the organization's instances| Everything Read-only can, plus install, upgrade, configure and remove plugins, promote configuration between instances, approve plugin access, and manage service accounts  
-**Organization admin**|  Whoever runs the organization itself on Canvas Platform| Everything Read-only can, plus organization settings, single sign-on, people and roles, inference keys, and service accounts  
+**Plugin developer**|  The engineers who write the organization's plugins| Everything included in Read-only role, plus plugin code and manage service accounts  
+**Deploy manager**|  Whoever decides what runs on each of the organization's instances| Everything included in Read-only role, plus install, upgrade, configure and remove plugins, promote configuration between instances, approve plugin access, and manage service accounts  
+**Organization admin**|  Whoever runs the organization itself on Canvas Platform| Everything included in Read-only role, plus organization settings, single sign-on, people and roles, inference keys, and service accounts  
 **Publisher**|  Whoever offers the organization's plugins to other organizations| List the organization's plugins in the Plugin Catalog and make them available to other organizations  
 **Billing admin**|  Finance staff, who handle the bill without touching plugins or people| See token and plugin spend on Usage & Billing, and the billing terms behind it  
 **Studio admin**|  Whoever oversees the organization's Studio and runs its onboarding| Build in Studio, see every Studio project, change Studio settings, and run onboarding  
@@ -7911,7 +7914,7 @@ Canvas hasn't set up Studio for your organization yet. Contact your Canvas team.
 **Who can change my roles?**  
 An Organization admin on your team. If your organization doesn't have one yet, contact your Canvas team.
 **Someone never got their invitation. What should I check?**  
-Check that the email address is spelled correctly on the Users page. If their address is on a domain your organization signs in to through single sign-on, they don't need the email: they can sign in through your identity provider, and their Home page shows the invitation. Their roles apply once they click **Accept**.
+Check that the email address is spelled correctly on the Users page. If their address is on a domain your organization signs in to through single sign-on, they don't need the email: they can sign in through your identity provider and their roles are already in place. If they already had a Canvas Platform account, their Home page shows the invitation, and their roles apply once they click **Accept**.
 ### Next: [📄 What is Canvas Platform](https://help.canvasmedical.com/articles/5796704994-what-is-canvas-platform)
 ----- END PAGE https://help.canvasmedical.com/articles/5540123924-users-and-roles
 
@@ -8066,7 +8069,7 @@ Role| What you can do
 **Read-only, Plugin developer, Deploy manager, Organization admin**|  View which instances have a plugin installed.  
 **Studio user or Studio admin**|  Start or continue installations in Studio, once Studio is set up for your organization.  
 **Deploy manager**|  Configure plugin settings and install plugins on instances. Through the catalog, this also needs a Studio role.  
-Installing takes two roles: a Studio role (Studio user or Studio admin) to open the installation project, and the Deploy manager role to configure and install. If the person who starts an installation isn't a Deploy manager, someone with both a Studio role and the Deploy manager role must finish it in the same Studio project.
+Installing Requirements: Your organization must have a signed AI Agreement. The user installing a plugin from Catalog will require a Studio role (**Studio user** or **Studio admin**) to open the installation project and the **Deploy manager** role to configure and install. If the person who starts an installation isn't a Deploy manager, someone with both a Studio role and the Deploy manager role must finish it in the same Studio project.
 ## Find a Plugin
 ![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1793853839087-PluginCatalog-01-PluginCatalogwithfiltersandplugincards.png?Expires=253370764800&Signature=UC05YPaF3bllpkoTFa9Nvg0EvGQ3ELYxUhUkoZXSf3FFALU06dIxb49BnDgFOyhn916kUfyVBUnOCuAxM7cES84-B4gK-lQMcoUahv8jS6Dl4pZNrMzxzu~b-OpAd1nP3xgtxCn~m7CUtaMIfSNm8JlQDQZTGfH394J34CA58QHCnMhWBUUhWdHQ3X513nOCxJzIsrqJ79gNMhFGtwq-hNIrz5iIk1p4l8HN8-8Wg3e~u9IlqSRvGJQbQwC6iQZ9gQZwzAmBajmFnLC8XuZWcCLlsBHvK9iDgJQa8aWjGpl0PX0IRMVYKMi-ZKjXZ~KfOxPAFmnn~RPa7-saNAZ~fA__&Key-Pair-Id=K3NV4LZ47N8M46)
   1. **Open Plugin Catalog** from the sidebar. Featured plugins appear under **Our featured picks**.
@@ -8110,7 +8113,10 @@ If the plugin isn't installed anywhere, **Manage installs** won't appear as a bu
 Canvas Platform retrieves installation data from each instance every six hours. Recent changes may take up to six hours to appear.
 ## Frequently Asked Questions
 **Why is Start installation in Studio disabled?**
-Hover over the button to see why. Your organization may not have Studio set up, or you may need the Studio user or Studio admin role. Contact your Canvas team for Studio setup or an Organization admin for role access.
+Hover over the button to see why it's unavailable. Your organization may need a signed AI Agreement, Studio setup may be incomplete, or you may need the Studio user or Studio admin role.
+  - **AI Agreement:** Send the agreement to an authorized signer directly from Canvas Platform.
+  - **Studio setup:** Contact our Support team for assistance.
+  - **User access:** Contact your Organization admin to update your roles.
 **Why can't I see Manage installs or In use on?**
 Viewing installations requires the Read-only, Plugin developer, Deploy manager, or Organization admin role.
 **Why isn't there an installation button for my organization's plugin?**
@@ -8873,6 +8879,55 @@ A: Follow the [Fee Schedule](https://canvas-medical.help.usepylon.com/articles/6
 ----- END PAGE https://help.canvasmedical.com/articles/5988007695-command-perform
 
 
+----- BEGIN PAGE https://help.canvasmedical.com/articles/6025421026-introducing-the-canvas-plugin-catalog
+The Plugin Catalog is live in Canvas Platform: the central place to find plugins and AI agents from Canvas and our certified partners, and install them yourself. Adding a plugin to Canvas used to start with a request to our team. With the Catalog, your team can see what's available, decide what fits, and have it running on your instances without waiting on anyone.
+## What You Can Do in the Plugin Catalog
+  - **Find what fits.** Search by name, what a plugin does, or vendor, and filter by type, category, where it shows up in Canvas, cost, or who maintains it.
+  - **Know before you commit.** Each plugin's page shows what it does, what it costs, who maintains it, and what setup involves.
+  - **Install it yourself.** Choose **Start installation in Studio** , and Studio, Canvas's AI workspace, walks you through the plugin's settings and installs it on the instance you choose. Start on a test instance, then repeat on any other instance when you're ready.
+  - **See what's running.** **Manage installs** on each plugin's page shows every instance running it, and which version.
+## AI Agents, Now in Beta
+The Plugin Catalog is also home to Canvas's AI agents. Three agents are available now for beta sign-up:
+  - **HIE Agent** pulls a patient's records from health information exchanges and helps your team reconcile them into the chart.
+  - **Chart Assistant** answers clinicians' questions about the open chart with citations to the records it read, and drafts chart summaries, pre-visit briefs, and after-visit summaries for review.
+  - **Blood Pressure Coding Agent** , our first specialized quality coding agent, adds blood pressure codes to a note as soon as vitals are recorded, for practices that report blood pressure control.
+You can now express your interest and receive notice when you're approved to start using these agents, all through Canvas Platform.
+## If Your Organization Just Got Studio
+Your **Organization admins** received the **Studio admin** and **Deploy manager** roles, which are what installing a plugin takes. Nobody else received any new access.
+Studio runs on one of your non-production instances, so setup added the Studio plugin there. Nothing else is installed on your instances unless someone on your team installs it, or asks Canvas to.
+Your clinical and front-desk staff see no change in Canvas. The Catalog and Studio live in Canvas Platform, which only people with a Platform account can open.
+## Who Can Do What
+Role| What It Allows  
+---|---  
+Anyone with a Canvas Platform account| Browse the Catalog, read plugin details, and read release notes.  
+**Studio user** or **Studio admin**|  Start or continue an installation in Studio.  
+**Deploy manager**|  Configure a plugin and install it on an instance. For Catalog installations, you also need a Studio role.  
+**Organization admin**|  Grant and remove roles from the **Users** page.  
+💡 Installing takes both a Studio role and **Deploy manager**. If the person who starts an installation isn't a **Deploy manager** , someone who holds both roles can finish it in the same Studio project.
+## Before You Install: The AI Agreement
+Studio needs a signed Canvas AI Agreement. Until your organization has one, Studio opens read-only.
+Anyone on your team can send the agreement to your authorized signer from the banner in Canvas Platform. The signer gets a link that's valid for 7 days. If you manage several practices, one agreement signed by your organization covers all of them.
+## Usage and Costs
+Studio usage is credited through December 31, 2026, so your team can explore the Plugin Catalog and install plugins with Studio's help.
+  - Go to **Inference → Usage** to follow usage.
+  - Go to **Inference → Keys & limits** to set a limit for a single key or your organization's overall budget.
+  - With the **Billing admin** role, open **Usage & Billing** to see monthly spend, credits, and rates.
+Each plugin's page in the Catalog shows its own pricing, including any fees a partner bills you directly.
+## Managing Access
+An **Organization admin** can change who has Studio in Canvas Platform:
+  1. **Open Users.** Find the person whose roles you want to change.
+  2. **Select Edit Roles.** Update the person's roles.
+  3. **Select Save Roles.** This applies your changes.
+If your organization provisions users through an identity provider with SCIM, manage these roles in that system instead. Every role change is recorded in your **Audit log** in Canvas Platform.
+## Learn More
+  - [Plugin Catalog](https://help.canvasmedical.com/articles/5591256446-plugin-catalog)
+  - [Installing a Plugin Catalog plugin with Studio](https://help.canvasmedical.com/articles/6317421757-installing-a-plugin-catalog-plugin-with-studio)
+  - [Adding Studio users](https://help.canvasmedical.com/articles/5083682641-adding-studio-users)
+  - [Canvas AI Agreement FAQ](https://help.canvasmedical.com/articles/1037957869-canvas-ai-agreement-faq)
+  - [Usage & Billing](https://help.canvasmedical.com/articles/9592380294-usage-billing)
+----- END PAGE https://help.canvasmedical.com/articles/6025421026-introducing-the-canvas-plugin-catalog
+
+
 ----- BEGIN PAGE https://help.canvasmedical.com/articles/6041713155-how-to-order-labs-and-integrate-with-lab-vendors-in-canvas
 Canvas Medical provides integrated lab ordering capabilities with Health Gorilla, allowing healthcare providers to efficiently manage lab orders within the platform. This article explains how to integrate with lab vendors like LabCorp and Quest.
 # **User's Guide**
@@ -9195,16 +9250,17 @@ Payor-specific charges allow you to set different rates for specific insurance p
 # Configuration & Set Up
 ### Importing Fee Schedules
 You can bulk upload your fee schedule using the import tool:
-  1. Prepare a CSV file with 4 columns that match the exact formatting
+  1. Prepare a CSV file with these columns, named exactly as shown:
      1. `cpt_code`
      2. `name`
      3. `short_name`
      4. `charge_amount`
      5. `eff_date`
      6. `end_date`
+     7. `ndc_code`, `ndc_dosage`, and `ndc_measure` (optional): the NDC details for a drug or vaccine given in the clinic. A file without these columns leaves each code's existing NDC values as they are.
   2. The dates need to be in the format `YYYY-MM-DD` ( e.g 2024-04-23)
   3. Note that the effective date will default to the day the file is loaded if it is left empty in the row
-  4. Existing codes will be updated to reflect the imported data
+  4. Existing codes will be updated to reflect the imported data. When a code has several fee schedule rows, the import updates the one in effect today.
   5. Preview changes before completing the import
   6. Any existing codes will be updated to match the imported file
 ![import-fee-schedule](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1730590251177-import-fee-schedule.gif-2c4122bb-3b02-4ae1-bf57-a3071dd1ee82?Expires=253370764800&Signature=h~-wKBjp2aWb1GuI5-mvE63eru-BP8eiBf~7GhU1ccTr7Jv1FcmIv3AhnG57EDi98ECZiQle6rC0yOp3eStWl7-ZS~vzbR6AlPtyo9BLTVZlBnvnu1S4ZcjCPfLl4K5aqSTRdMX32SN04AZZnSR-H~2uxLHxk4jmc9HIyN2vHXjqyOVDvqTkVwDCwWTHm4vNS1ScK~1EF62vCHem8CnExcyTTAZav3RlYQdLORyuZ3BydVv9l7GtN-wFiiJVvLjaGHEHEiJllAKCkpP2aqBZ1O~Gs1x8xbwsl4HCNO9S1h3HPXSmT~5BClMieE-3Tc8vagm0hS8tdVx7ehEtHLXIWg__&Key-Pair-Id=K3NV4LZ47N8M46)
@@ -9226,6 +9282,8 @@ A: The "Name" field appears in the Perform command, billing footer, and claims, 
 A: Yes, you can set payor-specific charges that override the standard fee schedule amount for specific transactors or insurance providers.
 **Q: What does "part of the capitated set" mean?**
 A: Selecting this checkbox sets the charge to $0.00 and indicates the payor-specific charge is used for reporting purposes only, typically in capitated payment arrangements.
+**Q: Why does the import preview say it "cannot tell which one to update"?**
+A: The code has several fee schedule rows, and either more than one is in effect today or none is. Give all but one of the rows in effect an end date in the Fee Schedule admin and import again, or remove the code from the file. The rest of the file can't be confirmed until the preview has no errors.
 **Q: How do I handle expired procedure codes?**
 A: Add an end date to make the code inactive. This prevents the code from being used going forward while preserving historical data.
 # Related Resources
@@ -9233,7 +9291,7 @@ A: Add an end date to make the code inactive. This prevents the code from being 
   - [Command | Perform](/articles/5988007695)
   - [Vaccine Inventory Management](/articles/6442909989)
 * * *
-**Keywords:** fee schedule, procedure codes, CPT codes, HCPCS, payor-specific charges, billing, revenue cycle, claims, insurance, transactors, capitated payments
+**Keywords:** fee schedule, NDC, fee schedule import, procedure codes, CPT codes, HCPCS, payor-specific charges, billing, revenue cycle, claims, insurance, transactors, capitated payments
 **Categories:** Revenue Management, Billing, Fee Schedules, Insurance
 ----- END PAGE https://help.canvasmedical.com/articles/6307219926-fee-schedule
 
@@ -9301,9 +9359,10 @@ Studio guides you through installing plugins maintained by Canvas or its partner
 ![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1792859091989-plugincatalog.gif?Expires=253370764800&Signature=hN20HN4dBwzLbG1s8O1ApkrZetL8fG6TykBD7iI5iZesxYaHQRZHAno3Q1OcEu4VmjLVLtIwznM2izjubKp5oxKQRlmEeUDH2UTxVnE5rUIoispUP4TyGrjnRQTLjO4LUFCoUStn3hxSj31PWEIdtfFXo4tikJQGKMNSuhH-wrEpwRYb0WGTwEB6S6u-~HXWS-DpB3IQch4eHnC74M5mWaRMzDYGFs6WNoZbZUV3xv4DpAGQ-uBuRXrLtvJgCrpwTF0cVLYbcRBPfhH6mF6OEfx5t9gihx~NEtpQg6CPWQ5kROHIbwrlTgnF9mVxu6zHubIdnjQQifIQWWXNoewTSQ__&Key-Pair-Id=K3NV4LZ47N8M46)
 # Before You Begin
 To install a plugin using Studio:
+  - Your organization must have a signed AI agreement.
   - Your organization must have Studio enabled.
-  - You must have the **Studio User** or **Studio Admin** role.
-If either requirement is missing, the installation button will indicate what's needed.
+  - You must have the **Studio User** or **Studio Admin** role and the **Deploy Manager** role.
+If any requirement is missing, the installation button will indicate what's needed.
 # How to Install a Plugin
   1. **Select a plugin.** Sign in to [Canvas Platform](https://platform.canvasmedical.com/), open the **Plugin Catalog** , and choose the plugin you want to install.
   2. **Start the installation.** Click **Start Installation in Studio**. Studio opens an installation project and loads the plugin's setup instructions.
@@ -9887,6 +9946,13 @@ Welcome Canvas user! It is time to log in. We are delighted to collaborate with 
 First-time users and users resetting their passwords often require clear guidance to access Canvas Medical securely. Ensuring proper setup and password management supports secure workflows and minimizes user lockouts. This article provides step-by-step instructions for resetting passwords, resolving lockouts, and managing access attempts within Canvas Medical.
 # User's Guide
 This section guides users through the password reset process, admin-assisted resets, and resolving lockout issues. It provides actionable steps and key details to ensure smooth account access.
+## Password requirements
+When you set or reset a Canvas-managed password for a staff account in Canvas EMR, your password must:
+  - Be at least **8 characters** long.
+  - Not be too similar to your username, first name, last name, or email address.
+  - Not be a commonly used password.
+  - Not consist only of numbers.
+If you sign in through single sign-on (SSO), your organization's identity provider manages your password requirements.
 ## Password Reset Process
   - Navigate to your practice's Canvas domain:
     - Example: `yourpractice.canvasmedical.com` (provided during onboarding).
@@ -12244,6 +12310,14 @@ What happens when the command is recorded depends on what was picked:
   - **A new ICD-10 code** : The condition is added to the patient's Conditions list as active.
 If an ICD-10 code from the full list matches a condition already on the patient's chart, the search shows the charted condition in its place, so the same condition is never added twice.
 An Approximate Date of Onset entered on the command is saved on the condition, and future assessments of that condition start from it.
+### Conditions with a Retired ICD-10 Code
+ICD-10 codes are retired from time to time, and each retired code has a last valid day. A condition can be assessed on notes dated through that day. On a note whose date of service is later, the condition can't be assessed, so the visit's claim doesn't carry a retired code.
+  - The condition search leaves out conditions whose code was retired before the note's date of service.
+  - In the Patient Summary, an active condition with a retired code offers **Resolve** and **Change Diagnosis** in place of **Assess**. Use **Change Diagnosis** to recode it to the code that replaced it. A resolved condition with a retired code has no **Activate** option.
+  - Recording an Assess Condition or Structured Assessment command that includes a retired code shows the code's last valid day and what to do instead:
+    - **An active condition:** "This condition's ICD-10 code was valid through MM/DD/YYYY. Use Change Diagnosis to recode it before assessing it."
+    - **A resolved condition:** "This condition's ICD-10 code was valid through MM/DD/YYYY. Assess the code that replaced it instead, which adds it as a new condition."
+    - **A new code:** "This ICD-10 code was valid through MM/DD/YYYY. Use the code that replaced it instead."
 ### How a Condition's Background Stays Current
 A condition carries a background of its own, and that background follows the most recent assessment of the condition. Recording an assessment with background details updates the condition to match, so the next Assess Condition command starts from what was most recently documented rather than from the original diagnosis.
 **Key points:**
@@ -12309,12 +12383,14 @@ A: Use Assess Condition. It records the new condition and checks the patient's c
 A: The assessment is removed from the condition's history. If recording that command added the condition to the patient's chart, the condition is removed as well, unless another recorded assessment also uses it. A condition that was already on the chart stays on the Conditions list.
 **Q: I assessed a resolved condition by mistake and it became active. How do I resolve it again?**
 A: Use the Resolve Condition command on the condition. Entering the Assess Condition command in error removes the assessment and leaves the condition active.
+**Q: Why can't I assess a condition that's on the patient's chart?**
+A: Its ICD-10 code was likely retired before the note's date of service. The condition doesn't appear in the search, and the Patient Summary offers **Change Diagnosis** in place of **Assess**. Use **Change Diagnosis** to recode an active condition, or assess the replacement code for a resolved one.
 **Q: Why doesn't a resolved condition appear in the search?**
 A: When the patient has an active condition with the same ICD-10 code, the search shows only the active one, so assessing it never creates a second active copy. Surgical history entries and conditions without an ICD-10 code are also left out of the search.
 ## Related Resources
   - [Diagnosing a New Condition](/articles/9221634314)
   - [Managing Historical Conditions](/articles/3935780129)
-**Keywords:** assess condition, new condition, new diagnosis, ICD-10, approximate date of onset, duplicate conditions, resolved condition, condition history, patient progress, condition status, clinical documentation, timeline, carry forward, assessment history, background, conditions plus button, show in problem list, problem list, encounter diagnosis, category domain, SDOH
+**Keywords:** retired ICD-10 code, assess condition, new condition, new diagnosis, ICD-10, approximate date of onset, duplicate conditions, resolved condition, condition history, patient progress, condition status, clinical documentation, timeline, carry forward, assessment history, background, conditions plus button, show in problem list, problem list, encounter diagnosis, category domain, SDOH
 **Categories:** Clinical Documentation, Condition Management
 ----- END PAGE https://help.canvasmedical.com/articles/7989321964-assessing-and-updating-conditions
 
@@ -14516,6 +14592,7 @@ Electronic refill requests allow pharmacies to request medication refills direct
   - How duplicate refill requests should be handled
   - What to do when a request remains in the queue
   - How to send a refill response a plugin prepared
+  - What happens when a response doesn't reach the pharmacy
 ## Available Actions
 Electronic refill requests may include the following actions:
   - **Approve** — Approves the refill request and sends an approval response back to the pharmacy.
@@ -14573,7 +14650,12 @@ A plugin can only prepare an approval or denial. It can't send it to the pharmac
   1. Open the note in the patient's chart that holds the **Approve Refill** or **Deny Refill** command.
   2. Review the command, and update the note to the pharmacist or the denial reason if needed.
   3. Send the response from the command.
-After you send it, Canvas sends the approval or denial back to the pharmacy. Each refill request can only be answered once.
+After you send it, Canvas sends the approval or denial back to the pharmacy. Each refill request can only be answered once. A response that was never sent, or that didn't reach the pharmacy, doesn't count as an answer. See **When a Response Doesn't Reach the Pharmacy** below.
+## When a Response Doesn't Reach the Pharmacy
+A refill request stays in the refill queue until a response reaches the pharmacy. An **Approve Refill** or **Deny Refill** command that was never sent, such as one left in an open, locked, or deleted note, doesn't answer the request, so you can approve or deny it again.
+  - **The pharmacy rejected the response:** The refill request card keeps its **Approve** and **Deny** buttons, so you can respond again right away.
+  - **Canvas couldn't confirm that the response arrived:** For example, the connection to the pharmacy timed out. The command shows **NOT CONFIRMED** with the error, and Canvas opens a task asking you to call the pharmacy. The task goes to the prescriber. When the prescriber isn't active, it goes to the patient's care team lead, and then to the staff member the request was sent to. If the pharmacy didn't receive the response, enter the command in error and send a new one.
+  - **The request was already answered:** Clicking **Approve** or **Deny** shows "This refill request has already been responded to." If another response is already in a note, sending it shows "This refill request has already been responded to. Delete this command." Delete that command.
 ## Duplicate Refill Requests
 Duplicate refill requests can occur when a pharmacy sends the same request more than once, or when a medication has already been refilled through another workflow while the original pharmacy-initiated request remains pending.
 If the request is a duplicate and does not require a response to the pharmacy, select **Ignore** when that option is available.
@@ -14598,6 +14680,11 @@ A: **Ignore** may only appear when Canvas determines the request can be dismisse
 ### Duplicate requests
 **Q: I received multiple requests for the same medication. Which one should I use?**
 A: Review the request details to confirm whether the requests are duplicates. If a duplicate request does not need a pharmacy response, select **Ignore** when available.
+### Responses that didn't go through
+**Q: A refill response shows NOT CONFIRMED. What should I do?**
+A: Canvas couldn't confirm that the pharmacy received it. Call the pharmacy. If the response didn't arrive, enter the command in error and send a new response. Canvas also opens a task for this.
+**Q: Why do I see "This refill request has already been responded to."?**
+A: Another response already answered the request. If the message appears on a command in your note, delete that command.
 ### Assigning requests
 **Q: I reassigned a refill request and it disappeared from my list. Where did it go?**
 A: Your worklist is filtered to one assignee, so the request moved to the new assignee's list. Clear the assignee filter to see every request.
