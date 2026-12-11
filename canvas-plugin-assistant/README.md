@@ -28,31 +28,30 @@ Run `/cpa:new-plugin` to start a guided brainstorming session that asks clarifyi
 
 ## Environment Variables
 
-CPA uses three environment variables to manage workspace context. These must be set before starting Claude.
+CPA uses three environment variables to manage workspace context. None has to be exported: when one is unset, `validate_cpa_environment.py` infers it from the working directory, so CPA commands run in any Claude session without a restart.
 
 ### Starting a CPA Session
 
-```bash
-# Navigate to your workspace directory first
-cd /path/to/your/workspace
+Start Claude in your workspace to create a new plugin, or inside a plugin's folder (or any folder under it) to work on that plugin:
 
-# Start Claude with CPA environment
-export CPA_RUNNING=1 && export CPA_WORKSPACE_DIR=$(pwd) && claude
+```bash
+cd /path/to/your/workspace/my-plugin
+claude
 ```
 
-To work on an existing plugin:
+Exporting the variables before starting Claude still works, and an exported value always wins over an inferred one:
 
 ```bash
-export CPA_RUNNING=1 && export CPA_WORKSPACE_DIR=$(pwd) && export CPA_PLUGIN_DIR=$(pwd)/my-plugin && claude
+export CPA_WORKSPACE_DIR=$(pwd) && export CPA_PLUGIN_DIR=$(pwd)/my-plugin && claude
 ```
 
 ### Variable Reference
 
 | Variable              | Required          | Purpose                                                                                                                                             |
 |-----------------------|-------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------|
-| `CPA_RUNNING`         | Always            | Set to `1` to enable CPA. Commands refuse to run without it.                                                                                        |
-| `CPA_WORKSPACE_DIR`   | Always            | Root workspace directory. Used for storing workflow artifacts in `.cpa-workflow-artifacts/` before being moved within the created plugin directory. |
-| `CPA_PLUGIN_DIR`      | For most commands | Specific plugin directory to work on. Must be a subdirectory of `CPA_WORKSPACE_DIR`.                                                                |
+| `CPA_RUNNING`         | No                | CPA is on when unset or `1`. Any other value switches CPA commands off.                                                                             |
+| `CPA_WORKSPACE_DIR`   | No (inferred)     | Root workspace directory. Used for storing workflow artifacts in `.cpa-workflow-artifacts/` before being moved within the created plugin directory. Inferred as the folder above the plugin, or the working directory. |
+| `CPA_PLUGIN_DIR`      | No (inferred)     | Specific plugin directory to work on. Must be a subdirectory of `CPA_WORKSPACE_DIR`. Inferred as the nearest folder at or above the working directory that holds `<package>/CANVAS_MANIFEST.json`. |
 | `CPA_SECRET_FILEPATH` | No                | Override the default plugin secrets file path. See [Plugin Secrets](#plugin-secrets).                                                                |
 | `CPA_PLUGIN_GATE`     | No                | `off` (default), `advise` or `block`. See [Plugin Gate](#plugin-gate).                                                                               |
 
@@ -75,12 +74,12 @@ A PreToolUse hook runs `canvas validate` (manifest, static sandbox lint, sandbox
 
 ### Command Requirements
 
-Commands validate environment variables at startup using `validate_cpa_environment.py`:
+Commands validate environment variables at startup using `validate_cpa_environment.py`, which prints the resolved `CPA_WORKSPACE_DIR=` and `CPA_PLUGIN_DIR=` paths for the command to use when the variables are unset:
 
 All Python tooling in skills, agents, commands, and scripts must be executed via `uv run ...` (for scripts, use `uv run python <script>.py ...`). Do
 not use bare `python` or `pip` in command workflows.
 
-| Command                        | CPA_PLUGIN_DIR Required?                       |
+| Command                        | Plugin folder required?                        |
 |--------------------------------|------------------------------------------------|
 | `:check-setup`                 | No (validates all variables)                   |
 | `:new-plugin`                  | Optional (required for Phase 3 implementation) |
