@@ -4424,6 +4424,7 @@ You can define your default host with `is_default=true`. If no default is explic
   - When the target is `localhost` or another host that is not a Canvas instance, the command goes straight to that host with its `credentials.ini` client, signed in or not, without asking Canvas Platform. The target is every host you name with `--host` or `--instance`, or, with neither option, the default host in `credentials.ini`. For example, with a `[localhost]` default, `canvas enable acme__intake` enables the plugin on `localhost`, even when Canvas Platform has it installed on `acme`.
   - On a machine that is not signed in, the command goes straight to the instance with its `credentials.ini` client.
   - Signed in with `canvas login` or a service account token, the CLI asks Canvas Platform for the plugin, whatever its name. If Canvas Platform manages it, the command goes through Canvas Platform, and each `--instance` must be one Canvas Platform manages in your list of instances. Any other plugin aimed at a Canvas instance, or named with no `--instance`, no `--host` and no default host in `credentials.ini`, is refused, and so is an `--instance` outside your list. The refusal comes with the way to sign out: `canvas logout`, or unsetting `CANVAS_PLATFORM_TOKEN` when a service account token is in use.
+When more than one organization publishes a plugin with the same name, `--instance` chooses the one installed on that instance. Without `--instance`, Canvas Platform chooses the one your organization publishes. The `config` commands list, set and unset the variables of the plugin Canvas Platform chose. When Canvas Platform can't choose, the command stops and names the publishers. Pass `--instance` with an instance that plugin is installed on to choose it. Every `--instance` in one command must resolve to the same publisher, so to work with two publishers' plugins of that name, run the command once per publisher.
 To work with a plugin Canvas Platform does not manage on a Canvas instance, sign out first. `credentials.ini` keeps working for those plugins until December 14, 2026.
 `--instance` names the target instances for either kind of plugin, and you can repeat it. For a plugin Canvas Platform does not manage, the CLI connects to each `--instance` directly with its `credentials.ini` client. `--host` names a single instance instead, and without either option the command uses the default host from `credentials.ini`; pass `--instance` or `--host`, not both. For a plugin Canvas Platform manages, the CLI refuses `--host`.
 Until December 14, 2026, an instance accepts direct writes for every plugin, including one Canvas Platform deployed. A `canvas install`, `config set`, `config unset` or `uninstall` that goes straight to the instance changes that instance's copy of the plugin. The next deploy from Canvas Platform installs its own revision over it and replaces the plugin's variables with the values Canvas Platform stores. Canvas Platform can also deploy over a plugin first installed with `canvas install`.
@@ -5268,8 +5269,7 @@ Field | Type | Required | Description
         ],
         "video": {"library": "chart-chat", "caption": "Summarizing an intake"},
         "pricing": [
-          {"unit": "visit", "price_per_unit": "1.50"},
-          {"unit": "token", "markup_bps": 1500}
+          {"unit": "visit", "price_per_unit": "1.50"}
         ],
         "vendors": [
           {"name": "Twilio", "relationship": "self_managed", "additional_fees": true}
@@ -5292,12 +5292,37 @@ Field | Type | Required | Description
 `keywords` | array | No | Free search terms, separate from Tags: lowercase letters, digits and hyphens, up to 32 characters each.  
 `screenshots` | array | No | Up to eight images, in display order. Each has a `path` ending in `.png`, `.jpg`, `.jpeg` or `.webp` in lowercase, a required `alt` of at most 200 characters, and an optional `caption` of at most 40.  
 `video` | object | No | A video that the plugin's page plays first in its screenshot row. It has a required `library`, the video's slug in the Canvas video library, and an optional `caption` of at most 40 characters. The library holds each video's MP4 and its poster image, so the listing names neither. A slug is lowercase letters and digits in words joined by single hyphens, such as `chart-chat`, at most 64 characters.  
-`pricing` | array | No | What the plugin's publisher charges, up to 10 components in the order the plugin's page lists them. Each has a `unit` in the singular (at most 40 characters, named once) and a `price_per_unit`: a string of US dollars such as `"5.75"`, with at most four decimal places. The `token` unit takes no price, because the inference gateway prices tokens by model. It can take an optional `markup_bps` instead: how far above the gateway's list price the plugin's tokens bill, as a whole number of basis points from `0` to `10000`, so `1500` is 15%. For a plugin Canvas publishes that declares the sensitive variable `INFERENCE_GATEWAY_KEY`, Canvas Platform issues the installing organization an inference gateway key in that variable and bills its tokens at this markup. No other unit takes a `markup_bps`. For every other unit, the plugin counts the work it charges for by returning a [`RecordUsage`](/sdk/effect-record-usage/) effect. Leave `pricing` out for a plugin with no charge.  
+`token_based_pricing` | boolean | When `kind` is `agent` | How the agent's model tokens bill. With `true`, the installing organization pays for them at `token_markup_bps` above the inference gateway's list price. With `false`, the tokens are included in the agent's priced units, so `pricing` needs at least one unit. With either value, an agent Canvas publishes can declare the sensitive variable `INFERENCE_GATEWAY_KEY`, and Canvas Platform issues the installing organization an inference gateway key in it. A `plugin` must leave it out.  
+`token_markup_bps` | integer | When `token_based_pricing` is `true` | How far above the inference gateway's list price the agent's tokens bill. It is a whole number of basis points from `0` to `10000`, so `1500` is 15%. Leave it out otherwise.  
+`pricing` | array | No | What the plugin's publisher charges, up to 10 components in the order the plugin's page lists them. Each has a `unit` in the singular (at most 40 characters, named once) and a `price_per_unit`: a string of US dollars such as `"5.75"`, with at most four decimal places. Tokens are not a unit: an agent declares how its tokens bill with `token_based_pricing`. The plugin counts the work it charges for by returning a [`RecordUsage`](/sdk/effect-record-usage/) effect. Leave `pricing` out for a plugin with no charge.  
 `vendors` | array | No | The third parties the plugin depends on, up to 10. Each has a `name` (at most 64 characters, named once), a `relationship` of `canvas_managed` (Canvas sets up the account) or `self_managed` (the customer does), and `additional_fees`: `true` when the vendor bills the customer directly for its own fees, separately from Canvas.  
 `icon` | string | No | Path to the image shown beside the title on the plugin's card, ending in `.png`, `.jpg`, `.jpeg` or `.webp` in lowercase.  
 `setup_guide` | string | No | Path to a markdown file describing setup for the person deciding whether to install the plugin: what to have ready, the steps, how long it takes. The plugin's page shows it under How setup works.  
 `setup_instructions` | string | No | Path to a file that Studio's agent reads when an organization installs the plugin. It is not shown on the plugin's page.  
 `release_notes` | object | No | What changed in this `plugin_version`: `kind` (`fix`, `performance` or `breaking`), `title`, and an optional `body`. Canvas Platform assembles the history from every pushed revision.  
+An agent's listing also declares its boundary in `agent` and how its tokens bill. This agent bills its tokens to the installing organization at 15% above list price and charges per visit:
+    ```json
+    {
+      "catalog": {
+        "title": "Visit Scribe",
+        "kind": "agent",
+        "category": "Charting",
+        "surfaces": ["Note"],
+        "agent": {
+          "does": "Drafts commands from the visit recording.",
+          "does_not": "Does not commit a draft.",
+          "runs_when": "A note is open.",
+          "models": ["claude-sonnet-5-5"]
+        },
+        "token_based_pricing": true,
+        "token_markup_bps": 1500,
+        "pricing": [
+          {"unit": "visit", "price_per_unit": "1.00"}
+        ]
+      }
+    }
+    ```
+To include the tokens in the agent's price instead, set `"token_based_pricing": false`, leave out `token_markup_bps`, and list at least one unit in `pricing`.
 Every path is inside the package folder: no leading `/`, no `..` anywhere in it, and no backslash. Unknown fields are refused at every level, and optional fields are left out rather than set to `null`.
 Someone holding the Publisher role in the plugin's organization can also edit the listing from the plugin's page in the Canvas Platform catalog, including the `description`. Saving there is a commit to `main` with the listing changed and `plugin_version` bumped within its stage, so pull before your next push. A release takes a patch bump (`1.4.2` to `1.4.3`). A pre-release keeps its suffix and bumps its last number (`1.0.0-beta.2` to `1.0.0-beta.3`), or gains `.1` when it ends in a word (`1.0.0-alpha` to `1.0.0-alpha.1`). Any other version, such as `1.0.0a1` or one with build metadata (`+build.5`), cannot take a bump, and the edit is refused.
 ###  Release stages 
@@ -8773,7 +8798,8 @@ An encounter diagnosis is still one assessed condition, not a copy:
 **Category domain**
 A problem list item can have a domain, such as `sdoh`. An encounter diagnosis has none.
   - Clinicians choose the domain in the Assess command's **Category Domain** field, which is filled in from the condition and can be set only while **Show in problem list** is on.
-  - `AssessCommand` has no parameter for the domain. Committing a plugin's Assess with `show_in_problem_list` set to `True` or unset keeps the condition's current domain, and committing with `False` removes it.
+  - Plugins set the domain with `category_domain`, a `CategoryDomain` value. Send it with `show_in_problem_list` set to `True` or left unset, since an encounter diagnosis has no domain. Sending both `category_domain` and `show_in_problem_list=False` on the same command object raises a validation error when the effect is built.
+  - If you leave `category_domain` unset or pass `None`, committing with `show_in_problem_list` set to `True` or unset keeps the condition's current domain, and committing with `False` removes it. `CategoryDomain` has no empty value, so a plugin can't remove a domain while the condition stays on the problem list.
   - Plugins can read the chosen domain as `category_domain` in the command's data: `sdoh`, `functional-status`, `disability-status`, `cognitive-status`, or an empty string for none.
 **Entering an Assess in error**
 You can always enter a committed Assess in error, even when other assessments use the condition it recorded.
@@ -8787,6 +8813,7 @@ Name | Type | Required to commit | Description
 `icd10_code` | _string_ | `true`, unless `condition_id` is set | ICD-10 code of the condition being assessed. Search with the [ICD-10 condition endpoint](/sdk/utils/#get-icdcondition--icd-10-conditions). Can't be combined with `condition_id`.  
 `approximate_date_of_onset` | _ApproximateDate_ | `false` | The approximate date the condition began, or only its year or month. Committing the command saves it as the condition's onset date, replacing any date already recorded. If you leave it unset, the condition's onset date doesn't change.  
 `show_in_problem_list` | _boolean_ | `false` | Whether committing the command puts the condition on the problem list (`True`) or records it as an encounter diagnosis for this visit only (`False`). If you leave it unset or pass `None`, an encounter diagnosis stays one, and any other condition goes on the problem list, including a health concern and a new condition.  
+`category_domain` | _CategoryDomain_ | `false` | The domain of the problem list item, such as `CategoryDomain.SDOH`. Can't be combined with `show_in_problem_list=False`. If you leave it unset or pass `None`, the condition keeps its current domain, unless `show_in_problem_list` is `False`.  
 `background` | _string_ | `false` | Background information about the diagnosis.  
 `status` | _Status enum_ | `false` | The current status of the diagnosis. Must be one of `AssessCommand.Status`.  
 `narrative` | _string_ | `false` | The narrative for the current assessment (max 2048 characters; values exceeding the limit raise a validation error instead of being truncated).  
@@ -8834,6 +8861,15 @@ Passing both `condition_id` and `icd10_code` fails validation when you `originat
 Canvas checks `icd10_code` against the ICD-10 terminology when it applies the effect. A code that matches no ICD-10 condition fails with the error `ICD-10 code <code> not found`, and the command is neither created nor updated.
 `condition_id` must belong to the same patient as the note or command it is written to: the patient comes from `note_uuid` when you `originate` the command, and from the existing command when you `edit` one. A condition on another patient's chart — or an id that matches no condition at all — fails validation, and the command is neither created nor updated. This check is deferred when the target note (on `originate`) or command (on `edit`) is not yet persisted — for example, when a plugin creates the note and originates `AssessCommand`s against that same `note_uuid` in a single handler response. In that case the note's or command's patient cannot be resolved yet, so `condition_id` passes this validation. The patient-ownership check then runs later, once the command is applied and the note exists.
 Committing the command checks `condition_id` again. If the condition was entered in error after it was picked, or isn't on the patient's chart, the commit fails with the error `The condition picked in this Assess was entered in error or is not on this patient's chart. Pick the condition again.`
+Committing the command also checks the condition's ICD-10 codes against the note's date of service. An ICD-10 code is retired when the ICD-10 terminology stops using it, and Canvas records the last day each code is valid. A code can be assessed through that day. If one of the codes was retired before the date of service, the commit fails with an error that gives the last valid day and what to assess instead:
+  - An `icd10_code` that matches no charted condition records no new condition. The commit fails with `This ICD-10 code was valid through <MM/DD/YYYY>. Use the code that replaced it instead.` Set `icd10_code` to the replacement code.
+  - An active charted condition fails with `This condition's ICD-10 code was valid through <MM/DD/YYYY>. Use Change Diagnosis to recode it before assessing it.` Recode it first with an UpdateDiagnosis command, which Canvas shows as Change Diagnosis.
+  - A charted condition that isn't active, such as a resolved one, fails with `This condition's ICD-10 code was valid through <MM/DD/YYYY>. Assess the code that replaced it instead, which adds it as a new condition.` UpdateDiagnosis recodes only active conditions, so set `icd10_code` to the replacement code instead.
+How the check applies:
+  - The date of service is the note's date in the installation's time zone, the day the note and its claim show. An evening visit keeps its own date even when it's already the next day in UTC.
+  - The check applies whether `condition_id` or `icd10_code` names the condition, and whether a clinician or a plugin commits the command.
+  - When a condition has several ICD-10 codes, the earliest retirement date among them applies.
+  - A StructuredAssessment commit runs the same check on the ICD-10 codes in its responses.
 * * *
 ###  ChangeMedication 
 Changes the sig on an active medication without issuing a new prescription. See Recording a medication for how it compares to the other medication commands.
@@ -9717,9 +9753,21 @@ Writes a new prescription for a medication the patient is not already on, and ca
   - A pharmacy must be specified on the command before it can be sent.
   - The command must be committed/signed before it can be sent electronically.
   - The prescriber must have an SPI (Surescripts Prescriber Identifier) number on file, or the send is restricted with `eRx unavailable, prescriber missing SPI number`. SPI is a send requirement only: a prescriber without one can still review and sign the prescription.
-  - For a controlled substance, the prescriber must be enrolled in EPCS, or the send is restricted with `eRx unavailable, prescriber not enrolled in EPCS`.
-  - For a controlled substance (a medication with a DEA schedule), the patient's [sex at birth](/sdk/data-patient/#sexatbirth) must be male or female, or the send is restricted with `eRx unavailable, patient sex at birth must be male or female`.
-These validations apply to Refill and AdjustPrescription as well, and in the Canvas UI as well as through the SDK — in the UI a restricted prescription offers no send action at all.
+  - For a controlled substance (a medication with a DEA schedule), the prescriber must be enrolled in EPCS, or the send is restricted with `eRx unavailable, prescriber not enrolled in EPCS`.
+  - For a controlled substance, the patient's [sex at birth](/sdk/data-patient/#sexatbirth) must be male or female, or the send is restricted with `eRx unavailable, patient sex at birth must be male or female`.
+  - `send()` from a plugin refuses a controlled substance with `Controlled substances can't be automatically sent.`, even when the prescriber and patient pass the two checks above. A prescriber sends those from the Canvas UI, where EPCS two-factor signing happens.
+These validations apply to Refill and AdjustPrescription as well. All of them except the plugin refusal of controlled substances apply in the Canvas UI as well as through the SDK. In the UI, a restricted prescription offers no send action at all.
+**Resending a prescription that failed to send:** Call `send()` again on a Prescribe, Refill, or AdjustPrescription command whose [prescription](/sdk/data-prescription/#prescription) has the `error` [status](/sdk/data-prescription/#prescriptionstatus). The resend works when the prescription failed for a reason a second attempt can fix. A plugin can use this to resend prescriptions that failed during a Surescripts or network outage. A resend is accepted after these failures, where Surescripts never accepted the prescription and nothing on it needs to change:
+  - Surescripts returned error 600 or 602 when Canvas sent the prescription.
+  - The e-prescribing gateway returned HTTP 503.
+  - Canvas couldn't connect to the e-prescribing gateway.
+  - Surescripts couldn't match Canvas's certificate to an account.
+Any other error makes the resend fail with a validation error, and the prescription keeps its `error` status. Some of those errors need a change to the prescription before it can go out. Others, such as a timeout or an error Surescripts reported after accepting the prescription, mean the pharmacy may already have it. A resend could then send the patient a duplicate.
+The electronic prescribing validations above still apply to a resend, so a plugin can't resend a controlled substance. When a resend succeeds, Canvas clears the prescription's `error_message`.
+**Sending a prescription twice:** A plugin that submits a prescription twice doesn't send it twice. Before sending, Canvas moves the prescription to the `pending` [status](/sdk/data-prescription/#prescriptionstatus), so only one of two overlapping sends goes out. A second `send()` fails in one of two ways:
+  - When it overlaps the first send, it fails with the validation error `This prescription is already being sent.`
+  - When it arrives after the prescription has left the `open` and `error` statuses, it fails with `Command cannot be sent.`
+Both apply to the first send of an open prescription as well as to a resend.
 **Overriding the prescriber address:** By default, the prescriber address transmitted on the prescription is derived from the prescriber's primary practice location. For workflows where a provider works across multiple offices — for example white bagging, where the medication ships to the office where the patient is being seen — pass a `practice_location_override` to `send()` to use a specific practice location's address instead:
     ```python
     from canvas_sdk.commands import PrescribeCommand
@@ -10290,6 +10338,8 @@ Name | Type | Required to commit | Description
 ---|---|---|---  
 `allergy_id` | _string_ | `true` | The id of the [AllergyIntolerance](/sdk/data-allergy-intolerance/#allergyintolerance) to remove. Must be an allergy already recorded on that patient's chart.  
 `narrative` | _string_ | `false` | Additional context or narrative for the removal (max length: 512 characters).  
+Committing this command takes the allergy off the patient's chart. Each removal is recorded as a [RemoveAllergyEvent](/sdk/data-remove-allergy-event/#removeallergyevent). The commit checks `allergy_id` again. If the allergy was removed in another note or entered in error after it was picked, the commit fails. The error is `Select one of this patient's active allergies to remove.`, and the command stays uncommitted.
+Entering this command in error puts the allergy back on the patient's chart, unless another committed Remove Allergy of the same allergy still stands.
 **Example** :
     ```python
     from canvas_sdk.commands import RemoveAllergyCommand
@@ -10418,6 +10468,11 @@ Name | Type | Required to commit | Description
 `questionnaire_id` | _string_ | `true` | The id of the [Questionnaire](/sdk/data-questionnaire/#questionnaire) being answered by the patient. The questionnaire's use case in charting must be **Structured Assessment** , and it must be set to originate in charting.  
 `answers` | _list ofAnswer_ | `false` | The responses to record, one per question. Defaults to an empty list.  
 `assessment_id` | _string_ | `false` | The id (a UUID) of an [Assessment](/sdk/data-assessment/#assessment) made in the same note as this command. A cross-note reference or an unknown id is rejected on `originate` and `edit`. The link clears automatically if that Assessment is deleted or entered in error, or if [a move puts the two in different notes](/sdk/data-assessment/#commands-linked-to-an-assessment). The command stays in the note's Assessment section. A Structured Assessment that a user adds from the note starts with no questionnaire picked, and you can still set `assessment_id` on it with `edit()`, for example in a `STRUCTURED_ASSESSMENT_COMMAND__POST_ORIGINATE` handler. When the questionnaire carries responses forward, the link given at `originate` is kept, and a link from an earlier note isn't carried into the new command.  
+**Validation** :
+For each ICD-10 code in the responses, committing the command assesses the patient's active condition already charted with that code, or records a new condition when there is none. Codes match regardless of dots and case, so a response coded `J449` assesses a charted `J44.9` condition.
+Before it records anything, the commit checks these ICD-10 codes against the note's date of service, as an Assess commit does:
+  - A response code retired before the date of service fails with `This ICD-10 code was valid through <MM/DD/YYYY>. Use the code that replaced it instead.`, even when the patient has a charted condition with that code. Answer with the replacement code.
+  - A charted condition the commit reuses fails when one of its other codes was retired before the date of service, with `This condition's ICD-10 code was valid through <MM/DD/YYYY>. Use Change Diagnosis to recode it before assessing it.`
 **Note:** The StructuredAssessmentCommand is a subclass of the QuestionnaireCommand, so it supports all the questionnaire features. That includes recording responses either with the `answers` parameter or with the `questions` property and `add_response()` — see Recording responses.
 **Example** :
     ```python
@@ -10514,32 +10569,41 @@ Name | Type | Required to commit | Description
 Replaces an existing diagnosis with a different code. Committing the command resolves the original condition with the rationale "Change of diagnosis". What happens to the new code depends on whether the patient already has it charted:
   - If the patient has no charted condition with `new_condition_code`, committing records a new condition that carries the original's history. The new condition takes the original's categories, so an encounter diagnosis stays an encounter diagnosis and a health concern stays a health concern.
   - If the patient already has a charted condition with that code, committing assesses that condition instead of recording a duplicate, the way Assess with `icd10_code` does. This works the same for a plugin's `UpdateDiagnosisCommand` and for a clinician's Change Diagnosis in the note. Codes match regardless of dots and case, and an active condition is preferred over a resolved one. The `background` and `narrative` go on the new assessment, and a resolved condition becomes active again.
-The Assess fields are set only in the Canvas UI: approximate date of onset, status, **Show in problem list** , and **Category Domain**. The Change Diagnosis card shows them when a clinician picks a condition already on the chart as the new diagnosis. The onset date, the box, and the domain are filled in from the picked condition. Committing assesses that condition, even if another condition on the chart has the same code, and applies all four fields as an Assess commit does. Plugins can read what the clinician entered in the command's data as `approximate_date_of_onset`, `status`, `show_in_problem_list`, and `category_domain`.
-`UpdateDiagnosisCommand` has no parameters for these fields, so a plugin can't set them. A plugin's command keeps the charted condition's onset date and categories, and records the assessment with no status.
-**Finding the assessment a charted commit records**
-When the commit assesses a charted condition, the command records no condition of its own, so its [`anchor_object`](/sdk/data-command/#the-anchor-object) raises `Condition.DoesNotExist`. The command's `data` names what it assessed instead, in a `charted_condition` object that only this kind of commit writes:
-Key | Holds  
----|---  
-`charted_condition["condition_id"]` | The `dbid` of the [Condition](/sdk/data-condition/#condition) the commit assessed. `new_condition["value"]` holds the same `dbid` after the commit.  
-`charted_condition["snapshot"]["assessment_id"]` | The `dbid` of the [Assessment](/sdk/data-assessment/#assessment) the commit recorded, which holds the `background`, `narrative`, and `status`.  
-Check for `charted_condition` before reading `anchor_object`. If the command is entered in error, `charted_condition` stays in its data and the assessment it names is entered in error.
+When the new code is one the patient already has, the command can also set the fields of an Assess:
+  - `approximate_date_of_onset`
+  - `show_in_problem_list`
+  - `category_domain`
+  - `status`
+Committing applies them to the charted condition as an Assess commit does:
+  - If you leave `approximate_date_of_onset`, `show_in_problem_list`, or `category_domain` unset, the charted condition keeps its onset date, problem list status, or domain. Passing `None` for `show_in_problem_list` or `category_domain` also keeps the charted value.
+  - Committing with `show_in_problem_list=False` removes the domain, as on Assess. `CategoryDomain` has no empty value, so a plugin can set a domain but can't remove one while the condition stays on the problem list.
+  - If you leave `status` unset, the assessment has no status.
+  - `category_domain` can't be combined with `show_in_problem_list=False`. The SDK raises a validation error when the effect is built only if both are set on the same command object. It doesn't see the values an earlier originate or edit stored. An edit that sends only `category_domain` to a command whose stored `show_in_problem_list` is `False` raises no error. Committing that command is refused: it stays staged, and nothing is written to the chart.
+Send the four fields only when `new_condition_code` is already on the chart, since the card shows them only for a charted condition. If any of them comes with a code that isn't on the chart, the SDK raises a validation error when the effect is built. Your handler gets the error, and nothing is sent. The SDK looks for the code the way Canvas does when it picks the condition. It searches the patient's committed conditions that aren't entered in error, deleted, or surgical, and ignores dots, spaces, and case. An edit that sends only the fields is checked against the code the command already holds.
+The SDK skips this check when it can't tell yet whose chart the command writes to. That happens when an earlier effect in the same handler creates the note. Canvas still refuses the effect, but only after the handler returns, so the handler sees no error:
+  - A refused originate adds no command to the note. To confirm an originate worked, check the note for the command.
+  - A refused edit leaves the command's fields unchanged.
+  - The refusal appears only in Canvas's server logs, as for any refused effect.
+So when the handler creates the note, confirm that `new_condition_code` is on the patient's chart before you send the four fields. For example, check the patient's [Condition](/sdk/data-condition/#condition) records for a committed condition with that code.
+Some edits change `new_condition_code` from a charted code to one that isn't on the chart and send none of the four fields. Such an edit clears any fields the command held. The new condition takes the original's categories.
+Clinicians set the same fields on the Change Diagnosis card. The card shows them when the new diagnosis is a condition already on the chart. That holds whether a clinician picks the condition or a plugin's command names its code. When a clinician picks the condition, the onset date, the box, and the domain are filled in from it. Committing assesses that condition, even if another condition on the chart has the same code. Plugins can read what was entered in the command's data as `approximate_date_of_onset`, `status`, `show_in_problem_list`, and `category_domain`.
+**Finding the condition and assessment a commit landed on**
+After the command is committed, read [`assessed_condition`](/sdk/data-command/#update-diagnosis-results) and [`assessment`](/sdk/data-command/#update-diagnosis-results) on its [Command](/sdk/data-command/#command) record. They work on either path:
+  - `assessed_condition` is the [Condition](/sdk/data-condition/#condition) the commit assessed: the charted condition when the new code was already on the chart, or the new condition the commit recorded.
+  - `assessment` is the [Assessment](/sdk/data-assessment/#assessment) the commit recorded on that condition, which holds the `background`, `narrative`, and `status`.
+Both stay available after the command is entered in error, and the assessment then has `entered_in_error` set. When the commit assesses a charted condition, the command records no condition of its own, so its [`anchor_object`](/sdk/data-command/#the-anchor-object) raises `Condition.DoesNotExist`. Read `assessed_condition` instead.
     ```python
     from canvas_sdk.effects import Effect
     from canvas_sdk.events import EventType
     from canvas_sdk.handlers import BaseHandler
-    from canvas_sdk.v1.data import Assessment, Command, Condition
+    from canvas_sdk.v1.data import Command
     class ChangedDiagnosisHandler(BaseHandler):
         RESPONDS_TO = EventType.Name(EventType.UPDATE_DIAGNOSIS_COMMAND__POST_COMMIT)
         def compute(self) -> list[Effect]:
             command = Command.objects.get(id=self.target)
-            charted = command.data.get("charted_condition")
-            if charted:
-                # The new code was already on the chart, so that condition was assessed.
-                condition = Condition.objects.get(dbid=charted["condition_id"])
-                assessment = Assessment.objects.get(dbid=charted["snapshot"]["assessment_id"])
-            else:
-                # The new code was recorded as a new condition.
-                condition = command.anchor_object
+            # The charted condition if the new code was already on the chart, else the new one.
+            condition = command.assessed_condition
+            assessment = command.assessment
             return []
     ```
 Entering the command in error makes the original condition active again, unless it was resolved again after the change. If the command assessed a charted condition, entering it in error also withdraws that assessment and puts that condition back as it was:
@@ -10550,8 +10614,12 @@ Updating or removing a condition compares UpdateDiagnosis with the other conditi
 **Command-specific parameters** :
 Name | Type | Required to commit | Description  
 ---|---|---|---  
-`condition_code` | _string_ | `true` | The ICD-10 code of the existing diagnosis to update. Must match an active [Condition](/sdk/data-condition/#condition) on that patient's chart, including encounter diagnoses recorded with Assess's `show_in_problem_list=False`.  
+`condition_code` | _string_ | `true` | The ICD-10 code of the existing diagnosis to update. Must match an active [Condition](/sdk/data-condition/#condition) on that patient's chart, including encounter diagnoses recorded with Assess's `show_in_problem_list=False`. Codes match regardless of dots and case, so `E11.9`, `e11.9`, and `E119` name the same condition.  
 `new_condition_code` | _string_ | `true` | The new ICD-10 code to replace the existing diagnosis, looked up via [`GET /icd/condition/`](/sdk/utils/#get-icdcondition--icd-10-conditions).  
+`approximate_date_of_onset` | _ApproximateDate_ | `false` | The approximate date the condition began. Send only when `new_condition_code` is already on the chart. If you leave it unset, the charted condition's onset date doesn't change.  
+`show_in_problem_list` | _boolean_ | `false` | Whether the charted condition goes on the problem list (`True`) or becomes an encounter diagnosis for this visit only (`False`), as on Assess. Send only when `new_condition_code` is already on the chart. If you leave it unset or pass `None`, the charted condition's problem list status doesn't change.  
+`category_domain` | _CategoryDomain_ | `false` | The domain of the problem list item. Send only when `new_condition_code` is already on the chart. Can't be combined with `show_in_problem_list=False`. If you leave it unset or pass `None`, the charted condition keeps its domain, unless `show_in_problem_list` is `False`, which removes it.  
+`status` | _Status enum_ | `false` | The current status of the condition. Must be one of `UpdateDiagnosisCommand.Status`, which is the same enum as `AssessCommand.Status`. Send only when `new_condition_code` is already on the chart.  
 `background` | _string_ | `false` | Background information or notes related to the updated diagnosis (max length: 2048 characters).  
 `narrative` | _string_ | `false` | A narrative or explanation about the update (max length: 2048 characters).  
 * * *
@@ -10563,6 +10631,21 @@ Name | Type | Required to commit | Description
         new_condition_code="E109",
         background="Patient previously diagnosed with diabetes type 2; now updated to diabetes type 1.",
         narrative="Updating condition based on recent clinical findings."
+    )
+    ```
+Change to a code the patient already has, and set the Assess fields on that condition:
+    ```python
+    from canvas_sdk.commands import UpdateDiagnosisCommand
+    from canvas_sdk.commands.constants import CategoryDomain
+    UpdateDiagnosisCommand(
+        note_uuid="8f4b1e2c-9a3d-4c7e-b1f6-2d5a8c0e3b47",
+        condition_code="Z5986",
+        new_condition_code="Z5900",
+        approximate_date_of_onset="09/2026",
+        show_in_problem_list=True,
+        category_domain=CategoryDomain.SDOH,
+        status=UpdateDiagnosisCommand.Status.STABLE,
+        narrative="Patient is now without stable housing."
     )
     ```
 * * *
@@ -10758,7 +10841,7 @@ Value sent | Shown in the chart | Date recorded
 `"09/2026"` | 09/2026 | 2026-09-01  
 `"6/2025"` | 6/2025 | 2025-06-01  
 `"2026-09-14"` or `date(2026, 9, 14)` | 2026-09-14 | 2026-09-14  
-The commands with `ApproximateDate` parameters are AddCondition, Allergy, Assess, Diagnose, FollowUp, ImmunizationStatement, MedicalHistory, and SurgicalHistory. Other date parameters, such as those on Goal, Task, and Immunize, take a full `date`. To annotate your own values with this type, import it from `canvas_sdk.commands.constants`.
+The commands with `ApproximateDate` parameters are AddCondition, Allergy, Assess, Diagnose, FollowUp, ImmunizationStatement, MedicalHistory, SurgicalHistory, and UpdateDiagnosis. Other date parameters, such as those on Goal, Task, and Immunize, take a full `date`. To annotate your own values with this type, import it from `canvas_sdk.commands.constants`.
 **Usage Example** :
     ```python
     from canvas_sdk.commands import MedicalHistoryCommand, PastSurgicalHistoryCommand
@@ -10774,6 +10857,25 @@ The commands with `ApproximateDate` parameters are AddCondition, Allergy, Assess
         past_medical_history="J0390",
         approximate_start_date="09/2026",
         approximate_end_date="2026-10-02"
+    )
+    ```
+###  CategoryDomain 
+`CategoryDomain` is the domain a condition on the problem list belongs to. The Assess and UpdateDiagnosis commands take it as `category_domain`. Each value is a US Core condition category, which the [FHIR Condition](/api/condition/) resource returns in `category`.
+`CategoryDomain` | Value  
+---|---  
+`SDOH` | `"sdoh"`  
+`FUNCTIONAL_STATUS` | `"functional-status"`  
+`DISABILITY_STATUS` | `"disability-status"`  
+`COGNITIVE_STATUS` | `"cognitive-status"`  
+**Usage Example** :
+    ```python
+    from canvas_sdk.commands import AssessCommand
+    from canvas_sdk.commands.constants import CategoryDomain
+    assess = AssessCommand(
+        note_uuid="8f4b1e2c-9a3d-4c7e-b1f6-2d5a8c0e3b47",
+        icd10_code="Z5900",
+        show_in_problem_list=True,
+        category_domain=CategoryDomain.SDOH
     )
     ```
 ###  ClinicalQuantity 
@@ -16627,6 +16729,17 @@ The `uncategorizedDocumentReview` anchor is available as [UncategorizedClinicalD
     review = UncategorizedClinicalDocumentReview.objects.get(dbid=command.anchor_object_dbid)
     ```
 If a command's anchor record has been deleted, `anchor_object` raises the data model's `DoesNotExist` rather than returning `None`.
+##  What an UpdateDiagnosis command assessed 
+When the new code of an [UpdateDiagnosis](/sdk/commands/#updatediagnosis) command (`updateDiagnosis`) is already on the patient's chart, committing assesses that condition. The command records no condition of its own, so its `anchor_object` raises `Condition.DoesNotExist`. Two properties return what a committed `updateDiagnosis` command landed on, whether or not the new code was already charted:
+  - `assessed_condition` returns the [Condition](/sdk/data-condition/#condition) the commit assessed: the charted condition when the new code was already on the chart, or the new condition the commit recorded.
+  - `assessment` returns the [Assessment](/sdk/data-assessment/#assessment) the commit recorded on that condition.
+Both still return their records after the command is entered in error, and the assessment then has `entered_in_error` set. Both return `None` for any other command type and for an `updateDiagnosis` command that hasn't been committed.
+    ```python
+    from canvas_sdk.v1.data.command import Command
+    command = Command.objects.get(id="c1b5a4d2-7e3f-4a8b-9c6d-2f1e0a9b8c7d")
+    condition = command.assessed_condition
+    assessment = command.assessment
+    ```
 ##  Deleted and entered-in-error commands 
 Only a staged command can be deleted. `approveChange`, `denyChange` and `adjustProtocol` commands can't be deleted at all. The note doesn't offer to delete them, and the SDK has no command class for them, so there's no `delete` effect for them either.
 Deleting a command, from the note or with the [`delete` effect](/sdk/commands/#delete), has two results:
@@ -16655,6 +16768,8 @@ custom_html | String (optional)
 anchor_object_type | String  
 anchor_object_dbid | Integer  
 anchor_object | Model (optional)  
+assessed_condition | [Condition](/sdk/data-condition/#condition) | `None` (computed)  
+assessment | [Assessment](/sdk/data-assessment/#assessment) | `None` (computed)  
 metadata | QuerySet[[CommandMetadata](/sdk/data-command/#commandmetadata)]  
 edited_by | QuerySet[[CanvasUser](/sdk/data-canvasuser)]  
 The `custom_html` field stores HTML content that is rendered alongside the command in the note. This field is optional and defaults to `None`. Use the [`set_custom_html`](/sdk/commands/#set_custom_html) method to set or clear this field on a staged command.
@@ -22397,6 +22512,13 @@ Because a note can be signed, amended, and re-signed, the full state history liv
         signed_at = sign_event.created
         signed_by = sign_event.originator  # CanvasUser who signed
     ```
+####  Locked versus signed when counting finalized notes 
+When an export or report has to decide which notes count as signed, keep these points in mind:
+  - **Whether a note can be signed depends on its note type version.** Read [`is_sig_required`](/sdk/data-note/#notetype) from `note.note_type_version`, not from the current version of the note type.
+  - **Locked isn't signed.** Count notes whose current state is `SGN`, or notes with an `SGN` event after their latest `LKD` event. Don't count `SGN` events: an amended note keeps its earlier `SGN` event, and one note can have several.
+  - **Discharge records several events.** Discharging an inpatient note records `DSC` (Discharged), then `LKD`, then `SGN` when the note type version requires a signature.
+  - **The "Sign Note" label records a lock.** With `RESTRICT_NOTE_SIGNING_TO_PROVIDER` on, the UI labels the Lock action "Sign Note". That action records `LKD`, not `SGN`.
+  - **Older notes can differ.** Notes finalized before the Signed state existed may end at `LKD` with no way to sign them. On some instances, `SGN` events were backfilled from earlier locks. To find out how your instance's history was handled, [contact Canvas Support](https://canvas-medical.help.usepylon.com/).
 > **Info:** The PDF reached here through `DocumentReference` (`document_url`) is one of the consumer-read copies described under [NoteStateChangeEvent](/sdk/data-note/#notestatechangeevent). On an instance with the exclusion setting enabled, the PDF omits entered-in-error commands — see that section. 
 ###  Find all open notes 
 You can find all open notes by retrieving the note records with a current state which indicates it can be edited. (See list below)
@@ -25472,6 +25594,18 @@ Specify an attribute with `filter` to filter by that attribute:
     questionnaires = Questionnaire.objects.filter(name="Tobacco")
     interviews = Interview.objects.filter(progress_status="F")
     ```
+###  By the plugin that created it 
+`plugin_name` holds the name of the plugin that created a questionnaire version, and is an empty string when no plugin did. Canvas sets it when a plugin installs a questionnaire from its [manifest](/sdk/effect-questionnaires/#manifest-yaml-template) or publishes one with the [CreateQuestionnaire](/sdk/effect-questionnaires/#createquestionnaire-effect) effect. A version that replaces another through any other route, such as an edit in the Questionnaire Builder, keeps the `plugin_name` of the version it replaces. Each archived version keeps its own value.
+Use it to tell your plugin's questionnaires apart from other plugins' forms and from forms built in Canvas. To leave another plugin's forms out of a list, exclude its name. Questionnaires that no plugin created stay in the results:
+    ```python
+    from canvas_sdk.v1.data.questionnaire import Questionnaire
+    questionnaires = Questionnaire.objects.exclude(plugin_name__in=["other_plugin"])
+    ```
+For versions that existed before Canvas began recording `plugin_name`, Canvas filled in the value from each plugin's questionnaire configuration. These versions keep an empty value:
+  - Versions that a `CreateQuestionnaire` effect published.
+  - Versions from a plugin that was uninstalled by then.
+  - Versions created before the plugin was installed.
+  - Versions of a form that a Questionnaire Builder edit renamed.
 ###  By ValueSet 
 See [Value Sets](/sdk/data-value-sets/) for the library of built-in value sets and how to create your own.
 Filtering by ValueSet works a little differently. The `find` method on the model manager is used to perform `ValueSet` filtering:
@@ -25596,6 +25730,7 @@ search_tags | String
 questions | Question[]  
 use_in_shx | Boolean  
 carry_forward | String  
+plugin_name | String. See By the plugin that created it  
 interview_responses | InterviewQuestionResponse[]  
 item_groups | QuestionnaireItemGroup[]  
 questionnaire_results | QuestionnaireResult[]  
@@ -26172,10 +26307,16 @@ If you have a patient ID, you can get the refill requests for the patient with t
     refill_requests = RefillRequest.objects.for_patient(patient_id)
     ```
 ###  Pending requests 
-The `pending` method returns the requests still waiting for an answer: requests that aren't ignored and haven't been answered by a sent response.
+The `pending` method returns the requests in the refill queue, the ones the refill panel shows. These are the requests that aren't ignored and haven't been answered by a sent response. They're also the requests the [`UpdateRefillRequest`](/sdk/effect-update-refill-request/) effect can update.
 A response answers its request once the provider sends it, unless it failed to reach the pharmacy (its `status` is [`PrescriptionStatus.ERROR`](/sdk/data-prescription/#prescriptionstatus)). A request whose only responses are unsent or failed is still pending.
 Entering a response in error doesn't retract a message the pharmacy already received. A response with a `message_id` still answers its request after it's entered in error. A response entered in error before the pharmacy received it, with an empty `message_id`, doesn't answer the request.
-An upcoming release brings the refill panel and the [`UpdateRefillRequest`](/sdk/effect-update-refill-request/) effect in line with this rule. Until then, they count any sent response as an answer, including one that failed or was entered in error. So for now, `pending` can return a request that the refill panel doesn't show and the effect can't update: one whose only sent responses failed, or were entered in error before the pharmacy received them.
+A response is marked failed only when it didn't reach the pharmacy. Either it failed before Canvas sent it to the pharmacy service, or the pharmacy service or Surescripts rejected it. When the outcome of a send is unknown, the message may have reached the pharmacy. The response then keeps answering its request, and no second response is sent. The outcome is unknown after:
+  - a timeout
+  - a dropped connection
+  - a server error from the pharmacy service
+Such a response keeps the status [`PrescriptionStatus.PENDING`](/sdk/data-prescription/#prescriptionstatus) and records the error in its [`error_message`](/sdk/data-prescription/#prescription). Its status doesn't change to error, so [`PRESCRIPTION_ERRORED`](/sdk/events/#prescription-status-events) doesn't fire. Plugins that resend errored prescriptions leave it alone.
+Canvas opens a [task](/sdk/data-task/) with the tag `refill-response-unconfirmed` so someone confirms with the pharmacy. The task goes to the first of these who is active: the prescriber, the patient's team lead, or the request's [`staff`](/sdk/data-staff/#staff) member. When none of them is active, the task is unassigned. If nothing arrived, enter the response in error. The request then returns to the queue, so the provider can respond again.
+A request that Canvas couldn't match to a patient can be rejected without a note or command. Its task asks only for a call to the pharmacy to confirm that the rejection arrived, since there's no command to enter in error.
     ```python
     from canvas_sdk.v1.data.refill_request import RefillRequest
     pending_requests = RefillRequest.objects.pending()
@@ -32693,8 +32834,12 @@ Property | Value | Description
 Attribute | Type | Description | Required  
 ---|---|---|---  
 `restrict_access` | `bool` | Whether the requesting user is restricted from editing this note. Defaults to `False`. | No  
-`blur_content` | `bool` | Whether the note body should be blurred for the requesting user. Defaults to `False`. | No  
-`banner_message` | `str` | `None` | Message shown in the warning banner at the top of the note. If `None`, a default "This note is currently restricted." message is displayed. Defaults to `None`. | No  
+`blur_content` | `bool` | Whether the note body should be blurred for the requesting user. Takes effect only when `restrict_access` is `True`. Defaults to `False`. | No  
+`banner_message` | `str` | `None` | Message shown in the warning banner at the top of the note. The banner appears only when `restrict_access` is `True`. If `None`, a default "This note is currently restricted." message is displayed. Defaults to `None`. | No  
+###  What the restrictions control 
+  - **`restrict_access`** makes the note read-only for that user, and Canvas refuses edits to its body and its letters.
+  - **`blur_content`** and **`banner_message`** are display settings that apply only when `restrict_access` is `True`.
+> **Info:** Note restrictions control editing and how the note is displayed, not who can read it. 
 ###  Example 
     ```python
     from canvas_sdk.effects import Effect
@@ -32756,9 +32901,9 @@ Attribute | Type | Description | Required
     ```
 * * *
 ##  Common use cases 
-  - **Concurrent edit protection** — prevent multiple providers from editing the same note simultaneously; the second user sees a banner and disabled inputs until the first provider's session expires.
-  - **Role-based note type access** — restrict certain note types (e.g. sensitive clinical notes) to a specific set of staff members.
-  - **Sensitive note hiding** — blur the content of notes containing sensitive information for users who should not see the full details.
+  - **Concurrent edit protection** : prevent multiple providers from editing the same note simultaneously. The second user sees a banner and disabled inputs until the first provider's session expires.
+  - **Role-based note type access** : restrict who can edit certain note types, such as sensitive clinical notes, to a specific set of staff members.
+  - **Sensitive note hiding** : blur the content of notes that hold sensitive information on screen for other users.
 For full working implementations of these patterns, see the [**note-timeline-restrictions**](https://github.com/canvas-medical/canvas-plugins/tree/main/example-plugins/note-timeline-restrictions) example plugin, which covers concurrent edit locking, role-based access via a dashboard, automatic lock expiry via a cron job, and real-time updates.
 ----- END PAGE https://docs.canvasmedical.com/sdk/effect-note-restrictions/
 
@@ -33362,7 +33507,9 @@ Attribute | Type | Description | Required
 `status` | `AppointmentProgressStatus` or `None` | Updated status | No  
 `external_identifiers` | `list[AppointmentIdentifier]` or `None` | Updated external identifiers | No  
 **Note** : At least one field (besides `instance_id`) must be modified. `patient_id` cannot be updated after creation.
-`reschedule()` works only while the note's note type has the category Appointment. Checking the patient in changes the note to the visit's note type, such as an office or telehealth visit, whose category is Encounter. From then on the appointment can't be rescheduled: `reschedule()` raises a `ValidationError` and returns no effect, and the appointment and note stay as they are.
+`reschedule()` works only while the appointment's note is in the `BOOKED`, `REVERTED`, or `SCHEDULING` [state](/sdk/data-note/#notestates). In any other state, such as `CANCELLED`, `NOSHOW`, or `LOCKED`, `reschedule()` raises a `ValidationError` and returns no effect, and the appointment and note stay as they are. To book a cancelled or no-show visit again, revert the appointment first, then reschedule it.
+`reschedule()` accepts only the note's current appointment, which is the appointment most recently created on the note, such as the one the latest reschedule made. For an appointment that has already been rescheduled, `reschedule()` raises a `ValidationError` that names the current appointment's ID. Reschedule that appointment instead.
+`reschedule()` also works only while the note's note type has the category Appointment. Checking the patient in changes the note to the visit's note type, such as an office or telehealth visit, whose category is Encounter. From then on the appointment can't be rescheduled: `reschedule()` raises a `ValidationError` and returns no effect, and the appointment and note stay as they are.
 To change the time of a checked-in visit, set `datetime_of_service` with `Note.update()`. It makes the same change as **Change date of service** in the note's menu, and moves the appointment's start time and the note's date of service together.
 Rescheduling adds a `BKD` (Booked) entry to the appointment note's [state history](/sdk/data-note/#notestatechangeevent). The entry has the user who triggered the effect as its `originator`, or Canvas Bot if no user triggered it.
 ####  Example Usage 
@@ -33396,7 +33543,7 @@ Attribute | Type | Description | Required
     ```
 ###  Revert Appointment 
 `revert() → Effect`
-Reverts a booked or checked-in appointment back to a state where it can be checked in, cancelled, rescheduled, or marked as no-show.
+Reverts a cancelled, no-show, or checked-in appointment. The appointment's note returns to the `REVERTED` state, where the appointment can be checked in, cancelled, rescheduled, or marked as no-show.
 ####  Attributes 
 Attribute | Type | Description | Required  
 ---|---|---|---  
@@ -33936,6 +34083,104 @@ The route answers:
     delete = PatientIdentificationCard(card_id=card.dbid).delete()
     ```
 ----- END PAGE https://docs.canvasmedical.com/sdk/effect-patient-identification-card/
+
+
+----- BEGIN PAGE https://docs.canvasmedical.com/sdk/effect-patient-messages/
+> **Warning:** **This feature must be enabled by Canvas.** Texting and emailing are off by default. Canvas turns them on once your organization signs an agreement covering messages sent through Canvas's Twilio and SendGrid accounts. To sign the agreement and turn on texting, emailing, or both for your instance, [contact Canvas Support](https://portal.usepylon.com/canvas-medical/forms/standard). Until a channel is on, these effects send nothing on it. 
+The patient message effects send a text or an email to a patient from Canvas. They go through the same Twilio account and email provider that Canvas uses for its own patient messages, such as appointment reminders. Use them when a plugin needs to reach a patient and you don't want to manage your own text or email provider credentials.
+You address the message to a patient, not to a phone number or email address. Canvas picks the recipient from the patient's [contact points](/sdk/data-patient/#patientcontactpoint).
+There are three effects:
+  - `SendPatientText` sends a text.
+  - `SendPatientEmail` sends an email.
+  - `SendPatientNotification` sends on each channel you request, text, email, or both, that the patient can receive.
+Build one of them and return its `apply()` from your handler, as the example shows.
+##  Turning on texting and emailing 
+Texting and emailing are each off by default. Contact Canvas support to turn on either channel for your instance. Until a channel is on, Canvas accepts the effect but sends nothing on that channel.
+Canvas turns a channel on once your organization signs an agreement covering messages sent through Canvas's Twilio and SendGrid accounts. Its conditions include:
+  - **No protected health information (PHI).** A message can't include a patient's diagnosis, medications, lab results, or treatment plan, or name the patient together with any health information. An appointment reminder with only the date, time, and clinic name is fine. Your plugin is responsible for keeping PHI out of the messages it sends.
+  - **Transactional messages only.** Send reminders, payment notices, and practice announcements, not marketing or bulk messages. Canvas may set sending limits for your instance.
+  - **Consent and anti-spam laws.** Messages follow laws such as CAN-SPAM and the TCPA, and recipients' opt-out requests, such as replying STOP, are honored.
+To send messages that contain PHI, use text and email providers that sign a Business Associate Agreement (BAA) with your organization. Call them from your plugin with your own credentials.
+##  Who receives the message 
+Canvas sends to the patient's top-ranked contact point (the lowest `rank`) for the channel that meets all of these conditions:
+  - `has_consent` is true.
+  - `last_verified` is set.
+  - `state` is active.
+  - `opted_out` is false.
+A phone contact point receives texts, and an email contact point receives emails. Texts come from the same number as Canvas's other automated patient texts. If a phone number can't take texts, such as an invalid number or a landline, Canvas texts the next phone contact point that qualifies.
+To verify a contact point first, use [Send Contact Verification](/sdk/effect-send-contact-verification/).
+##  When Canvas sends 
+  - Canvas sends after the effect's changes are saved. If applying the effects fails and nothing is saved, no message goes out.
+  - Canvas checks the patient and contact points again when it sends. A patient can reply STOP or withdraw consent after your handler built the effect. If the patient no longer has a contact point that qualifies on a channel, Canvas skips that channel.
+  - Each channel is sent on its own. A failure on one channel doesn't stop the other.
+  - If the text or email provider is temporarily unavailable, Canvas retries the send for about 30 minutes. It checks the patient's contact points again before each attempt.
+  - Canvas sends the same message from a plugin to the same patient on the same channel at most once an hour. It skips a repeat within that hour.
+##  Methods 
+###  apply() → Effect 
+Returns the effect for your handler to return. `apply()` raises a Pydantic `ValidationError` when the effect doesn't meet the requirements in What to send. It's a subclass of `ValueError`, so catch it with `except ValueError`.
+A successful `apply()` means Canvas accepted the message for sending, not that the patient received it. Canvas decides delivery when it sends, from these conditions at that time:
+  - Whether the channel is turned on for the instance.
+  - The instance's text and email provider setup.
+  - The patient's contact points.
+Canvas doesn't report the result of the send back to your plugin. It retries temporary failures itself, as When Canvas sends describes, so [`.set_async(max_retries=...)`](/sdk/effects/#async-execution) doesn't change retries for these effects.
+##  SendPatientText 
+Texts the patient's top-ranked phone contact point that qualifies.
+Attribute | Type | Description | Required  
+---|---|---|---  
+`patient_id` | `str` | The id of the [`Patient`](/sdk/data-patient/#patient) (a dashless UUID). | Yes  
+`body` | `str` | The text of the message. It can't be empty or longer than 1,600 characters. | Yes  
+##  SendPatientEmail 
+Emails the patient's top-ranked email contact point that qualifies.
+Attribute | Type | Description | Required  
+---|---|---|---  
+`patient_id` | `str` | The id of the [`Patient`](/sdk/data-patient/#patient) (a dashless UUID). | Yes  
+`subject` | `str` | The subject line. It can't be empty. | Yes  
+`html_content` | `str` | The HTML body of the email. It can't be empty. | Yes  
+`text_content` | `str` | A plain-text body for email clients that don't show HTML. | No  
+##  SendPatientNotification 
+Sends on each requested channel where the patient has a contact point that qualifies, and skips the others. Give the content for every channel you request.
+Attribute | Type | Description | Required  
+---|---|---|---  
+`patient_id` | `str` | The id of the [`Patient`](/sdk/data-patient/#patient) (a dashless UUID). | Yes  
+`channels` | `list[str]` | The channels to send on: `"text"`, `"email"`, or both. Each channel can appear once. Defaults to `["text", "email"]`. | No  
+`body` | `str` | The text message, at most 1,600 characters. Required when `channels` includes `"text"`. | No  
+`subject` | `str` | The email subject line. Required when `channels` includes `"email"`. | No  
+`html_content` | `str` | The HTML body of the email. Required when `channels` includes `"email"`. | No  
+`text_content` | `str` | A plain-text email body for email clients that don't show HTML. | No  
+##  What to send 
+`apply()` accepts an effect that meets these requirements:
+  - The patient exists, is active, and isn't deceased.
+  - The patient has a contact point that qualifies, as Who receives the message describes, on at least one requested channel. For `SendPatientNotification`, one qualifying channel is enough.
+  - The content each requested channel needs is present and not blank.
+  - A text body is at most 1,600 characters.
+  - `SendPatientNotification` requests at least one channel and names each channel once.
+##  Example 
+This handler confirms a new appointment by text and email. It sends on whichever channels the patient can receive, and sends nothing when the patient has no contact point that qualifies.
+    ```python
+    from canvas_sdk.effects import Effect
+    from canvas_sdk.effects.communications import SendPatientNotification
+    from canvas_sdk.events import EventType
+    from canvas_sdk.handlers import BaseHandler
+    from canvas_sdk.v1.data import Appointment
+    class ConfirmAppointment(BaseHandler):
+        RESPONDS_TO = EventType.Name(EventType.APPOINTMENT_CREATED)
+        def compute(self) -> list[Effect]:
+            appointment = Appointment.objects.get(id=self.event.target.id)
+            start = appointment.start_time.strftime("%B %d at %I:%M %p")
+            notification = SendPatientNotification(
+                patient_id=appointment.patient.id,
+                body=f"Your appointment is booked for {start}.",
+                subject="Your appointment is booked",
+                html_content=f"<p>Your appointment is booked for {start}.</p>",
+                text_content=f"Your appointment is booked for {start}.",
+            )
+            try:
+                return [notification.apply()]
+            except ValueError:
+                return []
+    ```
+To send on one channel only, use `SendPatientText` or `SendPatientEmail`, or pass `channels=["text"]` or `channels=["email"]`.
+----- END PAGE https://docs.canvasmedical.com/sdk/effect-patient-messages/
 
 
 ----- BEGIN PAGE https://docs.canvasmedical.com/sdk/effect-patient-metadata/
@@ -35207,6 +35452,7 @@ There is also no event to wait on: no [event type](/sdk/events/) fires when a qu
 Questionnaire names are globally unique, so emitting the effect with a name already in use:
   - archives the existing questionnaire and renames it `<name> (v<id>)`,
   - then creates a new questionnaire in its place.
+The new version records your plugin's name in [`plugin_name`](/sdk/data-questionnaire/#by-the-plugin-that-created-it), and the archived version keeps its own `plugin_name`.
 Each emission publishes a new version rather than editing the current one, so repeated emissions leave a chain of superseded versions. That is what keeps completed interviews intact: their responses stay attached to the questions they were answered against, which editing a questionnaire in place would change underneath them.
 > **Warning:** Drive this effect from an explicit trigger, such as a SimpleAPI route. A handler on a recurring event supersedes the questionnaire every time it fires. 
 To read the branching logic back after publishing, see the [Question](/sdk/data-questionnaire/#question) and [QuestionEnablementCondition](/sdk/data-questionnaire/#questionenablementcondition) data models.
@@ -36687,11 +36933,11 @@ There is no need to create the task first and listen for a follow-up event — j
 ----- BEGIN PAGE https://docs.canvasmedical.com/sdk/effect-update-refill-request/
 The `UpdateRefillRequest` effect changes a [refill request](/sdk/data-refill-request/) that is still in the refill queue. Use it to assign the request to a staff member, or to ignore it.
 Ignoring a request does the same thing as the **Ignore** button in the refill panel: the request leaves the queue, and nothing is sent to the pharmacy. Use it for a request that was already handled some other way. To send the pharmacy an answer, approve or deny the request instead.
-Only requests that aren't ignored and have no sent response can be updated. [`RefillRequest.objects.pending()`](/sdk/data-refill-request/#pending-requests) also returns requests whose only sent responses failed, or were entered in error before the pharmacy received them. This effect can't update those requests yet; an upcoming release lets it update every request that `pending()` returns.
+The effect updates only pending requests, the ones that [`RefillRequest.objects.pending()`](/sdk/data-refill-request/#pending-requests) returns. A request whose only responses are unsent or failed is still pending, so you can reassign or ignore it.
 ##  Methods 
 ###  apply() → Effect 
 Updates the refill request.
-  - `id` must be the id of a refill request that isn't ignored and has no sent response. A request that was already ignored or answered can't be updated, including to reassign it.
+  - `id` must be the id of a [pending refill request](/sdk/data-refill-request/#pending-requests), one that `RefillRequest.objects.pending()` returns. A request that was already ignored or answered can't be updated, including to reassign it.
   - Set `assignee_id` to reassign the request, or `ignored=True` to take it out of the queue. One of them is required.
 Ignoring sets the request's `ignored` attribute and fires the [`REFILL_REQUEST_UPDATED`](/sdk/events/#refill-requests) event. It doesn't write a response to the request.
 ##  Attributes 
@@ -36847,7 +37093,7 @@ Event Type | Disallowed Effect Types
 `PATIENT_PORTAL__GET_LOGIN_EMAIL` | `PATIENT_PORTAL__SEND_INVITE`  
 For example, if you have a plugin that responds to `PATIENT_CHART__CONDITIONS` events, you cannot return `ADD_BANNER_ALERT` or `ADD_OR_UPDATE_PROTOCOL_CARD` effects from that plugin, as this could create an infinite loop where the effect triggers another conditions event.
 ##  Effect Classes 
-[ Appointment Labels Programmatically manage labels on appointments for categorization and automation. ](/sdk/effect-appointment-labels/) [ Appointment Metadata Interact with appointment metadata. ](/sdk/effect-appointment-metadata/) [ Appointment Metadata Create Form Effect for dynamically displaying forms when scheduling an appointment. ](/sdk/appointment-metadata-create-form-effect/) [ Appointments Create, update, and cancel patient appointments. ](/sdk/effect-notes/#appointment-effect) [ Application Notification Badge Display and update a notification badge count on an application icon. ](/sdk/effect-application-notification-badge/) [ Banner Alerts Contextual information in a patient's chart. ](/sdk/effect-banner-alerts/) [ Batch Originate Commands Efficiently insert multiple commands into a note in a single batch operation. ](/sdk/effect-batch-originate/) [ Billing Line Items Add, modify, or remove billing codes on a note. ](/sdk/effect-billing-line-items/) [ C-CDA Export Create a C-CDA (Consolidated Clinical Document Architecture) document for a patient. ](/sdk/effect-create-ccda-export/) [ Charge Stored Card Charge a patient's stored payment card on file. ](/sdk/effect-charge-stored-card/) [ Claims Manage labels, update line items, move to a queue, or post a payment. ](/sdk/effect-claims/) [ Command Metadata Attach custom key-value metadata to command records. ](/sdk/effect-command-metadata/) [ Configure Command Buttons Hide or disable command buttons in specific patient chart locations. ](/sdk/effect-configure-command-buttons/) [ Command Metadata Create form Adds additional fields to commands that are stored as command metadata. ](/sdk/command-metadata-create-form-effect/) [ Command Validation Validate commands and return structured error messages to users. ](/sdk/effect-command-validation/) [ Compound Medications Create or update compound medications. ](/sdk/effect-compound-medication/) [ Coverage Create, update, expire, remove, and reorder a patient's insurance coverages. ](/sdk/effect-coverage/) [ Create Calendar Create a calendar for a provider. ](/sdk/calendar-create-effect/) [ Create Patient Preferred Pharmacies Create preferred pharmacies for a patient. ](/sdk/effect-create-patient-preferred-pharmacies/) [ Custom HTML and Django Templates Render custom HTML using Django templates. ](/sdk/layout-effect/#custom-html-and-django-templates) [ Data Integration Manage documents in the Data Integration queue. ](/sdk/effect-data-integration/) [ Default Homepage Set a provider's default homepage in Canvas. ](/sdk/default-homepage-effect/) [ Event Validation Error Effect for blocking event creation with a validation error message. ](/sdk/effect-event-validation-error/) [ External Events Create or update external clinical events from ADT feeds. ](/sdk/effect-external-event/) [ Fax Fax a note, referral, imaging order, lab order or letter. ](/sdk/effect-fax/) [ HTTP Request Have the platform issue an HTTP request on behalf of a plugin. ](/sdk/effect-http-request/) [ Lab Report Create, update, enter-in-error, and attach results to a lab report. ](/sdk/effect-lab-report/) [ Layout Effects Modify or interact with the layout in Canvas. ](/sdk/layout-effect/) [ Manage Calendar Events Manage calendar events. ](/sdk/calendar-event-management-effects/) [ Messages Interact with messages in Canvas. ](/sdk/effect-messages/) [ Note Custom Content Render custom HTML blocks inside a clinical note. ](/sdk/effect-note-custom-content/) [ Note Footer Configuration Configure a note's footer — for example, hide Canvas's default state-transition buttons. ](/sdk/effect-note-footer-configuration/) [ Note Metadata Attach custom key-value metadata to note records. ](/sdk/effect-note-metadata/) [ Note Restrictions Control access to notes in real time — restrict editing, blur content, and show banners via plugin-driven effects. ](/sdk/effect-note-restrictions/) [ Notes Interact with notes in Canvas. ](/sdk/effect-notes/) [ Observations Create or update clinical observations. ](/sdk/effect-observation/) [ Patient Interact with patient data. ](/sdk/effect-patient/) [ Patient Chart Group Effect for grouping items on a patient chart section. ](/sdk/patient-chart-group-effect/) [ Patient Chart Summary Custom Section Serve content for a custom section in the patient chart summary. ](/sdk/patient-chart-summary-custom-section-effect/) [ Patient Consent Record a patient's decision on a consent and file the signed document. ](/sdk/effect-record-patient-consent/) [ Patient External ID Create a new external identifier for a patient. ](/sdk/effect-create-patient-external-identifier/) [ Patient Facility Address Create, update, or delete patient facility address associations. ](/sdk/effect-patient-facility-address/) [ Patient Group Interact with patient group data. ](/sdk/effect-patient-group/) [ Patient Identification Card Create, update, or delete a patient's identification card images. ](/sdk/effect-patient-identification-card/) [ Patient Metadata Interact with patient metadata. ](/sdk/effect-patient-metadata/) [ Patient Metadata Create Form Effect for dynamically displaying forms in the Patient profile. ](/sdk/patient-metadata-create-form-effect/) [ Patient Portal Customize your Patient Portal. ](/sdk/patient-portal/) [ Patient Timeline Configure a patient's timeline by excluding specific note types. ](/sdk/effect-patient-timeline/) [ Payment Processor Effects returned by custom payment processors. ](/sdk/payment-processor-effect/) [ Phone Dial Configuration Make patient-chart phone numbers clickable for device or plugin dialing. ](/sdk/effect-phone-dial-configuration/) [ Protocol Cards Calls to action in a patient's chart, commonly used for decision support intervention. ](/sdk/effect-protocol-cards/) [ Questionnaires Interact with questionnaires and interviews. ](/sdk/effect-questionnaires/) [ Record Usage Record units of a plugin's work that its catalog listing prices. ](/sdk/effect-record-usage/) [ Redirect Navigate the Canvas frontend to an allowlisted URL, page, or application. ](/sdk/effect-redirect/) [ Refill Request Assign a pending refill request to a staff member, or ignore it. ](/sdk/effect-update-refill-request/) [ Reload Action Buttons Re-evaluate a note's or patient's action buttons in real time. ](/sdk/effect-reload-action-buttons/) [ Send Contact Verification Send an email or SMS verification to a patient contact point. ](/sdk/effect-send-contact-verification/) [ ServiceProvider Create, update, and soft-deactivate providers in a customer-managed provider directory. ](/sdk/effect-service-provider/) [ Staff External ID Create, update, or delete an external identifier for a staff member. ](/sdk/effect-staff-external-identifier/) [ Staff Metadata Interact with staff metadata. ](/sdk/effect-staff-metadata/) [ Surescripts Query insurance eligibility, medication history, and benefits through Surescripts. ](/sdk/effect-surescripts/) [ Task Metadata Interact with Task metadata. ](/sdk/effect-task-metadata/) [ Tasks Create or update tasks. ](/sdk/effect-tasks/) [ Commands The building blocks of many end-user workflows in Canvas, including nearly all clinical workflows for documentation. ](/sdk/commands/)
+[ Appointment Labels Programmatically manage labels on appointments for categorization and automation. ](/sdk/effect-appointment-labels/) [ Appointment Metadata Interact with appointment metadata. ](/sdk/effect-appointment-metadata/) [ Appointment Metadata Create Form Effect for dynamically displaying forms when scheduling an appointment. ](/sdk/appointment-metadata-create-form-effect/) [ Appointments Create, update, and cancel patient appointments. ](/sdk/effect-notes/#appointment-effect) [ Application Notification Badge Display and update a notification badge count on an application icon. ](/sdk/effect-application-notification-badge/) [ Banner Alerts Contextual information in a patient's chart. ](/sdk/effect-banner-alerts/) [ Batch Originate Commands Efficiently insert multiple commands into a note in a single batch operation. ](/sdk/effect-batch-originate/) [ Billing Line Items Add, modify, or remove billing codes on a note. ](/sdk/effect-billing-line-items/) [ C-CDA Export Create a C-CDA (Consolidated Clinical Document Architecture) document for a patient. ](/sdk/effect-create-ccda-export/) [ Charge Stored Card Charge a patient's stored payment card on file. ](/sdk/effect-charge-stored-card/) [ Claims Manage labels, update line items, move to a queue, or post a payment. ](/sdk/effect-claims/) [ Command Metadata Attach custom key-value metadata to command records. ](/sdk/effect-command-metadata/) [ Configure Command Buttons Hide or disable command buttons in specific patient chart locations. ](/sdk/effect-configure-command-buttons/) [ Command Metadata Create form Adds additional fields to commands that are stored as command metadata. ](/sdk/command-metadata-create-form-effect/) [ Command Validation Validate commands and return structured error messages to users. ](/sdk/effect-command-validation/) [ Compound Medications Create or update compound medications. ](/sdk/effect-compound-medication/) [ Coverage Create, update, expire, remove, and reorder a patient's insurance coverages. ](/sdk/effect-coverage/) [ Create Calendar Create a calendar for a provider. ](/sdk/calendar-create-effect/) [ Create Patient Preferred Pharmacies Create preferred pharmacies for a patient. ](/sdk/effect-create-patient-preferred-pharmacies/) [ Custom HTML and Django Templates Render custom HTML using Django templates. ](/sdk/layout-effect/#custom-html-and-django-templates) [ Data Integration Manage documents in the Data Integration queue. ](/sdk/effect-data-integration/) [ Default Homepage Set a provider's default homepage in Canvas. ](/sdk/default-homepage-effect/) [ Event Validation Error Effect for blocking event creation with a validation error message. ](/sdk/effect-event-validation-error/) [ External Events Create or update external clinical events from ADT feeds. ](/sdk/effect-external-event/) [ Fax Fax a note, referral, imaging order, lab order or letter. ](/sdk/effect-fax/) [ HTTP Request Have the platform issue an HTTP request on behalf of a plugin. ](/sdk/effect-http-request/) [ Lab Report Create, update, enter-in-error, and attach results to a lab report. ](/sdk/effect-lab-report/) [ Layout Effects Modify or interact with the layout in Canvas. ](/sdk/layout-effect/) [ Manage Calendar Events Manage calendar events. ](/sdk/calendar-event-management-effects/) [ Messages Interact with messages in Canvas. ](/sdk/effect-messages/) [ Note Custom Content Render custom HTML blocks inside a clinical note. ](/sdk/effect-note-custom-content/) [ Note Footer Configuration Configure a note's footer — for example, hide Canvas's default state-transition buttons. ](/sdk/effect-note-footer-configuration/) [ Note Metadata Attach custom key-value metadata to note records. ](/sdk/effect-note-metadata/) [ Note Restrictions Control access to notes in real time — restrict editing, blur content, and show banners via plugin-driven effects. ](/sdk/effect-note-restrictions/) [ Notes Interact with notes in Canvas. ](/sdk/effect-notes/) [ Observations Create or update clinical observations. ](/sdk/effect-observation/) [ Patient Interact with patient data. ](/sdk/effect-patient/) [ Patient Chart Group Effect for grouping items on a patient chart section. ](/sdk/patient-chart-group-effect/) [ Patient Chart Summary Custom Section Serve content for a custom section in the patient chart summary. ](/sdk/patient-chart-summary-custom-section-effect/) [ Patient Consent Record a patient's decision on a consent and file the signed document. ](/sdk/effect-record-patient-consent/) [ Patient External ID Create a new external identifier for a patient. ](/sdk/effect-create-patient-external-identifier/) [ Patient Facility Address Create, update, or delete patient facility address associations. ](/sdk/effect-patient-facility-address/) [ Patient Group Interact with patient group data. ](/sdk/effect-patient-group/) [ Patient Identification Card Create, update, or delete a patient's identification card images. ](/sdk/effect-patient-identification-card/) [ Patient Metadata Interact with patient metadata. ](/sdk/effect-patient-metadata/) [ Patient Metadata Create Form Effect for dynamically displaying forms in the Patient profile. ](/sdk/patient-metadata-create-form-effect/) [ Patient Portal Customize your Patient Portal. ](/sdk/patient-portal/) [ Patient Timeline Configure a patient's timeline by excluding specific note types. ](/sdk/effect-patient-timeline/) [ Payment Processor Effects returned by custom payment processors. ](/sdk/payment-processor-effect/) [ Phone Dial Configuration Make patient-chart phone numbers clickable for device or plugin dialing. ](/sdk/effect-phone-dial-configuration/) [ Protocol Cards Calls to action in a patient's chart, commonly used for decision support intervention. ](/sdk/effect-protocol-cards/) [ Questionnaires Interact with questionnaires and interviews. ](/sdk/effect-questionnaires/) [ Record Usage Record units of a plugin's work that its catalog listing prices. ](/sdk/effect-record-usage/) [ Redirect Navigate the Canvas frontend to an allowlisted URL, page, or application. ](/sdk/effect-redirect/) [ Refill Request Assign a pending refill request to a staff member, or ignore it. ](/sdk/effect-update-refill-request/) [ Reload Action Buttons Re-evaluate a note's or patient's action buttons in real time. ](/sdk/effect-reload-action-buttons/) [ Send Contact Verification Send an email or SMS verification to a patient contact point. ](/sdk/effect-send-contact-verification/) [ Send Patient Messages Text or email a patient through Canvas's own text and email providers. ](/sdk/effect-patient-messages/) [ ServiceProvider Create, update, and soft-deactivate providers in a customer-managed provider directory. ](/sdk/effect-service-provider/) [ Staff External ID Create, update, or delete an external identifier for a staff member. ](/sdk/effect-staff-external-identifier/) [ Staff Metadata Interact with staff metadata. ](/sdk/effect-staff-metadata/) [ Surescripts Query insurance eligibility, medication history, and benefits through Surescripts. ](/sdk/effect-surescripts/) [ Task Metadata Interact with Task metadata. ](/sdk/effect-task-metadata/) [ Tasks Create or update tasks. ](/sdk/effect-tasks/) [ Commands The building blocks of many end-user workflows in Canvas, including nearly all clinical workflows for documentation. ](/sdk/commands/)
 ##  Effect Types 
 The following effects are available to be applied in Canvas.
 ###  Banner Alerts & Protocol Cards 
@@ -37039,6 +37285,13 @@ SEND_MESSAGE | Send a message.
 CREATE_AND_SEND_MESSAGE | Create and send a message in one step.  
 EDIT_MESSAGE | Edit a message.  
 [ASSIGN_MESSAGE_TEAM](/sdk/effect-messages/#assigning-a-message-to-a-team) | Assign a message to a team, change its team, or unassign it.  
+###  Patient Messages 
+Check out the [Send Patient Messages](/sdk/effect-patient-messages/) documentation.
+Effect | Description  
+---|---  
+[SEND_PATIENT_TEXT](/sdk/effect-patient-messages/#sendpatienttext) | Text a patient through Canvas.  
+[SEND_PATIENT_EMAIL](/sdk/effect-patient-messages/#sendpatientemail) | Email a patient through Canvas.  
+[SEND_PATIENT_NOTIFICATION](/sdk/effect-patient-messages/#sendpatientnotification) | Text, email, or both, on each channel the patient can receive.  
 ###  Observations 
 Check out the [Observation Effects](/sdk/effect-observation/) documentation.
 Effect | Description  
@@ -39411,7 +39664,7 @@ Target object | Context object
     empty  
 STAFF_UPDATED  
 ---  
-Occurs when a staff is updated.  
+Occurs when a field on a staff member's [Staff](/sdk/data-staff/#staff) record changes, and when one of their [licenses](/sdk/data-staff/#stafflicense) is added, changed, or removed. A save that changes no field on the record doesn't emit it. Adding or removing a role doesn't emit it, and neither does changing an address or contact point. To read a staff member's current roles, query [`Staff.roles`](/sdk/data-staff/#staffrole).  
 Target object | Context object  
     "id": staff_id
     "type": [Staff](/sdk/data-staff/#staff)
@@ -60098,7 +60351,7 @@ You can control the order in which Note Application tabs appear by setting the `
     ```
 > **Note:** Note Applications do not support [notification badges](/sdk/handlers-applications/#notification-badges).
 ##  Scheduling Applications 
-Scheduling Applications replace the built-in scheduling modal throughout Canvas. When you install a plugin with a scheduling application, it takes over all scheduling entry points: the schedule page, patient chart, calendar drag-and-drop, calendar reschedule, and note reschedule flows.
+Scheduling Applications replace the built-in scheduling modal throughout Canvas. When you install a plugin with a scheduling application, it takes over all scheduling entry points: the schedule page, the patient's Chart and Profile tabs, calendar drag-and-drop, calendar reschedule, and note reschedule flows.
 ###  Implementing a Scheduling Application 
 To create a Scheduling Application, your handler class should inherit from `SchedulingApplication` and define two required class attributes:
 Attribute | Description  
@@ -60150,7 +60403,7 @@ When `end` is not provided, derive it from `start + duration`.
 `origin` | Launching surface | `mode` | Slot length  
 ---|---|---|---  
 `schedule_page` | **New appointment** from the schedule page (no patient context) | `schedule` or `followup` | neither (`start` only)  
-`patient_chart` | **New appointment** from a patient's chart | `schedule` or `followup` | neither (`start` only)  
+`patient_chart` | **New appointment** from a patient's Chart or Profile tab | `schedule` or `followup` | neither (`start` only)  
 `calendar` | Drag-and-drop on the calendar to create a slot | `schedule` | `end`  
 `calendar_reschedule` | Rescheduling an existing appointment from the calendar | `reschedule` | `duration`  
 `note_reschedule` | Rescheduling an appointment from within a note | `reschedule` | `duration`  
@@ -65470,6 +65723,45 @@ One code can return several results:
   - An end-dated result for each earlier period. A release that changes a code's description, or brings back a code an earlier release retired, adds a result and keeps the earlier one.
 A code is retired only when every result for it has an end date. To find charted conditions that still carry a retired code, look up their codes with `icd10_code__in` and leave out `date`, which would drop retired codes from the results. A code that doesn't exist returns no result.
 When `next` isn't `null`, more results remain. Request the next `page` with the same parameters until `next` is `null`. Code lookups with `icd10_code` or `icd10_code__in` return results in a fixed order, so paging through them returns each result once.
+To get every retired code at once instead of checking codes you already have, use `GET /icd/retired/`.
+####  `GET /icd/retired/`: retired ICD-10 codes 
+List every retired ICD-10 code with the last day it was valid. Use the list to find records that still carry a code a yearly ICD-10-CM update retired.
+A code is listed when every result `GET /icd/condition/` returns for it has an end date. A code that an earlier release retired and a later release brought back has a current result, so it isn't listed. Query parameters:
+Parameter | Type | Description  
+---|---|---  
+`limit` | int | Optional. Number of codes per page. Defaults to 1000.  
+`page` | int | Optional. Page number to return, starting at 1.  
+    ```python
+    from urllib.parse import urlencode
+    from canvas_sdk.utils.http import ontologies_http
+    # map each retired code to its last valid day
+    last_valid_day = {}
+    page = 1
+    while True:
+        response_json = ontologies_http.get_json(
+            f"/icd/retired/?{urlencode({'limit': 5000, 'page': page})}"
+        ).json()
+        for result in response_json["results"]:
+            last_valid_day[result["icd10_code"]] = result["end_effective_date"]
+        if response_json["next"] is None:
+            break
+        page += 1
+    ```
+Returns a page of retired codes in `results`, sorted by code, with the total number of retired codes in `count`:
+    ```json
+    {
+      "count": 1,
+      "next": null,
+      "previous": null,
+      "results": [
+        {
+          "icd10_code": "E784",
+          "end_effective_date": "2018-09-30"
+        }
+      ]
+    }
+    ```
+Each result lists one code once, without dots. Its `end_effective_date` is the last day the code was valid (`YYYY-MM-DD`): the latest end date among the code's results from `GET /icd/condition/`. Because the list is sorted by code, paging through it returns each code once.
 ####  `GET /cpt/immunization/` — search immunizations 
 **Used by:** [Immunization Statement](/sdk/commands/#immunizationstatement) (`cvx_code` / `cpt_code`).
 Search vaccines by name or code. Query parameters:
