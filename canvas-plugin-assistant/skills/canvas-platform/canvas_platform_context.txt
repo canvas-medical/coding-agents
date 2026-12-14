@@ -10957,9 +10957,10 @@ Canvas's native self-scheduling lives in the patient portal and requires a login
   - For visit types mapped to rooms, give each room Clinic availability events at the locations where it is used. A room's calendar that names a location counts at that location; one that names no location counts only at the room's primary practice location.
   - To text booking confirmations, install the Patient Communications plugin and turn on its confirmation SMS channel in Notifications Admin.
 ## Install the plugin
-    canvas install public_scheduling --host <your-instance> \
-      --secret namespace_read_write_access_key=<Scheduling with Rooms read_write key>
-The `namespace_read_write_access_key` value is the same key set on the Scheduling with Rooms plugin. After installing, open **Online Booking Admin** from the provider menu to choose the bookable services and providers.
+Deploy the plugin to your instance with the Canvas CLI:
+    canvas deploy public_scheduling --instance <your-instance>
+Public Booking reads the Scheduling with Rooms settings from the same custom data namespace. Canvas Platform gives it access automatically when both plugins come from the same publisher. When they come from different publishers, the deploy waits for your organization to approve access in Canvas Platform.
+After deploying, open **Online Booking Admin** from the provider menu to choose the bookable services and providers.
 ## Configure the booking page
 Open **Online Booking Admin** from the provider menu. Any signed-in staff member can open it, and changes apply to the booking page as soon as they are saved.
 Tab| What it sets  
@@ -11031,7 +11032,6 @@ Variable| Meaning
 `BRAND_PRIMARY`, `BRAND_PRIMARY_HOVER`, `BRAND_PRIMARY_TINT_BG`, `BRAND_PRIMARY_TINT_TEXT`*| Hex colors for buttons, their hover state, and highlighted backgrounds and their text.  
 `BRAND_FONT_STACK`*| CSS font-family list.  
 `BRAND_FONT_URL`*| A Google Fonts CSS URL that loads the font in `BRAND_FONT_STACK`.  
-`namespace_read_write_access_key`| The Scheduling with Rooms namespace read_write key.  
 ## Troubleshooting
 Issue| What to check  
 ---|---  
