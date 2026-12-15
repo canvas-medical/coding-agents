@@ -614,11 +614,12 @@ The invite uses Canvas's standard wording. Wording you set for patients' invite 
 The family member follows the link, sets a password, and signs in to the portal.
 **Switching records.** A family member who can open more than one chart uses **Switch records** to move between them. **Your record** is their own chart, if they have one, and **Other people's records** lists the charts they were given.
 ![Switch records in the patient portal](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F4c322a8f-259a-4714-a95d-3e09df1d2f49-14-portal-switch-records.png?Expires=253370764800&Signature=e4-SJp-dWdyz0dK5NtkuLVxkr736e8POj8NsxPY4dxbAs6dC4iWH-A7nRSD4-3MEIAEzcRdnRDPflERJjTlFHRJLwx1k0981jtQg-tPNxQxjjQKjmeN4nlK9L16Cd9a4QunbMr0dBO3k0DdFNa-h0U36RCLmx3SjJdQGyLwUxUpyfLWMzFJVGige4OsbEzFJ5FIk28jxoeqipmD0W8f1PTXEGtyRb9q6UQOWm-D3d98zzzGdll42QhRmIXcFw-o7YYJYHG9WdJyKlP1JuhyE95uTc2x5-bavthbeY6Lil-gVs7V8B8c8spHYxdj7DiP1gYVTwbvVQg14TZRmazxLIw__&Key-Pair-Id=K3NV4LZ47N8M46)
-**Confirming the patient's date of birth.** The first time they open a patient's records, they enter the patient's date of birth. Until they do, the patient appears by first name only. After 3 wrong dates of birth, that access is locked: the patient's **Portal** section shows **Locked after 3 wrong dates of birth** , and staff click **Unlock** after confirming who the person is.
+**Confirming the patient's date of birth.** The first time they open a patient's records, they enter the patient's date of birth. Until they do, the patient appears by first name only (their preferred first name, if your instance uses preferred names and the patient has one). After 3 wrong dates of birth, that access is locked: the patient's **Portal** section shows **Locked after 3 wrong dates of birth** , and staff click **Unlock** after confirming who the person is.
 ![Confirming the patient's date of birth](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F61798c1a-4d74-4ea7-80b8-b5c3434b13e7-15-portal-dob-check.png?Expires=253370764800&Signature=YIq6zRfjC6pH1-Ig-RT--MgkQjR4b2yA8XesTPJ2x-~Nz1Y6lmWS~deHvKaw2LqQ~G7JMmuhTFuxAKdnhUxMEiSNxfYqTjgL00hp4kfl~b~TXG3Po-IL6R~0SDyfmY2XWBwHTSgT~E9bu8ObjQPbYbuUsaifESTOXfVkoHE7apye2wnMehOH101K1Cq-WLUxLAJo2F58f10tL~qxi7cnEX0pr-ZzmgB5pSH1gV~u5xuz1xyVgwGoUGZcpWBml8LPuheuiyLrvZODbjyTPTBpWMT-PwSKdKQI156WteOiGZsh~wTu8MpNeqzRKZWNnQQQGY5UNrFQoeqgRkHM7bJ-1Q__&Key-Pair-Id=K3NV4LZ47N8M46)
 **"I don't know this person."** If the invite reached the wrong person, they click **I don't know this person**. The patient's records are taken off their account, and your team is told (see **Flagged access** below).
 ![Confirming they don't know the patient](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2Fca6151fc-3112-4912-9bde-d9636a3b7403-16-portal-dont-know-confirm.png?Expires=253370764800&Signature=i5PTnsyGfQldDTTurfQBt-QbihEE1WH7CqqZu~uaCi0C8-1XSQHHaRUyjuW7vv6kHM8s3Rl4vs5kiYSYwza95RX8zdXhMmryKl62KXyd2gxmIRRfKpOjc0PzXA0UYchl8UKwGCGkP~Uz9JdXOBctr38tQn4Xhp7WOYalqe20dYu-wI1BQaxVE7jOvGfIdmWuCSzma7BcUkOnHYrlvkt~lATTfZVJ8~HBRlq~c1dce4tsP31n5atmjkm-hzRbJYLxG4Bzn5a~~5tcIdLzAq0G8xoWbFQmZz0Exdo11kLiHrSroJ0N0k8gu-eekhVqmIvaX15tS1E0t-xpXz2-l3742Q__&Key-Pair-Id=K3NV4LZ47N8M46)
 **Using the patient's records.** A banner shows whose records are open and that anything they do is recorded as them, for the patient. Areas they can only view say so, and their action buttons are turned off.
+**How names appear.** The portal header, the banner, and **Switch records** show the patient's first name, last name, and suffix, without a middle name. If your instance uses preferred names and the patient has a preferred name, it replaces the legal first name.
 ![A family member viewing another patient's records](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2Fe765f9af-2b1e-414e-9f77-b02db4347621-17-portal-view-only-home.png?Expires=253370764800&Signature=TitTfgVVqfGszTkyHLjaZff6uG6hLZH3e5LvAcf~bDXbvulIEwvAEt0BcO2zQvnDO1RVvdEaxM-G960rK~0lB6U0AZsi~UhUATwMplnua2gsZiJADcw8HQa1ulmEz1nsbz1Jw85XT-4Bk-UaEuxlmJ0dzd155WhdcPU0M1H3SvR~4-gKb-1dPhXLQh7R2P8j4NvVleMfiyVpo62B0FNF2Hqr2wk~sSRJq9z37~8B-92dCr3tMtpmzc~JKHWXTi0xV7hBbhar3TNdTjwtY9ltc~zod2J7Qf9bfKbf7Q-HD35HdOGMctyfg-CPj0iO7HT8plYCZ7QyAIjgw0EaYCKT6w__&Key-Pair-Id=K3NV4LZ47N8M46)![Messaging with view-only access](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1ba24788-927d-405f-ba29-b47c47f3946c-18-portal-view-only-messaging.png?Expires=253370764800&Signature=jGK3L8yWJQLKR~GBemDBNdHWeJ9oX4H1vpGOoaIoz3S4n78S5ETJjI4qwx-3HoMC~Rh-OnbOIUb8Znb9xzkpA9Er0hSXv2Z2NPL51UOtZ-rmvSXbS-jGCx7iP5Zq3Ox7nETr~N6w7BXD24aKLs58EUKVAJttCEtw-sJEMXqVSaVhhmogDhkXp4U3XcXJdm-Gje6YszI8MT-rETgj6Z7JRoc-61Z1PzYrwYtTtAxeZpV6DhCJw-HAsRDTZJ7pGoHKU1pry1Tnj7~xySX~cXjjLeOhhxkMqQyAvm6C94~c~yNgb42aWIgFgNYXMsgGS076-8Iu4dIMVoOrPp5wTpGBOg__&Key-Pair-Id=K3NV4LZ47N8M46)
 ## What the patient sees
 A patient with their own portal login sees **Who can see my record** on their portal home, with each person who has access, their relationship, and their access.
@@ -1969,6 +1970,13 @@ Canvas Chat is located at the bottom right of the screen throughout Canvas
     - Click on a referenced **staff name** to open a direct chat window with that staff member.
   - **Status Indicators** :
     - A **green dot** next to a name in the contact list indicates that the person is currently logged into Canvas.
+### Collapsing Canvas Chat
+  - **Collapse chat** : Click the collapse button in the chat bar's title. All of Canvas Chat shrinks into one round icon at the bottom right of the screen.
+  - **Restore chat** : Click the icon. Chat opens again with your open conversations and unsent messages intact.
+  - **Unread messages** : The icon shows your unread message count.
+  - **Offline** : When chat is offline, the icon is grayed out. Hover over it to see why.
+  - **Side panels** : While a panel is open on the right side of the screen, click the arrow to move chat beside the panel or back to the corner.
+Canvas saves these choices for each user in that browser, so they stay the same across pages and after reloading.
 ## Creating Announcements Using Canvas Bot
 Announcements are made by sending a message to Canvas Bot using the following format:
   - **Create an announcement** : Begin the message with `/announce` followed by the announcement text. Press **Enter** to send the announcement.
@@ -3034,6 +3042,8 @@ A: No. Claims must be moved again to the correct queue.
 A: Admin permissions may be restricted. [**Contact Canvas Support**](https://portal.usepylon.com/canvas-medical/forms/standard) if you are an administrator that should have access to the **Queues** setting
 **Q: Are custom queues included in automated workflows?**
 A: No. Custom queues are for manual claim processing only.
+**Q: What happens to a claim when its note type is changed?**
+A: If the note changes from a billable to a non-billable note type, the claim moves to the **Trash** queue. If it changes from a non-billable to a billable note type, the claim is created or moved to the clinician queue (**Needs Clinician Review**). The claim gets a comment naming the old and new note types. A billable note's type can't be changed once its claim is in the Filed, Rejected, Adjudicated, Patient, or History queue. To change it to a non-billable note type, move the claim to the **Trash** queue first.
 **Q: What happens if a claim is snoozed?**
 A: It will be hidden until the snooze date expires, after which it becomes visible again.
 **Keywords & Metadata**
@@ -4648,6 +4658,8 @@ Provider names must match exactly as they appear on their medical license to avo
   - **Last Known Timezone** : The user's timezone
     - When specified, the provider's timezone will be specified on their individual schedule view if it differs from the user.
   - **Sex at Birth** : Select from dropdown
+  - **Gender Identity** : Select from dropdown, or leave blank. The choices are the same as for patients.
+  - **Pronouns** : Free text, for example _she/her_
   - **Primary Practice Location** : Choose from available locations
   - **NPI Number** : Required for all staff members
     - Keep default 1111155556 for non-clinical staff
@@ -5954,7 +5966,7 @@ To reschedule, no show or cancel
   1. Click the appointment to open the appointment card
   2. Click the triple dot on the right of the card
   3. Select one of the following:
-     - **Reschedule** : Schedule modal will open allowing users to change the date and/or time of the appointment
+     - **Reschedule** : Schedule modal will open allowing users to change the date and/or time, provider, visit type, RFV, etc of the appointment
        - The appointment card of a rescheduled appointment will display **Cancelled** in red and include the new appointment. Clicking the appointment date will take the user to the appointment note in the patient chart.
 ![image.png](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1749654259689-image.png?Expires=253370764800&Signature=nRLtiSUgK43WrRqTzdMxsJKWUfI33C7ym~mrRXe48aH4dCfsJEbDJDcOFqVbdjlN-MscIwmFTMshs5AkUb7sB7l-QV7Tsk9TOgsp9s3S9nw5sdwWmKrT1a0OB~NYRq-JfcBnAUTXiIUhTt0m7yBq7CvpnaxV9eQ2AShXkYVWW75Gu5pz5MriooY3DaZSE9wykca30lcikBdrUDnd-pR5rvWPAZnTQufFhuF6SdT4ENXTmtmLfKRWYDfo7loZmnMZk5Y3SJhnBWIMouvGKUcWmOE6WkkqEkojrBH8ph8wbu8lf4YCKprsjfVpgYMhLj3GhexGbqnnzMce~9-B7qVLyw__&Key-Pair-Id=K3NV4LZ47N8M46)
      - **No Show** : Marks the appointment as no show
@@ -6009,6 +6021,7 @@ Once in the Appointment Note, you can efficiently manage appointment status chan
   - Go to patient chart
   - Open a appointment note
   - Select **Check-In** in the note footer to mark the patient as arrived and update their status.
+If the appointment was booked with the wrong visit type, after check-in select **Change note type** from the triple dot in the note header. The appointment takes the new type. See [Patient Chart | Select Note Type](/articles/5892012588).
 Once a telehealth appointment is checked in, the blue video button will appear in the note heading. Providers will click the button to begin the telehealth appointment with their patient.
 ![2024-12-26_16-34-46.png](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1735248899511-2024-12-26_16-34-46.png?Expires=253370764800&Signature=XwCSaYwb9h0n8am6jWVtyKcLFxkcORo9-gJP~IxvemDfchdlCSRzT4bsIzmGFw~vdXFmJoFXQFTkfor6JsPlfw5nKc7V0Yb8yN3BvFt-uz9MrjImgHvW7ZOXbBS2HiH6RJON9VaTcLxagEfHvPmKvvLD8-xwsx~1kEeqqAimXSYnTh-kHeQVKntRGm-th97Hw-E6tvEax~WdR8gDH8bl~D36W5Wg2jGDOXAyok4ky~0HvHx6p2HWZxRGeLjorAm0EL8rAGpxnrpO-3EB5enjvS51J61ZsjhSoLFpdu6BI54yRLV6Qg5H5hOpuI4aH00BeD8sA7WmUG84cNsIuI7YNA__&Key-Pair-Id=K3NV4LZ47N8M46)
 ### Rescheduling Appointment
@@ -8794,7 +8807,21 @@ Selecting the appropriate note or visit type for each interaction in the patient
     - **Letter:** use previously created letter templates, or free text a letter to print for the patient. Letters will automatically print with the clinic information and a signature if templated.
     - **Message:** use to securely send messages to the patient via the patient app. The patient must have a verified contact method for a message note type to be available.
 ## Place of Service Code
-Selecting the correct note type for a visit will ensure proper billing automatically adding the place of service code to the claim.
+Selecting the correct note type for a visit will ensure proper billing automatically adding the place of service code to the claim. If a note has the wrong note type, change it from the note header (see **Change Note Type** below).
+## Change Note Type
+  - Open the encounter note.
+  - Click the triple dot at the top right of the note header.
+  - Select **Change note type**.
+  - Choose the new note type.
+**Change note type** appears only for encounter notes that are new, checked in, unlocked, restored after being deleted, or have had charges pushed. Only active encounter note types can be chosen. If the note is linked to an appointment, the new note type must be schedulable.
+When the note type changes:
+  - The note's place of service is updated for the new note type, and the claim's charges use the new place of service.
+  - A linked appointment changes to the new note type.
+  - If the note changes from a billable to a non-billable note type, its claim moves to the **Trash** queue.
+  - If the note changes from a non-billable to a billable note type, its claim is created or moved to the **Needs Clinician Review** (clinician) queue.
+  - The claim gets a comment naming the old and new note types, for example _Note type changed from Office Visit to Telehealth._
+**Submitted claims:** The note type of a billable note can't be changed once its claim has been submitted (the claim is in the Filed, Rejected, Adjudicated, Patient, or History queue). To change the note to a non-billable note type, move its claim to the **Trash** queue first.
+**Permissions:** Anyone who can edit the note can change its note type.
 # Resources
 ### [Video: Select Note Type](https://www.loom.com/share/862ba6ef85be4e2f869d1ac1397a2f71?sid=0f9003af-a8a6-43a2-b1a7-3d34b0fd3d33)
 ----- END PAGE https://help.canvasmedical.com/articles/5892012588-selecting-a-note-or-visit-type

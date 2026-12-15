@@ -127,6 +127,7 @@
 - [Canvas Chat and Bot](https://help.canvasmedical.com/articles/2541599205-canvas-chat-and-bot)
     - Using Canvas Chat
         - Chat Functionality
+        - Collapsing Canvas Chat
     - Creating Announcements Using Canvas Bot
     - Creating Tasks Using Canvas Bot
     - Disabling Canvas Chat
@@ -722,6 +723,7 @@
     - Tips & Tricks
     - Step by Step
     - Place of Service Code
+    - Change Note Type
         - Video: Select Note Type
 - [Creating and Managing Letters](https://help.canvasmedical.com/articles/8181146406-letters)
     - Letters
