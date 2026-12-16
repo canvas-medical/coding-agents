@@ -849,6 +849,49 @@
         - How to leverage it
     - Notes & limitations
     - FAQs
+- [Chart Note | Revamped Note (Beta)](https://help.canvasmedical.com/articles/3964302343-chart-note-revamped-note-beta)
+        - What's in each section
+    - Step By Step
+        - Add a command to a section (sections turned on)
+        - Switch between Sections and All (sections turned on)
+        - Collapse or expand a section (sections turned on)
+        - Record history in the History section (sections turned on)
+        - Collapse or expand a History table (sections turned on)
+        - Link a command to an assessment
+        - Unlink a command from an assessment
+        - Expand or collapse a command
+        - Search the note
+        - Remove a command you haven't committed
+        - Open more actions for a command
+        - Change the primary diagnosis
+        - Print a revamped note
+        - Choose which sections a command can be added to (admins, sections turned on)
+    - Tips & Tricks
+    - FAQ
+        - Q: How do I join the beta?
+        - Q: Will my existing notes change?
+        - Q: What do I get when note sections are turned off?
+        - Q: In what order do the sections appear?
+        - Q: Which commands can I link to an assessment?
+        - Q: What happens to an order's Indications when I link it?
+        - Q: Do other people see my changes?
+        - Q: What if the assessment is entered in error?
+        - Q: What does a collapsed command show?
+        - Q: What happens to commands linked under a collapsed assessment?
+        - Q: What does search match on?
+        - Q: How does search handle linked commands?
+        - Q: Can I add or move commands while searching?
+        - Q: How are diagnoses ordered for billing?
+        - Q: How does a revamped note print?
+        - Q: What does each History table hold?
+        - Q: Why is a History table or entry type missing?
+        - Q: Where do custom commands from a plugin show up?
+        - Q: Can plugins add their own content to the note?
+        - Q: Can plugins add their own fields to a command?
+        - Q: What does the sparkle after a command's title mean?
+        - Beta | Revamped Note (Canvas documentation)
+        - Chart Note | Billing Footer
+        - Chart Note | Print
 
 ### Patient Summary & Action Center
 - [Care Protocols](https://help.canvasmedical.com/articles/4408606761-care-protocols)
@@ -1228,6 +1271,7 @@
         - What you'll learn
     - Available Actions
     - Assigning a Refill Request
+    - Link a Request from an Unrecognized Patient
     - Approve a Refill Request
         - Step 1: Open the request
         - Step 2: Approve and submit

@@ -4026,6 +4026,221 @@ A: When resolving a condition, toggle on "Show on conditions list." Resolved con
 ----- END PAGE https://help.canvasmedical.com/articles/3935780129-managing-historical-conditions
 
 
+----- BEGIN PAGE https://help.canvasmedical.com/articles/3964302343-chart-note-revamped-note-beta
+**Beta:** The revamped note is in beta and is turned on per instance. Reach out to Canvas support if you would like to join the revamped note beta program.
+The revamped note is a complete upgrade to charting in Canvas and the future of the note. It brings a more intuitive experience and a cleaner, more modern look and feel to every command, and it is built around the way providers think: each order, prescription, and plan sits under the condition it treats. Your notes keep all of their existing commands and data, so you can move to the revamped note without losing anything.
+What you get with the revamped note:
+  - **A modern look and feel for every command:** Each command is an outlined card edged in its section's color, with sentence-case labels and fields that show their underline only when you hover over or select them. A choice with up to five options shows every option as a chip, so one click picks it.
+  - **An Assessment & Plan that reads like your thinking:** Drag an order, prescription, or plan onto an assessment to link it, and the condition fills in as its indication.
+  - **Shorter, easier-to-scan notes:** Collapse any command you haven't committed to a short summary, and it stays collapsed when you come back.
+  - **Find anything in the note:** Search the note and it narrows to the commands that match, with the matching text highlighted.
+  - **Billing that follows your note:** Diagnoses are billed in the order they appear in the note, so the assessment you put first is the primary diagnosis.
+  - **Clinical sections:** With sections turned on, the note is grouped into History, Exam, Assessment & Plan, and Internal sections, and prints the same way.
+![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1796276972241-09-lab-tests.png?Expires=253370764800&Signature=Ki~47BLAfLbik9TcDtKcQhen~L0kt11ZEwJVhblZ4Ubgfw-qv6uuXDqwUDCDiKr9rGHb~nmwXsczVyDWMIwu3cyj15v1xb4BzrvC2LGOalgkSsp8uU9-LA976DfHUsbO6qYsLjFO4j9iTT31SLDO6O6qnXk8Ic76oQTb-~yoQdDXhrLXdZm0oYO1iNH0S3ypkPmlneIvRqblhbs4AVqxjB14t9ya5T-O5ECo1buIdMBTw0m4wO8eREvj-ceprKTw90stmtZmtsdj0vkPxFOXpnMTt73H6ZLV3DhtpcXolVhLmNORvseNT70UVMxDfm0zjwmVLYq8XKBXkZF0ovf-Hw__&Key-Pair-Id=K3NV4LZ47N8M46)
+Note sections are a separate setting within the beta. With sections turned on, the note body is grouped into sections, with a **Sections / All** toggle in the note header. With sections turned off, the note body is one list of commands. Reach out to Canvas support to turn sections on or off.
+![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1796276985814-03-empty-note-sections.png?Expires=253370764800&Signature=XcW6OpFbb~PLoXj3JfCrNY2X4H3fAZyQcbQ8893tpR-OQLhRi4Gmguw9VzYb2novgRMc88FOdOcH-mgB8vlrluvldkuVCZCMrk6pVoXwJuGIHxwGFd6uoEl7RaaUjSyTQ8keAwVwcjkoN9BMuZs3hd6M~fY8sujYBAbsuM1TVXzay641Z0x5pDoAsEi-~9A57mbNFLXapYzTaj3S~n6MMIiQ4F~HpOaJP~dVKIEp9jxYN9yH6K~dhXAwQC9YtpVc~u-f~ALnCnibldrXgNt4kLuTH6pcF8wcZK8eFS4LANvPjVVLiVdOCn0ldCn-RBwHDwQO7OdtK77VDJDdUjJYnw__&Key-Pair-Id=K3NV4LZ47N8M46)![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1796276994921-13-ap-linked.png?Expires=253370764800&Signature=JPgvtSrnoS1qktMPDVezxSM7~KoGdzUbKiQ32UmVnlfPxEkskZwOOZ0~JO3NBT3sVVPEeYMvPGbnGKKXmdSBpSK6Tvafe7kmC4WJdgFTI4Ylt4qiTlaEZb5T8YhTiZgXlgbu8SSxfckc1WXEK8nEkISU0MwJNPYhO~nWN6Qc9DiEB9pmNg4NVgdr47CsNEW3tHXDUxI8SYYpjiLORTx4Q6ZgAwlBxR2PkTMHazoNQhaOlqCP~QHPD3YzgCD68Ax8fTGhLOeOPqKMsezHrvcdPbVBSk2pTO~ahSjpXUIw5Pz3kFZWphwopP~34AQqPkSHydeGHEOHXceaVF34fKW5Nw__&Key-Pair-Id=K3NV4LZ47N8M46)
+### What's in each section
+With sections turned on, each command shows in the section it belongs to, and a section's prompt lists only that section's commands. The sections appear in the note's SOAP or APSO order, and each one has its own **Type / to add a command...** prompt, a count of its commands, and an arrow to collapse it.
+  - **History:** What the patient tells you and what's already on their chart.
+    - Commands such as Reason for Visit, History of Present Illness, Reviewed, Immunization Statement, Review of Systems, and questionnaires
+    - Tables for **Manage Conditions** , **Past Surgical History** , **Past Family History** , **Allergies** , and **Medication Reconciliation**. Add rows to a table, then select **RECORD** to record them all at once
+    - The section's **Type / to add a command...** prompt sits below its commands and above its tables. A command you add from it shows right above the prompt, unless it becomes a table row
+  - **Exam:** What you observe and measure.
+    - Commands such as Vitals, Physical Exam, and Visual Exam Finding
+  - **Assessment & Plan:** Your assessments and everything you do about them.
+    - Assessments and diagnoses, such as Assess Condition, Assess Coding Gap, Change Diagnosis, Resolve Condition, and Structured Assessment, plus reviews of lab, imaging, and consult reports, and POC Lab Tests, Reference.
+    - Plans, orders, and procedures, such as Plan, Prescribe, Refill, Adjust Prescription, Approve/Deny Refill, Stop Medication, Educational Material, Order DME, Lab Order, Imaging Order, Refer, Follow Up, Instruct, Goal, Task, Immunize, and Perform
+    - Drag an order, prescription, or plan onto an assessment to link it. The order of the assessments sets the order the diagnoses are billed in
+  - **Internal:** Commands that aren't part of the clinical record, such as custom commands, private notes, clipboard, create/defer/validate coding gaps. The Internal section isn't printed.
+## Step By Step
+### Add a command to a section (sections turned on)
+  - Open the note
+  - Select the **Type / to add a command...** prompt under the section you want, such as **Assessment & Plan**
+  - Type **/** to see the commands for that section
+  - Keep typing to narrow the list, then select the command or press **Enter**
+![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1796275689771-22-ap-slash-menu.png?Expires=253370764800&Signature=QA1Kxg~RWhKqA7cz5YKe8f-86vwGmXG-hoY1CQKWEBpYtFq86Bq2zKyOVNHxdj6e0OulMv6UiUpKc3JtL49mDqtpJHJfzX-ziKDek2itJRTO9vc93Qgv4XoawJ7XKsTmBKgoWMDNUdhTFHj9-vYKkNDK3ycgkL3j9cdOnWoaLMn-RJ0sX1y4cvECwkzwrU6pjg6R8wjuuokyI1-R5ry-MW9qmLR4m1JgqlwRoiBg7rje39Lg9vVL5hH-cL9maBdJ6XguUxdiNjKCfREzNWYb0MYoRBg5zDwECakpmV~64xeC09I2eoR6mUysbL3U3aDVIZowXIpF6Pus10dVrUxvsA__&Key-Pair-Id=K3NV4LZ47N8M46)
+### Switch between Sections and All (sections turned on)
+  - Select **All** in the note header to see every command in one list
+  - Select **Sections** to group the commands by section again
+![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1796275717724-18-all-view.png?Expires=253370764800&Signature=C305FP-8zudDOy6XE7wIoTevIQH8MDMJq23CKIc4cdbK7FoZu08xrSVBhbV3gzs-AgBBgZedLTHGBRSfjXJ4yqh7s-9CttQb6hMREB6cnrHRAVLm8fFX2uAdc0MbhTcOBwpjSgGSFpLHTBbCcuG9J24DqZMQ9-6VQkIillMc9gPJL4ol4zVJnYAnpfLvZI3-60IAPVGGdXs~H4dJhEngn7yq6Dc00R4Csvou8FqwrNCpSkTGahV438RNOugC~mfJqFNdcUPACE5qawrqL86PjAAkrRMxMXDsIPw89uQK0ONiEGpHVZkue119xKhPdnZhIjvMz72wtTFHEPm8-pEX0A__&Key-Pair-Id=K3NV4LZ47N8M46)
+### Collapse or expand a section (sections turned on)
+  - Select a section's name or the arrow beside it to collapse the section
+  - Select it again to expand it
+![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1796275731470-19-history-collapsed.png?Expires=253370764800&Signature=bRodIBTZ9BEVdI8JQiFtkCB972kJ80FypBoQwlBUpLZOxpZikzWpf1kMYRsMMMEKvMq9sNSC6TTB4IL8vOhalaoUEGyPcUaxp2prE1m5zoPOLIxBaag65gDvXgZnB1I459Iq3hPXbd2uHGf1FKlsmis-U6JfODfe~VHlcvPlESY~hSf7Z6~aCXDmUFK7p1v5dDYan~Rq4sa7W~5TLTVdmv1OxlfQoJNt~jlL9RSyQUIX0yrGkATBNY6rdXtORy4Uptm4vNzVc1VoBJIAqiYjX-Fc0usfwPV~yGwvszzidwKBLBLUgnLY3-0MMxWKasM0cYRl0OiB7izWXUcAneeaZQ__&Key-Pair-Id=K3NV4LZ47N8M46)
+### Record history in the History section (sections turned on)
+  - In the **History** section, find the table for what you are recording: **Manage Conditions** , **Past Surgical History** , **Past Family History** , **Allergies** , or **Medication Reconciliation**
+  - In a table with a dropdown at the start of the row, choose the type of entry first, such as **Add Condition** , **Past Medical History** , or **Remove Past Medical History** in Manage Conditions
+  - Type in the first field to search, then select a match
+![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1796277267005-04-add-condition-search.png?Expires=253370764800&Signature=ZASXMXOXfNcTMtP4k1iWwA-jWyF44eHBqVMH4Ooitw-Csrcz8hvwu~NpkkiIGvyKvTLnsZsuW-CJdK1kh2bZEz8dHpntD91V9Dy1i0GwWSTL5Kvh6fRumgQc0YVG6ykvd9V-ri8iONhMHBze8YCDe2h2zF7I3LQAIO9uQWGKiEg6YuwfQWo6qnlRDw~eFWHGEVjHdUvmA2xqislaBofdY7V~DnSqWtZQL90cChEDFOeFJcmKxrelb7WW2ts5gTVUcl6sgyHvgr1Sy6mrgvW8~fYU53SddgAj4Xkhy7nB9gZ4Kh-nfqakq8vOkeiT3UQZH~puzWDGYZQtw0ikFIMX0A__&Key-Pair-Id=K3NV4LZ47N8M46)
+  - Fill in any other fields in the row. A new empty row opens below for the next entry
+![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1796277280477-05-condition-picked.png?Expires=253370764800&Signature=dhZ~UCKw2H3JPxprecCO7Xd4gM4r~jFMkD60tChCXSmJmhn1ABNu~WsMKOwFpXCmewbhScS8VXPV737Yuwqoz6AKRAKl3IGegKRVJ5GHXcmM3PbMKDUNTGi~Tgy6E43y~XFCm5x03ZACNQxe5jyIjXCvADBtE5oXKVAEfhXcXp6ImEWQqvo31Dn0mM-jozOS8jDpCHSxkO9kVBdxaeYxuBWCkJ8E8IAa7Q~iWfHfNFf1v57nD20I8AEUgap~c5LB2pwm1YaINWsju75Tm6FC6~j7ALyz~9b3xYZigikg3nu2cq4Ynzk6HzaHft1bW3bb~GGY90vbvglaUMdL5MU~Fw__&Key-Pair-Id=K3NV4LZ47N8M46)
+  - Select **RECORD** in the table's header to record every new entry in the table at once
+![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1797362723592-Screenshot2026-12-15at2.22.50PM-noheaderbuttons.png?Expires=253370764800&Signature=CQPAMdL0HAcP7Z1R58JSYvlbsyjPv63NncGhWCkyCgQX7rhJg0GvYSkVjJKBS1EqEp5MRbaawHfGulzHuSRTrOr5nK15kad8bCHIhMlIQAfNGptURKHeSlQ8eHoFoB8mPS2GMWamX-OHnqGB1KtjfHqXgc0qRoLExTUGlX~DKZ9z-hbHXqsVDOmq7rYGxM4IBK8ZHN1auNokfCGD-YB6hi0kRNCvD8xXo5lqa6ZWfJUMa-rlHJ97juj8w7WBu9eIg3fGPKRzSaiKFfR7yGS4GeaLTVqCGyMMNgf52iAJZA-~NZxX7DsCm8t27lJMkvQVpbImbvBMLOCdD77ycXUe2A__&Key-Pair-Id=K3NV4LZ47N8M46)
+  - To remove an entry before you record it, hover over the row and select the trash icon. After recording, use the row's **⋮** menu
+  - You can change a row's entry type until you record it
+  - If a row can't be recorded, the reason shows under the row and the row stays unrecorded. The table's other rows are still recorded
+### Collapse or expand a History table (sections turned on)
+  - Select a table's title, such as **Manage Conditions** or **Allergies** , to collapse it to its header. Select it again to expand it
+  - Each table collapses on its own. A collapsed table still shows its title, its entry count, and **RECORD** , and **RECORD** still records every row in it
+  - Every table is expanded when you open the note. A collapsed table doesn't stay collapsed the next time you open the note
+  - A collapsed table expands when a row is added to it, such as a command you pick from the section's prompt, and when **RECORD** can't record one of its rows, so you can see the reason under the row
+  - A note search shows a collapsed table's matching rows, and the table collapses again when you clear the search. If you collapse or expand the table during the search, it keeps that state
+### Link a command to an assessment
+  - Add the Assess Condition command and the command you want to link, such as a Lab Order or Plan
+![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1796275744580-10-ap-unlinked.png?Expires=253370764800&Signature=IBetKRm9gFf2Rap8KePVBr8zDr8H~sCTeGS~hp5PjKEaobriVgcTMmKyMq~xM3lYmk7tLTbqstukS3rR3ctTCkAfzWVZaln~vA9~TlYhJC0vpKxIxYUP~QgeBis3n4ZotSRtWHgAfsqWRz~v7wx7KXzNCNGKxNwJiFcCjBWn~tvmV4-CTd-DZxm~FNGBwjjQmeV41rp0Lg8xdg2LO~vlegKppuWc4GU5ETNmbZFW9mAiGBv8vjHAtQhSdymfK70bJ~Beo1OV9FHvYpO7aOisNr68DFnTXIGD0G3z18oeAK1fAp1tIS53pl7-H1v8m3vx4YlJugSurE-o7fTkE8WFLA__&Key-Pair-Id=K3NV4LZ47N8M46)
+  - Hover over the command you want to link and grab the grip in the left gutter
+  - Drag it onto the middle of the Assess Condition command, so the assessment is highlighted
+![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1796275756105-12-dragging-lab.png?Expires=253370764800&Signature=kBdVnbA9pxNN2ylyzLqie72pPj6pVF6GXjPYN1~tL3BYpcvflVRR0d3AeZ7lI1wwQQDpdZGMbZBz3VAD3X-gazXJIq-1NaRO33b8n-3bCPwOw9bu50MLAo1HpDolV05OQSuoRM0WVoWZ16xmWspcOkYpnZ3miO6ZUP0FAgZyswLyN~5PU52V0eDbFmweQQZVzZzFqmm2q6WLV2LGsBvjia4wJRfN22CHy2FInxuWEajA2ORqNeu9nQdGWsrP7-6Yb~jr3a-tHXEceUK~oCWAPz536cq7vsf8Db6onglEJIVptJoRSUi~N94RRMb4mRVBZaGfT4OzilMoJ3SKuySxHw__&Key-Pair-Id=K3NV4LZ47N8M46)
+  - Release to drop it. The command moves under the assessment, and for orders and prescriptions, the condition appears in **Indications**
+### Unlink a command from an assessment
+  - Grab the grip of the linked command
+  - Drag it above or below the Assess Condition command and release
+  - The command moves back to the top level, and the assessment's item count goes down by one
+### Expand or collapse a command
+  - Select the command's name, such as **Lab Order:** , or anywhere on the collapsed summary, to open it to its full set of fields
+  - Select the command's name again to collapse it to its summary line
+![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1796275775131-14-children-collapsed.png?Expires=253370764800&Signature=PkSNohH~qqQQeTjpR-wEc3TzAetHZepso1d36xSPc96kMoGZ0-P4AMk7i7RfY0oxbkCFvUXb6I-g8fe0jQBL~LmxEWoQRYm8m1Jo44ONViqdFR8Muy0UgCgeYAJkwPta9xw1AizbnpOCBeO~L0rPDYGqh8lEBRJaLH~8U8MZAbzWQi4SSUfisHWgauFGpXuCKndrx8wNhEHIfZjBPzSJ7aptD-yLtnd4nAHJuYLUAxDEIHAMyafilZ6WTbjYelIQzvFcxHeg1RhI0iOtgYREJLiAlRZ2QtV6QBAAEgJ8Nh1DR3~XMCRcrDz6dyRlaErvzX9pYcip~gpyJSForch68A__&Key-Pair-Id=K3NV4LZ47N8M46)![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1796275783873-15-assess-collapsed.png?Expires=253370764800&Signature=g5MHWQEDkHWvMPqBVmSh3AY3k21yphWrSw41IzV50NmnbgGkHbPZQ9YTu6pnRM8yNjDQHmXRkUXWWsJWKTKb00i3NxoacXylVQ4le06R8t0dI6P61TSJ5TIlYI4QfUOE2uDpoBfooG2BSTER6jDbOEjAHNO9GmSLb4g~VcU8I9rfDI~a63EgRpb0DtbuDiGt6G6GIMS3lKGpSfV3MWN8XcMRsrNlZti5EfqOX5Pm8czjPT6v44d9U9jXRdIsmhrafe569PRg-JzCiqoCa5Zw7M8cVsnCokLc43xepZ-hiJYVQ7IDAB6cQsnr~FGCsL4VIpBmG2DNol0rKuwQlonmFQ__&Key-Pair-Id=K3NV4LZ47N8M46)
+### Search the note
+  - Select the **Search note** box in the note header
+  - Type at least two characters
+  - The note narrows to the matching commands, with the matching text highlighted
+![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1796275794512-16-search-lipid.png?Expires=253370764800&Signature=JmFZD54qtFi~UU9SDnYUdzxtw7o2Wu8K40FZ7Dhq9lYQ63KSks8ANzMmMbMdaGUqII5gAR14L17PzW4ug8Qz37xNHuD-bHBQB1VQKMfLBRnb~WnT0Ls-rjb1rNe0Y~DJZAD8oqVn50Cr5BFlHGnZy7BKU-MadurGp87QaugDvAK6iMNqCu6AV-dP3nPk4LlJI-Jo-6aTfZR6T4zjX5UlfVH5AZV9tXYI277MPm5hQ~17AFzvFY0dPafLYIjaV~RuwM16p1vMD7sFPCF~u7gI8Nlf3WQnWpqy74kSuIGZbOZQSniXlX9z4QoyvYz8pmXU801q7uSPqoCKt~qjQFYCfw__&Key-Pair-Id=K3NV4LZ47N8M46)
+  - When nothing matches, the box shows **No matches** and no commands show
+![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1796275805007-17-search-nomatch.png?Expires=253370764800&Signature=C1AYgi069F310wEBSL0FBmSJbyJD-BeFJjyLxvdOPmqDKIpe7u~q5RWRx59YpqUTfukTrCg32JrncQICH9QVQUwDHaQuCOizmdeNyMfYaJ-6ZXKucmG2xd2tLWIF8Pm0pslpKY79ETJKu8~-f3oL7WROVLZR~d36o8hFdlhMB0vFPHEK9kYrgvFSDguQCZYzrHKtLdbUyo-GndX-76PNOqQP5nMrJlz3UZe2SdGUOSMzSPooIOBw6BCm8pu9ZvD~LqCSHsiW-txmm6Xa1rlo2aO79TXhqyx9UCGUk7vXUN5gcVMMVxCn2I2bAPV2na-6UWBO~KxY5~W2Wifp1vZEfg__&Key-Pair-Id=K3NV4LZ47N8M46)
+  - Select the clear button in the search box, or press **Escape** , to show the whole note again
+### Remove a command you haven't committed
+  - Select the ✖ button beside the command's commit button, such as **RECORD** or **SIGN**
+![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1796275815397-20-delete-hover.png?Expires=253370764800&Signature=rQdW0qJ0R2AhX7t8GuGZEHN1DVwZ8kLa7Uv3eek5YCiN40jJkiLlRyPb3pwcZpoNULpYICiqLVdJ7WEoQW53JNP02R2SAI0F5iTMcyHjW0E65ligJfipBW8uWxkoubRcHXvkZ4DRPP40SuR1AhCYzhhPXoh2HWw5L8c~ieOL~VhSsl7-K~ivITH8EC-IgCtcgKRmCRGnz5E9lGAk3-vPbSYQ4G-on5IZVmwh7huqI~YBp5UpXnBaa7Vve0la3clOfsiUNTfZzPtNxSc65AW9rmlQmzHiquWPLGoS-uFc3rEEZkXXB31wLaTgKA~SQ7cLD9YBGsdCqr5BM2HUKPr~7w__&Key-Pair-Id=K3NV4LZ47N8M46)
+### Open more actions for a command
+  - Select the **⋮** menu on the right of the command
+  - Choose an action, such as **Carry Forward** , **Print** , or **Audit History**
+![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1796275825134-21-kebab.png?Expires=253370764800&Signature=NoAtKL1sjYDKuHWaq1tdJiKHGM5VYtgQI7kBO3PK4l4nSbv3M-FbixeyoOYLhjmRYHguNb1ks-dN7DVNQzO3PUFXWokIAfCh-IcOomsdG6Xm1ayur2lDILvZc4Dw8iLFsC0uPG5B5FrYP2R6U6jyPBO8eiKhQor6oI-sO2wUlfCxPaNgQO3iJ-vzFOxbLE5HY0wQ8x856zgz9zrz4s~w73qRzkKS24buycR6NkqUIqkv-nRIUmXReLVZuPIViNM9Q2dkWD2e1JhexCksczSAA0xTP42PzA4xLF8weF0j9C1w2M~l6XsPZmWaPP3kB1507UGMKbYRM7noePOrg5Nigg__&Key-Pair-Id=K3NV4LZ47N8M46)
+### Change the primary diagnosis
+  - Hover over the Assess Condition command for the diagnosis you want first
+  - Grab the grip in the left gutter and drag the command above the other assessments
+  - Release, then check the order of the diagnoses in the billing footer
+  - Select **Push charges** , or lock the note, to send the order to the claim
+### Print a revamped note
+  - Follow the steps in **Chart Note | Print**
+  - With sections turned on, the printed note shows the History, Exam, and Assessment & Plan sections in the note's SOAP or APSO order.
+  - ![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1796326867255-Screenshot2026-12-03at2.40.50PM.png?Expires=253370764800&Signature=jJd0bIJk~6VORmoXSPHxOEAGrXcq81CDplfFDjfAuCQhKC3T-t~OwYnmW2g~gTh-IimeFG56F1uxotIW99YX3Yr7L8h5oGBW~DNL7dS75OvKRHYFZQofMdhkoodxasO0wNB-OQ47I5SIWOHeIrrcm~QTZwNQKgX0L1OTA3hnxjCDSKnXVBKO3hoHq2szN6f4M4SIaCySwbQZxZe-7FEcCqtJO6HsAuyKG8KcE0Pwtu0SnRS-tdbWkPopGb5vwzZb3dJXWTqa4X1-6luw8tKRAis5hmYtOWsP7-AEfLxcw2dAGrFQ4lRM1oGb8y9zMQLbn~4hEeYl4gbf0jhGKZO2mA__&Key-Pair-Id=K3NV4LZ47N8M46)
+With sections turned off, it prints in the standard layout
+![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1796327082819-Screenshot2026-12-03at2.44.26PM.png?Expires=253370764800&Signature=JpS0T~nVLlc5H3vHC8Suhh~XiUdffwnCZ2nULsvuUX5jhAkKXYmexctyFzEm58yX35Q6IZPAYuLZ2N~Ir2Zk8BjWKV9C907k7VbFkmN9sTqKAYxX3DE2rGTFsGqwificsGv2iXx28GgZN8ITORSbWI6C5wjPZPfrHBlvtx64qc9WncGkZ~QzoxyCQ5fvceQPDRvpuctRbNtfLk7cwMvQ~0rec0YLBBwWqZRZYWyOIYTB~TknLSOajg0WDBAmiyav4wiQ8LI4czEgC443olXjfzgq8zjR0GOtE~gmLBe~8~EAteq7HiEEXjVO5NNltRTlNKE37ad7CwUdiUDAQ~dr~Q__&Key-Pair-Id=K3NV4LZ47N8M46)
+### Choose which sections a command can be added to (admins, sections turned on)
+  - Go to **Settings > Practice: Command Type Settings** and select the command
+  - Under **Allowed sections** , check each section the command can be added to:
+    - **Subjective** or **History** for the History section
+    - **Objective** for the Exam section
+    - **Assessment** , **Plan** , or **Procedures** for the Assessment & Plan section
+    - **Internal** for the Internal section
+  - Save. The **Note sections** column in the list shows the sections each command allows
+  - The command now shows in the **/** list of each section it's allowed in, and providers can drag it into any of those sections
+  - A command added from the chart or by a plugin goes to its own section when that section is checked. Otherwise, it goes to the first checked section, in the order listed above
+## Tips & Tricks
+  - With sections turned on, each section has its own **Type / to add a command...** prompt, and typing **/** there lists the commands for that section.
+  - The count on the right of each section header shows how many commands the section holds. Collapse a section you are not working in to keep the note short.
+  - In the **Sections** view, selecting a section's command prompt, or switching a note from **All** to **Sections** , makes that note the one that commands added from the chart go into.
+  - Pick up a command by the grip in the left gutter, which appears when you hover over the command. Clicks inside a command's fields always go to the fields.
+  - Drop a command onto the middle of an Assess Condition command to link it. Dropping above or below an assessment moves the command without linking it.
+  - Dragging an Assess Condition command moves its linked commands with it.
+  - Unlinking a command, or moving it to another assessment, takes the first assessment's condition back out of its **Indications**.
+  - Clear the note search before selecting **RECORD** on a History table. **RECORD** waits while a search hides any of the table's rows.
+  - Arrange the Assess Condition commands in the order you want the diagnoses billed before you push charges or lock the note. The billing footer updates as soon as you drop a command.
+  - With sections turned on, link each order, prescription, and plan to its assessment before printing, so the printed note shows them under the condition they treat.
+  - Arrow keys move between the option chips on a command.
+  - From the keyboard, press **Enter** or **Space** on a command's title to open or collapse it.
+  - Press **Escape** to clear a note search.
+## FAQ
+### Q: How do I join the beta?
+A: The revamped note is turned on per instance. Reach out to Canvas support to join.
+### Q: Will my existing notes change?
+A: Your notes keep all of their commands and data. The revamped note upgrades how they look, are organized, and print.
+### Q: What do I get when note sections are turned off?
+A: Linking, collapsing, search, removing commands, and billing order all work the same. The differences:
+  - The note body is always one list, the same as the **All** view
+  - The note header has the **Search note** box but no **Sections / All** toggle
+  - There are no section prompts, section counts, or grouped History cards
+  - The note prints in the standard layout
+### Q: In what order do the sections appear?
+A: In the order of the note's SOAP or APSO format.
+### Q: Which commands can I link to an assessment?
+A: These commands:
+  - Plan and Procedure
+  - Prescribe, Refill, Adjust Prescription, and Change Medication
+  - Lab Order, Imaging Order, and Order DME
+  - Refer, Educational Material, and Structured Assessment
+### Q: What happens to an order's Indications when I link it?
+A: The condition from the Assess Condition command is added to the order's or prescription's Indications.
+### Q: Do other people see my changes?
+A: Yes. Changes show up live for everyone who has the note open.
+### Q: What if the assessment is entered in error?
+A: A Structured Assessment linked to it moves back to the top level of the note.
+### Q: What does a collapsed command show?
+A: A short, read-only summary:
+  - Up to two lines, with only the fields that have a value
+  - Interaction warnings and failed interaction checks
+  - An ellipsis when the summary runs longer
+### Q: What happens to commands linked under a collapsed assessment?
+A: They follow the assessment:
+  - A pill beside the assessment's title shows how many are linked, such as **2 items**
+  - While any of them is uncommitted, they all stay in view
+  - Once all are committed or entered in error, they hide under the assessment
+  - A committed Assess Condition command opens collapsed
+### Q: What does search match on?
+A: A command's name, a field's text, a selected option's label, or a questionnaire answer. Search ignores case and starts at two characters.
+### Q: How does search handle linked commands?
+A: Matches stay with their assessment:
+  - A match shows under its assessment, even when the assessment doesn't match
+  - Linked commands that don't match stay hidden
+  - A collapsed assessment opens to show a match, and collapses again when you clear the search
+  - In the **Sections** view, a match in a different section from its assessment shows in its own section
+### Q: Can I add or move commands while searching?
+A: You can add commands, and they stay in view. Clear the search before dragging commands to a new position.
+### Q: How are diagnoses ordered for billing?
+A: In the order of the note:
+  - The billing footer lists diagnoses in the order their commands appear in the note
+  - Each condition takes the position of the topmost command that records or assesses it, such as Assess Condition, Diagnose, Change Diagnosis, or a Structured Assessment
+  - Conditions with no command of their own, such as an order's indication, come after, in the order they were added
+  - Each time charges are pushed or the note is locked, the claim uses the same order, including a claim that's already filed. The claim gets a comment listing the new order
+### Q: How does a revamped note print?
+A: With sections turned on:
+  - History, Exam, and Assessment & Plan print in the note's SOAP or APSO order
+  - Commands print in the order you arranged them, with linked commands indented under their assessment
+  - The Internal section isn't printed
+  - Free text prints under **Notes** at the end
+  - Faxes, the copy saved when a note is locked, and the entire-record print use the same layout
+With sections turned off, the note prints in the standard layout.
+### Q: What does each History table hold?
+A: Each row is one entry, and the columns depend on the entry type:
+  - **Manage Conditions:** **Add Condition** (condition, date of onset, background, category type, category domain), **Past Medical History** (condition, start date, resolved date, comments), or **Remove Past Medical History** (existing condition, rationale)
+  - **Past Surgical History:** procedure, approximate date, notes
+  - **Past Family History:** relative, condition, notes
+  - **Allergies:** **Allergy** (allergen, reaction, severity) or **Remove Allergy** (existing allergy, rationale)
+  - **Medication Reconciliation:** **Medication Statement** (medication, directions), **Change Medication** (medication, new directions), or **Stop Medication** (medication, rationale)
+An icon beside a row's first field flags any interactions the entry has. Select the icon to see the results.
+### Q: Why is a History table or entry type missing?
+A: A table shows only the entry types turned on in **Command Type Settings** , and a table with none turned on doesn't show. With sections turned off, or in the **All** view, each entry shows as its own command instead of a table row.
+### Q: Where do custom commands from a plugin show up?
+A: In the section the plugin assigns to the command. A custom command without a section goes to the **Internal** section. An admin can change the sections a command can be added to in **Command Type Settings**.
+### Q: Can plugins add their own content to the note?
+A: Yes, in three places:
+  - **On a command:** Content a plugin adds to a command shows below it, whether the command is open or collapsed. See [set_custom_html](https://docs.canvasmedical.com/sdk/commands/#set_custom_html)
+  - **At the top of a section:** Shows in the **Sections** view only. See the [Note Custom Content effect](https://docs.canvasmedical.com/sdk/effect-note-custom-content/)
+  - **Above the note body:** Shows in both the **Sections** and **All** views. See the [Note Custom Content effect](https://docs.canvasmedical.com/sdk/effect-note-custom-content/)
+### Q: Can plugins add their own fields to a command?
+A: Yes. A plugin can show extra fields, such as a text box, dropdown, or date, below a command's own fields. What the provider enters is saved with the command and prints with the note.
+  - The fields show while the command is open and are hidden while it's collapsed
+  - The fields can be edited until the command is committed, unless the plugin makes a field read-only
+See the [Command Metadata Create form effect](https://docs.canvasmedical.com/sdk/command-metadata-create-form-effect/).
+### Q: What does the sparkle after a command's title mean?
+A: A plugin or the API added the command. Hover over the sparkle to see where it came from and, once someone else edits it, who last modified it.
+# Resources
+### [Beta | Revamped Note (Canvas documentation)](https://docs.canvasmedical.com/product-updates/note-revamp/)
+### [Chart Note | Billing Footer](https://help.canvasmedical.com/articles/8743381058-chart-note-billing-footer)
+### [Chart Note | Print](https://help.canvasmedical.com/articles/2884413456-printing-a-chart-note)
+----- END PAGE https://help.canvasmedical.com/articles/3964302343-chart-note-revamped-note-beta
+
+
 ----- BEGIN PAGE https://help.canvasmedical.com/articles/3981780818-enable-automated-patient-statements-and-payment-reminders-via-email
 ## Overview
 Automated patient statements let Canvas email patients with an outstanding balance on a recurring schedule. Each email tells the patient a statement is ready and links them to the Payments page of the patient portal, where they can view the statement and pay by card. Canvas keeps resending on a set interval until the balance is paid.
@@ -5732,6 +5947,8 @@ A: You'll need to contact [DrFirst Support](https://help.drfirst.com/hc/en-us/se
 A: Yes. Having multiple tokens gives you backup options if one device is lost or unavailable.
 **Q: What's the difference between a soft token and hard token?**
 A: A soft token is an app on your phone that generates one-time pins. A hard token is a physical key fob that does the same thing. Both work for EPCS authentication.
+**Q: How do I get a hard token?**
+A: Order one from DrFirst's [hard token store](https://hardtokenrequest.drfirst.com/products/onespan-hard-token-device). It's free, including shipping. Add it to your cart, enter your shipping address at checkout, and place the order. DrFirst emails you tracking details when it ships. This is the right page even if you already use VIP Access on your phone. The page's "Do you already have a token?" note is about replacing a lost or damaged token. When your hard token arrives, you can add it yourself: sign in to Token Management using the steps under **Access the token management screen** above, then click **Add New Token** and enter your hard token's details.
 **Q: Should I migrate or add a new token?**
 A: Migrating is faster if you just want to move to your new device. Adding a new token is better if you want to keep your old device as a backup until you're sure everything works.
 ## Related Articles
@@ -6312,6 +6529,8 @@ Auth groups for model permissions are managed by Canvas. They cannot be altered.
   - **Data integration Access:** Allows the user to access data integration and take actions like upload files, link files to a patient, etc. Currently, Clinical write auth group is also required to
   - **Printing Access:** Allows the user to use fast print actions, which essentially consists of any link that includes "Print" in the title.
   - **Tasking Access:** Can view and modify tasks.
+  - **Questionnaire Builder Access:** Allows the user to open Questionnaire Builder from the main menu to create and edit Questionnaire, Review of Systems, Physical Exam, and Structured Assessment forms. Without it, the menu item is grayed out. See [Creating Questionnaires](https://help.canvasmedical.com/articles/7017593857-Creating-Questionnaires).
+  - **Staff Permissions Access:** Allows the user to manage staff permissions in **Practice: Staff Permissions** , create and edit roles and their default auth groups in **Practice: Roles** , update staff records and roles, and manage patient groups.
 ## Object permissions
 Follow [these instructions](https://help.canvasmedical.com/articles/8319995182-patient-groups) to create patient groups. When creating them, there is an option to use them for permissions. Selecting yes will automatically create object-based auth groups.
 Object permissions will impact user experience in the following ways:
@@ -9027,19 +9246,17 @@ You can check the status yourself anytime.
      - **Numbers listed** : SPI obtained, provider can prescribe
 ![image.png](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2Fde1171c8-d1a4-424f-95d8-a0f7ef26bc23-1770778463948-image.png-538fd2c5-7623-4da4-a145-36e9325d19d3?Expires=253370764800&Signature=JeaxJBR5jFGkp5KcSnnZKFijeyFpgi2LyXSdlJ7xOFoCbLKffG7tzsGewTrVj4bLVTvc8OTUK-XG6WjtBzv5~PYTEZqHL1~Rb9jDFo26UUWXTGXLaHFrhR19OrIRXur2EN-vegsZ7ebkiJ4~wMxpuc6kkK0nx8scnQ4w~LpM4-XDELoMkhrcV~4D6v0SlLvoAm1suASoHSyggdtDsZJUOXTGL2L0i64czsMIXtfVBsMKLTLi7VFVsgzgIzroc8LE9X7Xy86mPbbbVQBHwUv~P12PgJ69j1ECNIY5wZnqmsDZhuPRstaMvcc4JuIQ3nCpl9i702KTZmvzJjcsm0CPHw__&Key-Pair-Id=K3NV4LZ47N8M46)
 ## Change of Vendor Considerations
-Providers can only receive electronic refill requests under one account per practice location. If the provider already receives electronic refills under another account for the same practice location, a Change of Vendor is required to receive refills in Canvas.
-**If Change of Vendor is needed**
-  - Canvas Support handles this during the enrollment process
-  - If you are aware a COV is needed prior to enrollment, make a note in the enrollment form
-  - If not, Canvas Support will notify you and confirm you want them to proceed with COV
-  - The COV process can take 1-2 weeks
-> **Not ready to switch yet?** No problem—just let Canvas Support know your preferred date. At least 7 days notice is preferred.
-**If the provider doesn't want to process a Change of Vendor**
+Providers receive electronic refill requests under one account per practice location. If a provider already gets electronic refills in another system at the same practice location, Surescripts moves them to Canvas automatically once refills are turned on for the provider in Canvas. Nobody has to file a request with the old system, and the old system doesn't have to approve it.
+**Planning the switch**
+  - Tell us when you want refill requests to start arriving in Canvas. Make a note in the enrollment form, or reply on the enrollment ticket. At least 7 days notice is preferred.
+  - Until then, the provider can e-prescribe from Canvas, and refill requests keep going to the other system.
+  - Once refill requests move to Canvas, they stop arriving in the other system. It usually takes a few business days after we turn refills on.
+**If the provider doesn't want refills in Canvas yet**
   - Refills can still be received via fax
   - Faxed refill requests will be routed to Data Integration and need to be manually linked and processed in the patient's chart
 **If the provider never had electronic refills**
   - No Change of Vendor needed
-  - This will automatically apply when the SPI is created with Canvas
+  - Refills are set up when the SPI is created with Canvas
 ## Next Steps
   - **For controlled substance prescribing** : Submit EPCS enrollment via the Provider Enrollment Dashboard. See [Electronic Prescribing of Controlled Substances (EPCS) Enrollment](https://help.canvasmedical.com/articles/8630998726-electronic-prescribing-of-controlled-substances-epcs-enrollment).
   - **For lab ordering** : Submit Lab Ordering enrollment via the Provider Enrollment Dashboard. See [Lab Ordering Enrollment](https://help.canvasmedical.com/articles/1295159245-lab-ordering-enrollment).
@@ -9057,11 +9274,11 @@ A: The prescription will fail. Canvas won't allow it through until the Surescrip
 A: Canvas Support sends notification when the SPI is obtained. You can also check the Provider Enrollment Dashboard—the SPI Status will display the SPI number once it's been created.
 ### Change of Vendor
 **Q: What if we switch to Canvas from another EMR?**
-A: Each provider who received electronic refills under another account for the same practice location needs a Change of Vendor. Canvas Support handles this during enrollment—just let them know in your enrollment ticket. Providers who never had electronic refills don't need it.
+A: Surescripts moves each provider's electronic refill requests to Canvas automatically once refills are turned on for them in Canvas. Nobody has to file a request with your old EMR. Just tell us in your enrollment ticket when you want refills to start arriving in Canvas. Providers who never had electronic refills don't need anything extra.
 **Q: How long does Change of Vendor take?**
-A: It can take 1-2 weeks since it processes through Surescripts.
+A: Usually a few business days after we turn refills on.
 **Q: Will the provider lose access to their old EMR during the transition?**
-A: Refill requests will route to Canvas once Change of Vendor completes. Coordinate timing with your previous EMR vendor to ensure a smooth transition.
+A: Canvas doesn't change anything in your old EMR. Once refill requests move to Canvas, they stop arriving there, so pick a switch date when your team is ready to work refills in Canvas.
 ### Patient data
 **Q: Why do patients need a complete address for prescriptions?**
 A: Pharmacies use this to verify they're filling prescriptions for the correct person. The address confirms location and helps prevent fraud.
@@ -10520,7 +10737,7 @@ The Structured Assessment command allows users to create templated assessments l
   - Verify any ICD-10 or CPT codes selected in the form, if applicable, drop to the billing footer
 A structured assessment can have a CPT code or an ICD-10 code behind each value, but they do not automatically link in the billing footer. The codes must manually be linked
 ### Using the Review of Systems Command
-The Review of Systems command is a micro-template command in Canvas that allows a Canvas Provider to take inventory of patient's body systems to identify signs/symptoms that the patient may be experiencing. Each micro-template can be custom built to document specific findings for a patient. 
+The Review of Systems command is a micro-template command in Canvas that allows a Canvas Provider to take inventory of patient's body systems to identify signs/symptoms that the patient may be experiencing. Each micro-template can be custom built to document specific findings for a patient.
   - Add the **Review of Systems** command to an open note
   - Select the appropriate Review of Systems from the heading dropdown
   - Complete the Review of Systems command and **Record**.
@@ -10539,6 +10756,8 @@ The Review of Systems command is a micro-template command in Canvas that allows 
 # Setup & Configuration
 ## Using the Questionnaire Builder
 The Questionnaire Builder is the recommended way for admin users to create and edit Questionnaire, Review of Systems, Physical Exam, and Structured Assessment forms directly in Canvas.
+**Before you start:** Questionnaire Builder is available to staff in the **Questionnaire Builder Access** auth group. Without it, Questionnaire Builder appears grayed out in the menu. A staff member with **Staff Permissions Access** can add the group in **Settings > Practice: Staff Permissions**: select the user, move **Questionnaire Builder Access** to **Chosen Groups** , and click **Save**.
+Adding the group to a role's default auth groups in **Practice: Roles** only applies to staff who are given that role afterward. Staff who already have the role need the group added in **Practice: Staff Permissions**. See [User Permissions](https://help.canvasmedical.com/articles/4709841955-User-Permissions).
 For a walkthrough of updating a questionnaire, review the [Updating a Questionnaire with the Questionnaire Builder guide](https://app.arcade.software/share/xK79waUAi5Oyh8jBsEm8/guide).
 ### Create a New Form
   - Click the triple line menu in the upper left of Canvas.
@@ -11302,7 +11521,7 @@ You can also filter reports based on status, command, or frequency, using the fi
 To edit a Google Delivered Planned Report, click into the title of an existing report and make changes as needed. You can also use the action dropdown to delete, activate, or inactivate one or several selected reports.
 ### Validating your SQL Query
 To ensure your report runs successfully when using a custom SQL query, a tool is available to validate your query. Click the checkbox on the report you want to validate, or reports that you want to validate, select `Confirm valid SQL for custom SQL reports` from the action dropdown, and click `Go`. A banner at the top will appear with the result, including any errors found.
-A custom SQL query must be a `SELECT`, `WITH`, or `VALUES` query. If a custom SQL report's query fails when the report runs, Canvas records that run as failed instead of writing an empty tab, so validate the query, fix it, and run the report again.
+A custom SQL query must be a single `SELECT`, `WITH`, or `VALUES` statement. A query with more than one statement, such as two `SELECT` queries separated by `;`, fails validation and fails when the report runs, with the error "Custom report SQL must be a single statement. To put the rows of several SELECTs in one sheet, join them with UNION ALL instead of ';'." A trailing `;` or comment, or a `;` inside a quoted string, is fine. If a custom SQL report's query fails when the report runs, Canvas records that run as failed instead of writing an empty tab, so validate the query, fix it, and run the report again.
 ![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1730574274930-JessScreenshotfromGoogleChromeon2024-11-023%25402x.jpg?Expires=253370764800&Signature=rCqOx13lVVwGW4QGAR3tWZvwD-jwEqvhasqzhrwwfhLWCgTCy1HetaoPukpbTfzsLTX-TOh~zDEVPR8zyZiUpzmhx~4Rtnb5vQeeO4lVLjiW9YSIV2CNnDuR90PuLEzfwj1YqvCoI47ZpY2c~oZLUuMvhlzH~P58y3xe4buOKnCpWi-jftHzElG~j8419zNlVtA6OEgSaN-EwsNFRcwTs~1mLIExd5AtsFm13kuiI~kYFoNqB7CMC-aZEa9w2eVrilBSTt-B3lOpodBZJKXF9nIxH93gDZKsUR1zP0IcAkCi33-z1VIqGzyq41J-1ofydaLjb74BLsU2sSW8MKnqmA__&Key-Pair-Id=K3NV4LZ47N8M46)
 ### Manually Running Google Delivered Planned Reports
 The reports will run based on the schedule you set. If you need to run a report outside of that schedule, click the checkbox on the report, or reports, use the action dropdown, select `Run selected reports now`, and click `Go`. A banner at the top will appear with the status of the report, including any errors preventing it from running.
@@ -14617,6 +14836,7 @@ Electronic refill requests allow pharmacies to request medication refills direct
   - What each refill request action does
   - When to approve, deny, or ignore a request
   - How to see and change who a refill request is assigned to
+  - How to link a request from an unrecognized patient
   - How duplicate refill requests should be handled
   - What to do when a request remains in the queue
   - How to send a refill response a plugin prepared
@@ -14633,6 +14853,15 @@ Each refill request card in the refill worklist shows **Assigned to** with the p
   1. On the refill request card, click the name next to **Assigned to**.
   2. Choose another prescriber from the list. The list shows prescribers set up for e-prescribing.
 The card updates right away. If the worklist is filtered to one assignee, the card leaves the list once it's assigned to someone else.
+## Link a Request from an Unrecognized Patient
+When Canvas can't match a refill request to a patient in your chart, its card shows **Unrecognized patient.** in place of the patient's name.
+**To link the request to a patient:**
+  1. On the refill request card, select the patient in **Select a patient to link**.
+     - If the pharmacy matched the request to an inactive chart, the card says so, with a **view chart** link to that chart.
+  2. Select **LINK WITH PATIENT**.
+You stay on the refill request list, so you can link the next request right away. The card shows **Linked to** with the patient's name and an **Open chart** link to their chart.
+If the link doesn't save, Canvas shows "The refill request couldn't be linked to the patient. Try again." Select **LINK WITH PATIENT** again.
+If the request isn't for one of your patients, select **REJECT REQUEST** to send a denial back to the pharmacy.
 ## Approve a Refill Request
 Use **Approve** when the refill request should be accepted and the pharmacy should receive an approval response.
 ### Step 1: Open the request
@@ -14720,7 +14949,7 @@ A: Your worklist is filtered to one assignee, so the request moved to the new as
 **Q: A plugin added an Approve Refill command to a note. Has the pharmacy been notified?**
 A: No. A plugin can only prepare the response. The pharmacy gets it only after someone opens the command in the patient's chart and sends it.
 * * *
-**Keywords:** electronic refill requests, refill request, approve refill, deny refill, ignore refill, duplicate refill request, pharmacy response, medication refill, plugin generated, refill dashboard, refill assignee, reassign refill
+**Keywords:** electronic refill requests, refill request, approve refill, deny refill, ignore refill, duplicate refill request, pharmacy response, medication refill, plugin generated, refill dashboard, refill assignee, reassign refill, unrecognized patient, link refill request
 **Categories:** Clinical Documentation & Commands, Medications, ePrescribing
 **Roles:** Providers, Clinical Staff
 ----- END PAGE https://help.canvasmedical.com/articles/9793839746-electronic-refill-requests-approve-deny-ignore
@@ -15176,6 +15405,7 @@ When a claim is billed **incident-to** :
 \- **CMS-1500 (paper):** Box 24J shows the supervising provider's NPI. On non-incident-to claims that have a supervising provider (and no referring/ordering provider), Box 17 shows the supervising provider.
 \- **837P (electronic):** the supervising provider rides each charge and is submitted as the rendering provider.
 \- **Candid:** the supervising provider is included on the encounter.
+\- **Patient statements:** the **Service Provider** column names the clinician the patient saw (the claim's provider), or the note's provider if the claim has none. It does not show the supervising provider.
 ### Claim Review Records (CRR Claims)
 CRR claims are used when a provider associates more than 12 diagnosis codes with an encounter. The professional 1500 claim format supports only up to 12 diagnosis codes.
   - Split claims can be reviewed within the charges modal of the claim, where diagnosis codes are grouped and associated with their respective CPT codes.
