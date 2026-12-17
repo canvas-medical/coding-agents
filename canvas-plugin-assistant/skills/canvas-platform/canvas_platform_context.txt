@@ -14994,24 +14994,31 @@ Feel free to message us in your organization's shared Canvas Slack channel or su
 
 ----- BEGIN PAGE https://help.canvasmedical.com/articles/9810137130-bamboo-health-integration
 A Prescription Drug Monitoring Program (PDMP) is a state electronic database that collects, monitors, and analyzes electronically transmitted prescribing and dispensing data submitted by pharmacies within a particular state. This program was implemented by individual state legislation to support the states' efforts in education, research, enforcement, and abuse prevention. For multi-state PDMP registry access Canvas has a Bamboo Health plugin. This plugin provides connectivity to the BambooHealth PMP Gateway and enables healthcare providers to query prescription drug monitoring databases directly from patient notes, retrieve comprehensive prescription histories, and automatically document PDMP checks through structured assessments.
-Bamboo is not available for NE, WI, IL, NY.
-The Canvas <> Bamboo integration is not yet available for MA, TN, KY, CA. You can find details on Bamboo coverage [here](https://pmpgateway.zendesk.com/hc/en-us/articles/27192277071891-State-Funding-Integration-Permissions-Map).
+Bamboo does not currently connect to the NE, WI, IL, or NY PDMPs. Bamboo is working toward New York and Illinois, and you can already request them during enrollment so the state approval is in place when the connection goes live.
+The Canvas <> Bamboo integration is available for California, Massachusetts, and Tennessee. It is not yet available for Kentucky. You can find details on Bamboo coverage [here](https://pmpgateway.zendesk.com/hc/en-us/articles/27192277071891-State-Funding-Integration-Permissions-Map).
 ## **Provider Enrollment**
 To set up the Canvas <> Bamboo integration, Organizations will need to independently enroll their Organization in Bamboo at [_https://connect.bamboohealth.com/_](https://connect.bamboohealth.com/). Administrators can enroll Providers for their organization. The process is self-service, with costs varying by state (free vs. paid) and report type (Gateway vs. NarcScare). Canvas is unable to provide an estimate on cost as the cost is dictated by states. The best way to determine pricing is to review the state cost during enrollment.
+### Before you enroll: California providers
+California's PDMP is called CURES. Before a California provider can check the PDMP from Canvas, they need:
+  1. **Prescriptive authority in California.** Nurse practitioners need a Nurse Practitioner Furnishing number from the California Board of Registered Nursing, not only an NP certificate. Physicians and physician assistants need an active California license.
+  2. **An approved CURES account.** Each provider registers with the California Department of Justice at <https://cures.doj.ca.gov>. Nurse practitioners register with their furnishing number. The account must be approved, not only submitted, before PDMP checks will work.
+Providers can complete these steps before or during Bamboo enrollment, but PDMP checks in Canvas will not work until the CURES account is approved.
+### Enrollment steps
   1. Visit: <https://connect.bamboohealth.com/>
   2. Click 'Create an Account' in the top right-hand corner
   3. Once an account has been created, follow the prompts on each screen to complete the process.
      1. **Add Organization:** Enter org details and provider count.
      2. **Select Vendor:** Choose "Canvas Medical."
-     3. **Select States & Report Type:**
+     3. **Select States & Report Type:** Select every state your providers need. If you select more than one state, Bamboo issues a single multi-state license that covers all of them.
         1. **State Funded:** No cost.
         2. **Non-Funded States:** Annual fee per provider, varying by report type.
            1. **Gateway (Basic):** Includes only prescription history.
-           2. **NarcScare (Enhanced Analytics):** Adds analytics such as overdose risk score and graphs depending on the state.
+           2. **NarcScare (Enhanced Analytics):** Adds analytics such as overdose risk score and graphs depending on the state. If you do not select NarcScare in a state that charges for it, Canvas shows the prescription history without a risk score.
   4. **Billing:** Pay for paid states.
   5. **Review & Sign:** E-sign the agreement between the client and Bamboo.
-  6. **State Approval:** The state reviews the application and issues credentials to Canvas.
+  6. **State Approval:** The state reviews the application and issues credentials to Canvas. Credentials are sent to Canvas, not to your organization, and Canvas completes the setup in your instance.
 Some states (e.g., TN, VT) permit only Gateway. Others (e.g., MA, NJ) allow graphs but prohibit the risk score. The [Bamboo state map](https://pmpgateway.zendesk.com/hc/en-us/articles/27192277071891-State-Funding-Integration-Permissions-Map) details these limitations.
+**Already using Bamboo with another EHR, or need to add states later?** Email Bamboo at [pdmpintegrations@bamboohealth.com](mailto:pdmpintegrations@bamboohealth.com). Bamboo can move an existing account to Canvas Medical as your vendor or add states to your license without a new enrollment.
 ## **Bamboo Plugin**
 Reach out to our Support team to request the enablement of this plugin. If you are currently in implementation please work with your implementation manager for set up.
 ### Key Features
@@ -15045,14 +15052,16 @@ The following fields are required to be filled out for a successful PDMP report 
   - A single PDMP Staff Role (see Staff Roles above)
   - Provider First Name
   - Provider Last Name
-  - At least one of Provider DEA Number, Provider NPI Number or Provider State License Number (see [here](https://help.canvasmedical.com/articles/4283873790-add-a-new-staff-member#creating-a-new-staff-profile-6) and [here](https://help.canvasmedical.com/articles/4283873790-add-a-new-staff-member#adding-staff-licenses-29) for setup details)
+  - At least one of Provider DEA Number, Provider NPI Number or Provider State License Number (see [here](https://help.canvasmedical.com/articles/4283873790-add-a-new-staff-member#creating-a-new-staff-profile-6) and [here](https://help.canvasmedical.com/articles/4283873790-add-a-new-staff-member#adding-staff-licenses-29) for setup details). We recommend adding all three, since more states are starting to require them. California requires the state license number.
   - Practice Location NPI Number
   - Full Name of Practice Location
   - Practice Location State
+### What do CURES errors mean for California providers?
+If a California provider sees an error that their CURES application is pending approval, or that their credentials do not match any CURES account, their CURES registration is not complete. The provider should log in at <https://cures.doj.ca.gov> to finish registering or check their approval status. Nurse practitioners must register with their Nurse Practitioner Furnishing number. No change is needed in Canvas, and PDMP checks will start working once the state approves the CURES account.
 ### How long does the credentialing process with Bamboo take?
 A state PDMP administrator approves the credentials the current estimate time for this process is 2-4 weeks. Once approved credentials are shared with Canvas directly.
 ### Why are some states' PDMP not available?
-States Bamboo Health does not integrate with are due to state regulations. NY, NE, and WI all have internal state grown systems that do not allow outside access. In this case, the providers have to register and check that particular state.
+Some states do not allow Bamboo to connect to their PDMP. Nebraska and Wisconsin do not allow outside access, so providers have to register and check those PDMPs directly with the state. Bamboo is working toward New York and Illinois, and you can request them during enrollment so the approval is ready when the connection goes live.
 ### Why was my Bamboo Registration denied?
 Common reasons for denial are invalid info (e.g., wrong org type) or an unsigned agreement. Clients are notified and can resubmit.
 ----- END PAGE https://help.canvasmedical.com/articles/9810137130-bamboo-health-integration

@@ -2080,11 +2080,14 @@
         - How does this help with compliance and regulatory requirements?
 - [Bamboo Health Integration](https://help.canvasmedical.com/articles/9810137130-bamboo-health-integration)
     - Provider Enrollment
+        - Before you enroll: California providers
+        - Enrollment steps
     - Bamboo Plugin
         - Key Features
         - Requirements
     - FAQs
         - Why is my PDMP request failing?
+        - What do CURES errors mean for California providers?
         - How long does the credentialing process with Bamboo take?
         - Why are some states’ PDMP not available?
         - Why was my Bamboo Registration denied?
