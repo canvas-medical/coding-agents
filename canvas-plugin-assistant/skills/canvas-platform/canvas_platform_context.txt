@@ -3006,6 +3006,17 @@ A progress spinner appears while claims are counted and again while they are mov
 When the move is complete, Canvas reports the outcome in the dialog and refreshes the claim table when you close it.
 By default, one batch move can move up to **2,000 claims**. If more claims match your filters, the result will tell you how many claims are left. Repeat the batch action to continue moving the remaining claims. Admins can configure this limit using the `MAX_BATCH_CLAIM_QUEUE_MOVE` setting in Constance.
 ![2025-03-25_21-58-43.png](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1742961432996-2025-03-25_21-58-43.png?Expires=253370764800&Signature=gjUXsR1q-theVVmJ~Zfwwl3IgasCaSZeUs3-PYapoZaiSmiWGZqrzCc2V1Psv3SigMgLk5~mCvPmge2fjan4lPBB5BOWt98ACUblM--Kds0PFdOskuISuzaQdAYORuHZ3qaFZXxbx1gJRiVayzVvKLv59SF0UMnXWprlzXF57jN1r-gdL62d8BaCAdJNwoN4N1WUx2ywHjSALnLVZppluCOK-OeTcTrsWxwY4Oy~~XWc-dCMv0kCYZlpHZSLDQIT289xBWGGgOCztHPlw7PwzRtMd7sGJx14EJqD2q5K3ZMZHRucbnxlnnTcojYjS80ksq56-dMWovDnliB3shcvsA__&Key-Pair-Id=K3NV4LZ47N8M46)
+### Moving Zero-Balance Claims to History
+From the **Adjudicated** queue, you can move every claim that is fully paid to **History** in one step.
+  1. Navigate to the **Adjudicated** queue.
+  2. Apply any necessary filters to target specific claims. The action applies to every claim that matches your current filters, not only the rows currently visible in the table.
+  3. In the upper right, click **Batch Actions** to open the dropdown.
+  4. Click **Move zero-balance claims to History**.
+Canvas starts the move as soon as you click the action. A dialog shows a spinner while the claims move, then reports how many claims moved to **History** , or that the move did not finish and why. When you close the dialog after a move, Canvas refreshes the claim table.
+A claim moves to **History** only when the patient and each insurance coverage on the claim owe $0:
+  - A claim with no insurance coverage, such as one made self pay, moves once the patient owes $0.
+  - A claim stays in **Adjudicated** when any coverage still has a balance, such as a secondary coverage that hasn't paid yet.
+  - A claim also stays in **Adjudicated** when a credit on one coverage offsets a balance on another, so your billing team can move the money first.
 # Configuration & Set Up
 ## Managing Revenue Queues
 Each queue is able to be controlled by administrators with appropriate permissions to enable or disable columns within each queue.
@@ -9374,14 +9385,6 @@ Patient messages can be accessed directly from the Schedule View in the user pan
   3. The message view will open to show all unread messages for the logged in user.
 ![image.png](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1762788508351-image.png?Expires=253370764800&Signature=uAoIP22aKcUSEFU8sHyxg-QJAJ8dRnjvplEvGAsSd392l85VsJQ5STm4ImwSCHEDZ0vW4ctoZB6GkgqDcqnRSzw64718kVV5H1Wa1jyHdoZq6B4jzgUnB4p0YYl0JIB2U4rqrldyW7Mc3rNP3uhjOpQk0xDBuP2kWL2CV54JoWS1ceMzrVSVWl2zd94uD2TxyI3TsM3KrjwPFVv2DLMq8dDBXymEfYird1IPvICmasN6AS86lHZTk3h5aFMgBNBkLD8MypVY1TXvWa7Zq8kpodgWMK9oMEi7r0vFkPhpRobDqH6-P8J-PDeLTGzHk9Ncl9hIp6FWKxx4-97SEl0fuQ__&Key-Pair-Id=K3NV4LZ47N8M46)
   4. Click the message to be brought to the patient's chart
-## Reading Patient Messages
-To view and mark messages as read:
-  1. Navigate to the desired patient chart
-  2. Locate new messages by finding the speech bubble icon with down arrow and blue dot
-  3. Click on the desired message to expand it
-  4. Click the image within the
-  5. Select "Mark as Read"
-  6. Click on the patient name within the message to navigate to their chart if needed
 ### Filtering Messages
 The Message header provides filtering options to help you organize and prioritize your inbox. By default the message view will default to the unread messages for the logged in user. The view can be changed by modifying the filters.
   1. Select the drop-down menu of the desired filter
@@ -9417,25 +9420,28 @@ To send a message to a patient:
 ## Configuration & Set Up
 ### Care Team Assignment
 Patient messages automatically route to the designated care team lead for each patient. To ensure proper message delivery:
-  - **Prerequisites:** Patients must have a Team Lead assigned in their Care Team
+  - **Prerequisite:** Assign each patient a Care Team Lead so their messages reach the right person
   - **Admin permissions:** Care team assignments are managed through the Care Team settings
-**Important:** If a patient does not have a Team Lead assigned, messages sent from that patient will not automatically assign to any individual user.
+**Important:** If a patient doesn't have a Care Team Lead, their message goes to the staff member who most recently sent them a message. If no one on staff has messaged the patient, it goes to Canvas Bot. To keep messages with the right person, assign every patient a Care Team Lead.
 ### Patient App Link Expiration
-Patient app access links have built-in security features:
-  - Links expire after being clicked
-  - Links expire 3 hours after being sent if not opened
-  - Expiration time can be configured in Organization Settings under `accessTokenExpirationInSeconds`
+When you send a patient a message, Canvas texts or emails them a link that opens the Patient App without a password. For security:
+  - Each link works **once**. Opening the same link again shows an "Expired link" page.
+  - An unopened link stays valid for **30 days**.
+  - The session it opens lasts 15 minutes.
+Account activation and password reset links are different: they expire 3 hours after they are sent.
+### Helping Patients Read Past Messages
+Patients can read every message, old and new, by logging in to the Patient App at `https://<your-instance>.canvasmedical.com/app/login/` and opening **Messages**.
+A patient who hasn't set up a portal login yet needs an invite. Send one from the **Portal** section of the patient's profile. See [Managing the Canvas Patient Portal](https://help.canvasmedical.com/articles/7348270931-Managing-the-Canvas-Patient-Portal) for the steps.
 ## FAQ & Troubleshooting
 **Q: How can I manage messages for my provider?**
 A: Use the filters to filter by your provider to see incoming messages. Once the panel is filtered as desired, create a bookmark in Chrome as an easy link back to this view.
 **Q: What happens if the patient does not have a Team Lead in the Care Team?**
-A: A message sent from the patient will not automatically assign to an individual user. Ensure all patients have a designated Team Lead for proper message routing.
+A: The message goes to the staff member who most recently messaged the patient, or to Canvas Bot if no one has. Assign every patient a Care Team Lead so messages reach the right person.
 **Q: Do patient app links expire?**
-A: Yes, links expire after being clicked and also expire 3 hours after being sent if not opened. This can be configured in Organization Settings under `accessTokenExpirationInSeconds`.
+A: Yes. A message link works once and expires 30 days after it's sent if it isn't opened. To read messages again, the patient logs in to the Patient App with a username and password. Account activation and password reset links expire after 3 hours.
 ## Related Resources
   - **Care Teams** – Learn how to assign and manage care team leads for proper message routing
   - **Patient App Overview** – Understanding patient communication capabilities
-  - **Organization Settings** – Configure patient app link expiration settings
 **Keywords:** patient messages, inbox, patient app, care team, message filtering, patient communication, unread messages
 **Categories:** Patient Communication, Patient App, Care Team Management
 ----- END PAGE https://help.canvasmedical.com/articles/6255444430-patient-message-inbox

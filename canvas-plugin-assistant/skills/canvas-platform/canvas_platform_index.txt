@@ -1155,7 +1155,6 @@
 ### Messaging & Communication
 - [Patient Message Inbox](https://help.canvasmedical.com/articles/6255444430-patient-message-inbox)
     - Accessing Patient Messages
-    - Reading Patient Messages
         - Filtering Messages
         - Understanding Message Types and Icons
         - Reading Patient Messages
@@ -1163,6 +1162,7 @@
     - Configuration & Set Up
         - Care Team Assignment
         - Patient App Link Expiration
+        - Helping Patients Read Past Messages
     - FAQ & Troubleshooting
     - Related Resources
 
@@ -1373,6 +1373,7 @@
     - Manually Moving Claims to a New Revenue Queue
         - Manually Moving a Single Claim
         - Manually Moving Multiple Claims
+        - Moving Zero-Balance Claims to History
     - Managing Revenue Queues
         - Modifying Queues
         - Creating Custom Queues
