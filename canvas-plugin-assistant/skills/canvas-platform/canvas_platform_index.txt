@@ -718,6 +718,7 @@
 - [Chart Note | Print](https://help.canvasmedical.com/articles/2884413456-printing-a-chart-note)
         - Print a Note
         - Print a Note (RESTRICT_NOTE_SIGNING_TO_PROVIDERenabled)
+        - Reason for Visit and Custom HTML
         - Video: Print Chart Note
 - [Patient Chart | Select Note Type](https://help.canvasmedical.com/articles/5892012588-selecting-a-note-or-visit-type)
     - Tips & Tricks
@@ -1294,6 +1295,11 @@
         - Assigning requests
         - Responses prepared by a plugin
 
+### Hyperscribe
+- [Troubleshoot Scribe commands missing from your note after approval](https://help.canvasmedical.com/articles/3083912127-scribe-commands-missing-from-note-after-approval)
+    - Check for Missing Content
+    - Missing-Command Warning
+
 ## Revenue & Billing
 - [Posting Ruleset](https://help.canvasmedical.com/articles/5196278579-posting-ruleset)
     - Introduction
@@ -1414,6 +1420,7 @@
     - How you can access the audit trail
     - Availability
     - Audit trail access in Canvas
+    - FHIR API activity
     - SIEM export behavior
     - PHI and identifiers
     - Retention and archive behavior
@@ -1518,6 +1525,10 @@
         - Adding New Recipients
         - Requesting Access or Changes
     - FAQ & Troubleshooting
+- [Preparing 2026 MIPS Quality Data in Canvas](https://help.canvasmedical.com/articles/9280440413-preparing-2026-mips-quality-data-in-canvas)
+    - Preparing a quality report for a registry
+    - Can I use a Canvas QRDA Category III export for 2026?
+    - What if Promoting Interoperability is reweighted?
 
 ## Integration Partners
 

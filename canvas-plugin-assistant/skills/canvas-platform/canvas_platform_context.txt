@@ -2368,15 +2368,21 @@ Secret| Required| What it does
 
 
 ----- BEGIN PAGE https://help.canvasmedical.com/articles/2884413456-printing-a-chart-note
-A printed note is frequently desired within the clinic. Canvas includes basic patient demographic and visit information along with all contents of the encounter note in a note print out. If `RESTRICT_NOTE_SIGNING_TO_PROVIDER` setting is enabled in config the print template is updated to reflect signature history at the bottom of the print template as well as last modified time stamps next to each command.
+A printed note is frequently desired within the clinic. Canvas includes basic patient demographic and visit information along with printable contents of the encounter note in a note print out. Custom HTML displayed on a command in the chart is not automatically included in the printed note. If `RESTRICT_NOTE_SIGNING_TO_PROVIDER` setting is enabled in config the print template is updated to reflect signature history at the bottom of the print template as well as last modified time stamps next to each command.
 ### Print a Note
   - Begin with the desired patient's chart open
   - Click on the triple dot located to the right of the note's header
   - Select **Print note**
   - A PDF of the chart's note will be generated. Review this note.
-  - Select **Print -**  _You can adjust printer settings as desired._
+  - Select **Print -** _You can adjust printer settings as desired._
 ### Print a Note (`RESTRICT_NOTE_SIGNING_TO_PROVIDER` enabled)
 Enabling the `RESTRICT_NOTE_SIGNING_TO_PROVIDER` setting in Config will display the historical log of when the note was signed or amended at the bottom of the print out and if the latest version is signed or unsigned. It will also display the last modification and time stamp next to each command.
+### Reason for Visit and Custom HTML
+Custom HTML displayed on a Reason for Visit command appears in the chart, but the printed note does not use it. The printed Reason for Visit uses the command's plain-text comment. If that comment is empty, the printout shows **Not recorded** , even when custom HTML is visible in the chart.
+  - Keep a plain-text comment in the Reason for Visit command for information that needs to appear in the printed note.
+  - If your plugin needs to include formatted HTML in the printed note, use a **Custom Command** with `print_content`. Keep the plain-text Reason for Visit as well.
+  - Generate the note PDF and review the Reason for Visit and formatted content before printing or sharing it.
+For plugin implementation details, see the [Custom Command reference](https://docs.canvasmedical.com/sdk/commands-custom-command/).
 # Resources
 ### [Video: Print Chart Note](https://www.loom.com/share/bb1be1227717466b9e7581f5843f85ce?sid=8b10cc39-f51c-4952-86de-b73907e381ca)
 ----- END PAGE https://help.canvasmedical.com/articles/2884413456-printing-a-chart-note
@@ -2765,6 +2771,26 @@ A: Canvas has implemented fixes to prevent new duplicate coverages from being cr
 **Categories:** Lab Orders
 **Roles:** All roles
 ----- END PAGE https://help.canvasmedical.com/articles/3069343680-how-do-i-resolve-patient-coverages-must-be-sequential-lab-order-errors
+
+
+----- BEGIN PAGE https://help.canvasmedical.com/articles/3083912127-scribe-commands-missing-from-note-after-approval
+If content appears in the Scribe tab but is missing from your note after approval, review the note itself before completing your documentation. Generated content and content visible in the note are not always the same.
+# User's Guide
+## Check for Missing Content
+  1. Open the affected note and review the **Commands** tab.
+  2. Compare the note with the generated content in the **Scribe** tab. Identify which sections or commands are missing.
+  3. If you have already approved the Scribe content, reopen the **Scribe** tab to check for a missing-command warning.
+## Missing-Command Warning
+If Scribe detects that inserted commands are missing from the note, it displays:
+> N of M command(s) are missing from the note. Please contact support.
+The numbers indicate how many commands are missing out of the commands checked. The warning identifies missing content; it does not restore that content.
+Contact Canvas Customer Support if you see this warning or if content remains missing even without a warning. Explain which sections are missing and whether you have already entered replacement content manually. This helps avoid duplicate documentation when the note is reviewed.
+# FAQs
+**Q: Does reopening the Scribe tab restore missing commands?**  
+A: Reopening the tab checks for missing commands. It is not a recovery step. Contact Canvas Customer Support if content is missing.
+**Q: Should I report content I have already entered manually?**  
+A: Yes. Let Canvas Customer Support know what you added so it can be considered when reviewing the missing content.
+----- END PAGE https://help.canvasmedical.com/articles/3083912127-scribe-commands-missing-from-note-after-approval
 
 
 ----- BEGIN PAGE https://help.canvasmedical.com/articles/3097826946-campaigns-populations-patients
@@ -3861,6 +3887,11 @@ The customer-facing audit view is read-only. Access is controlled deliberately a
   - The audit view to be enabled for your instance.
   - The appropriate audit-view permission to be granted to the user or group that should see it.
 No existing customer role receives audit-view access automatically. This keeps audit data locked down by default.
+Once access is enabled and permission has been granted, open the admin console and select **Security > Security audit events**.
+## FHIR API activity
+The security audit trail includes record creates, updates, and deletes made by FHIR API clients, as well as requests refused for lack of permission.
+Successful FHIR API reads are not included in the security audit trail view. The view is not a complete log of every FHIR API request and cannot show which records an API client successfully retrieved.
+If you need help investigating FHIR read activity, contact Canvas Support with your Canvas instance and the date and time range to investigate, including the time zone. Canvas Support can help look up request activity, including when a read occurred, the resource type and record requested, and whether the request succeeded.
 ## SIEM export behavior
 When SIEM export is enabled, Canvas sends audit events as batched newline-delimited JSON (NDJSON) over HTTPS. Export dispatch runs approximately every 2 minutes.
 A delivery is considered successful when the configured endpoint returns a successful HTTP response. If your endpoint accepts a batch and then drops or rejects records downstream, Canvas may not be able to detect that from the dispatcher side. For that reason, customers should monitor their SIEM or intermediary pipeline for dropped-event counts and reconcile received events as needed.
@@ -14596,6 +14627,20 @@ This process begins in an open clinical note.
 ----- END PAGE https://help.canvasmedical.com/articles/9270587920-command-history-of-present-illness
 
 
+----- BEGIN PAGE https://help.canvasmedical.com/articles/9280440413-preparing-2026-mips-quality-data-in-canvas
+Canvas is an ONC-certified EHR and can provide data for Merit-based Incentive Payment System (MIPS) quality reporting. **Canvas does not submit MIPS data to CMS on your behalf.** Your organization or an authorized third party, such as a qualified registry, submits through the [CMS Quality Payment Program (QPP)](https://qpp.cms.gov/data-management/submitting-data) using the methods available for your selected measures. For most 2026 MIPS data, the [CMS submission window](https://qpp.cms.gov/resources/timeline) is January 4–March 31, 2027.
+## Preparing a quality report for a registry
+  1. **Confirm how you'll report.** Check your participation status in QPP, confirm which clinicians you'll report for and whether you'll report as individuals or as a group, and identify the measures you plan to submit. Not every measure can be submitted through a registry.
+  2. **Confirm the registry's requirements.** Canvas does not recommend a specific registry. Find the 2026 qualified registry list in the [QPP Resource Library](https://qpp.cms.gov/resources/resource-library). Ask whether the registry supports your specific measures and accepts a patient-level spreadsheet or CSV. Request its file template, required fields, secure delivery instructions, and deadline.
+  3. **Check the data before building the report.** Share the performance year, measure IDs, reporting scope, and the registry's blank template with Canvas Support. We can help check whether each required field is captured in Canvas and whether a custom report can match the template. Canvas does not have a standard MIPS report. A custom [Google Delivered Planned Report](https://help.canvasmedical.com/articles/7316720617-scheduled-reports) can include visits recorded in Canvas across all payers for January 1–December 31, 2026, if those records are available in your instance. It pulls structured data, such as coded diagnoses or procedures, questionnaire answers, and vitals. It does not extract data documented only in free-text notes. Use each measure's specifications to confirm which patients and visits to include.
+  4. **Validate and send the file.** Have the registry confirm that the report matches its requirements, then send the file using the registry's secure process. The spreadsheet or CSV provides source data for the registry; it is not itself a CMS submission file. After the registry submits, check your submission in QPP.
+## Can I use a Canvas QRDA Category III export for 2026?
+No. Canvas's QRDA Category III export covers older versions of a limited set of electronic clinical quality measures (eCQMs). **None of those exports is valid for 2026 MIPS submission.** EHR certification and in-Canvas quality tracking do not mean a current-year submission file is available. If a selected measure is available only as an eCQM, a patient-level spreadsheet is not a substitute for the required eCQM submission. Confirm your options with your submitter before finalizing your measures.
+## What if Promoting Interoperability is reweighted?
+Certified EHR technology is required when reporting the Promoting Interoperability (PI) category. If CMS confirms that PI is automatically reweighted for your reporting entity, such as an eligible small practice, you do not need to submit PI data. If you intend to keep that reweighting, tell your submitter not to include PI data: a qualifying PI submission overrides it and CMS will score the category. See [CMS guidance for small practices](https://qpp.cms.gov/resources/small-practice).
+----- END PAGE https://help.canvasmedical.com/articles/9280440413-preparing-2026-mips-quality-data-in-canvas
+
+
 ----- BEGIN PAGE https://help.canvasmedical.com/articles/9313970678-training-management-and-product-owners
 Each video has an attached practice activity which walks you through the review functionality and surveys that will capture your confidence of the feature. Once the activity has been completed, you will receive an email with supplemental knowledge center articles.
 As a manager or product owner, it is critical for you to have an in-depth knowledge of all aspects of Canvas. If you have not done so already, please review and complete the following sections before moving onto the features specific to a user in your role.
@@ -15141,6 +15186,11 @@ The Allergy commands are available to document patient allergies into the patien
     - All
   - Click on the filter icon to hide the filter drop down
 ## FAQ:
+**Q:** How do I document a sulfa allergy when the patient does not know the specific medication?
+**A:** In the Allergy field, search for "sulfa" and select **Sulfa (Sulfonamide Antibiotics) (allergy group)**. An entry labeled **(allergy group)** represents a class rather than a single product. Review the search results for the full entry name; the group may not be the first result.
+Use the **Reaction** field to document the reported reaction and any medication names the patient remembers. This free-text field has a **512 character limit**. Complete the remaining fields and select **RECORD** to commit the command to the note.
+**Q:** Why can't I find a plain codeine entry in the Allergy dropdown?
+**A:** A search for "codeine" can return many codeine-containing products, and the plain codeine entry may not appear in the dropdown. You can use a class allergy listing for this if needed.
 **Q:** I made a mistake, how do I remove this command?
 **A:** Commands can be entered in error, but not deleted. Please review the Entering a Command in Error document for directions. 
 **Q:** How do I print this command?
