@@ -10815,6 +10815,19 @@ Published changes apply when the form is used going forward. They do not update 
   - **Carry forward:** Configure whether previously recorded responses can populate the form the next time it is used.
   - **Social Determinants display:** Configure whether questionnaire responses display in the Social Determinants section of the patient summary, when applicable.
   - **Status:** Publish or unpublish a form to control whether it is available for use in Canvas.
+### Check Scoring After Publishing
+Publishing an edit to a scored questionnaire in Questionnaire Builder can clear its scoring setting. Responses can still be saved without a score. Response values alone do not enable scoring.
+After publishing a scored questionnaire:
+  - Open **Settings > Practice: Questionnaires** with an account that has permission to edit questionnaires.
+  - Select the active version of the questionnaire.
+  - Check **Scoring function name** and restore the appropriate scoring function if it is blank. For the standard PHQ-9, use `phq9`. See **Questionnaire Scoring** below for other supported functions.
+  - Click **Save**.
+  - Confirm that the next completed questionnaire produces the expected score.
+Use a built-in scoring function only when the questionnaire still matches the instrument it was designed to score. If questions or responses have been added or changed, contact Canvas Support to confirm the appropriate scoring approach before applying a function.
+Check the scoring setting again after each edit published through Questionnaire Builder.
+### Completed Questionnaires Without Scores
+A missing score does not necessarily mean a questionnaire was not sent or completed. For questionnaires completed through the patient portal, review the **Patient portal forms** note for the saved responses.
+Restoring the scoring setting applies to questionnaires completed going forward. It does not automatically recalculate scores for questionnaires already completed. Contact Canvas Support if previously completed questionnaires need scores recalculated.
 ## Building via Google Sheets
 Questionnaires are created using a Google Sheet template that was shared during onboarding. Please reach out to the Canvas Onboarding Manager if assistance is needed locating the template
   - The template allows configuration without needing code.

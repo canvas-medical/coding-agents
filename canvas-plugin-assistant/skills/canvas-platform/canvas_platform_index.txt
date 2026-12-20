@@ -408,6 +408,8 @@
         - Create a New Form
         - Edit an Existing Form
         - Builder Settings
+        - Check Scoring After Publishing
+        - Completed Questionnaires Without Scores
     - Building via Google Sheets
     - Questionnaire Types
     - Codes
