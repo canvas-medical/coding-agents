@@ -3,6 +3,7 @@ This guide explains how to add additional fields that will appear when schedulin
 ##  What you'll learn: 
   - Use the [`AppointmentMetadataCreateForm`](/sdk/appointment-metadata-create-form-effect) effect to display additional fields when scheduling an appointment.
   - Use the [`FormField`](/sdk/appointment-metadata-create-form-effect/#formfield) class to create fields
+  - Block a booking based on the values entered in your fields
 ##  Appointment Metadata Create form plugin 
 ####  1\. FormField 
 To create the form, we need to specify which items will be included. For this, we use the [`FormField`](/sdk/appointment-metadata-create-form-effect/#formfield) class, where we can define our inputs and their attributes.
@@ -66,13 +67,39 @@ Here's an example of a complete plugin showcasing the different input types.
 ####  4\. The Output 
 Below, you can see how it will appear in the app — these fields will be stored as appointments metadata.
 ![appointments-additional-fields](/assets/images/appointments-additional-fields.png)
+####  5\. Validate field values before booking 
+To stop a booking based on what the user enters in your fields, add a handler for the [`APPOINTMENT__FORM__UPDATED`](/sdk/events/#appointment__form__updated) event. Canvas sends this event as the user fills in the scheduling form. The event's `selected_values["additional_fields"]` context holds one `{"key": ..., "values": ...}` entry for each of your fields. `key` is the `FormField` key, and `values` is the field's current value, or `""` when the field is empty.
+Return an [`EventValidationError`](/sdk/effect-event-validation-error/) effect to disable the Book button. Its error messages appear as a tooltip on the button.
+    ```python
+    from canvas_sdk.effects import Effect
+    from canvas_sdk.effects.validation import EventValidationError
+    from canvas_sdk.events import EventType
+    from canvas_sdk.handlers import BaseHandler
+    SERVED_STATES = {"CA", "MI"}
+    class StateValidationHandler(BaseHandler):
+        RESPONDS_TO = EventType.Name(EventType.APPOINTMENT__FORM__UPDATED)
+        def compute(self) -> list[Effect]:
+            selected_values = self.event.context["selected_values"]
+            fields = {
+                field["key"]: field["values"]
+                for field in selected_values["additional_fields"]
+            }
+            state = fields.get("state", "")
+            # An empty field arrives as "", so wait until the user enters a state.
+            if state and state not in SERVED_STATES:
+                validation = EventValidationError()
+                validation.add_error(f"We don't see patients in {state}.")
+                return [validation.apply()]
+            return []
+    ```
+If the user then enters a served state, your handler returns no error for the next `APPOINTMENT__FORM__UPDATED` event. The Book button is enabled again.
 ----- END PAGE https://docs.canvasmedical.com/guides/appointments-additional_fields/
 
 
 ----- BEGIN PAGE https://docs.canvasmedical.com/guides/automating-note-and-billing-workflows/
 Plugins can react to clinical and administrative events on notes and automate steps that staff would otherwise do by hand: carrying commands forward to a new note, reassigning a note based on the payer, attaching billing line items to a diagnosis, and notifying an external system when a note is locked. This guide collects several event-driven patterns that share the same shape — listen for an event, read the relevant data, return an effect.
 ##  Carrying commands forward to a new note 
-When a command is created or deleted, the event context already carries the data you need — you usually do not have to query the database. For example, to restore a Diagnose command after it is deleted (and re-apply the same code the user had selected), listen for `DIAGNOSE_COMMAND__POST_DELETE` and read the code straight from the context.
+When a command is created or deleted, the event context already carries the data you need — you usually do not have to query the database. For example, to restore a deleted Diagnose command with the code the user had selected, listen for `DIAGNOSE_COMMAND__POST_DELETE` and read the code from the context. Restore it as an [Assess](/sdk/commands/#assess) with that `icd10_code`, because [`DiagnoseCommand` is deprecated](/sdk/commands/#diagnose). An Assess records the condition the same way and reuses a condition already on the patient's chart.
 On a Diagnose delete, `self.context['fields']` looks like this:
     ```python
     {
@@ -94,32 +121,32 @@ On a Diagnose delete, `self.context['fields']` looks like this:
         'approximate_date_of_onset': None,
     }
     ```
-The selected ICD-10 code is at `self.context['fields']['diagnose']['value']`. That makes the handler simple:
+The selected ICD-10 code is at `self.context['fields']['diagnose']['value']`. The handler originates an Assess with it:
     ```python
-    from canvas_sdk.commands.commands.diagnose import DiagnoseCommand
+    from canvas_sdk.commands import AssessCommand
     from canvas_sdk.effects import Effect
     from canvas_sdk.events import EventType
     from canvas_sdk.protocols import BaseProtocol
     from logger import log
     class HandleDiagnoseCommandDelete(BaseProtocol):
-        """Adds a Diagnose command back if it is deleted."""
+        """Adds a deleted Diagnose back as an Assess with the same code."""
         RESPONDS_TO = [
             EventType.Name(EventType.DIAGNOSE_COMMAND__POST_DELETE),
         ]
         def compute(self) -> list[Effect]:
             note_id = self.context.get("note", {}).get("uuid")
             patient_id = self.context.get("patient", {}).get("id")
-            diagnose_command = DiagnoseCommand(note_uuid=note_id)
+            assess_command = AssessCommand(note_uuid=note_id)
             try:
                 icd10_code = self.context.get("fields", {}).get("diagnose", {}).get("value")
                 if icd10_code:
-                    log.info(f"restoring diagnose command with code: {icd10_code}")
-                    diagnose_command.icd10_code = icd10_code
+                    log.info(f"restoring diagnosis as an assess with code: {icd10_code}")
+                    assess_command.icd10_code = icd10_code
                 else:
                     log.info(f"no code found for patient: {patient_id}, restoring command without code")
             except Exception as e:
                 log.info(f"Failed to find icd10 code for patient: {patient_id}, error: {e}")
-            return [diagnose_command.originate()]
+            return [assess_command.originate()]
     ```
 The general pattern for a "carry forward" plugin is to read a `Command.data` attribute (or, as above, the context fields) and originate a duplicate command with the same data. You do not always want to carry every command forward verbatim — sometimes you want to advance it to the next stage instead (for example, carrying a prior Diagnose forward as an Assess of that condition rather than duplicating the diagnosis). For a fuller worked example, see the Medical Software Foundation [carry-forward extension](https://github.com/Medical-Software-Foundation/canvas/tree/action-button-examples-for-developer-support/extensions/carry-forward).
 ##  Reassigning a note based on the payer 
@@ -1562,6 +1589,13 @@ When an instance you name isn't a test instance, nothing is deployed, and `deplo
     acme__paperwork_eviscerator at 3f2a9c1e7b04 isn't on main, so it deploys only to your organization's test instances (acme-dev, acme-studio), and acme-prod isn't one. It can be deployed to acme-prod once it is on main.
     ```
 When the instance could be a test instance, the message adds who can add it and where. When your organization has no test instances, the message says so and names who can make one. Merge the change to `main` to deploy it to any other instance.
+###  Deploy a branch that's already on Canvas Platform 
+To deploy a branch someone else pushed, name it with [`canvas deploy --ref`](/sdk/canvas_cli/#canvas-deploy). Canvas Platform looks the branch up in the plugin's repository, so it doesn't need to be in your local clone, and nothing is pushed. `deploy` reads only the plugin's name and publisher from the folder you give it, so any checkout of the plugin works, such as one from [`canvas clone`](/sdk/canvas_cli/#canvas-clone).
+Canvas Studio keeps a project's work in progress on the `canvas-studio` branch, so you can deploy it to any of your organization's test instances:
+    ```console
+    $ canvas deploy paperwork-eviscerator/acme__paperwork_eviscerator --ref canvas-studio --instance acme-staging
+    ```
+`--ref` also takes a tag or a full commit SHA.
 ----- END PAGE https://docs.canvasmedical.com/guides/designating-test-instances/
 
 
@@ -3081,7 +3115,13 @@ No. A plugin in a monorepo deploys from where it is with `canvas deploy --snapsh
 ###  Do we need to re-enter our plugins' variables and secrets? 
 No. Your plugins' variables and secrets carry over as they are.
 ###  Does anything change for our custom data? 
-No. Your plugins keep reading and writing the same custom data, and Canvas handles the namespace access keys as part of the upgrade.
+Your data doesn't. Your plugins keep reading and writing the same custom data, and Canvas handles the namespace access keys as part of the upgrade.
+The manifest of a plugin that uses custom data needs one change before its first `canvas deploy`. Canvas Platform supplies `namespace_read_access_key` and `namespace_read_write_access_key`, and refuses a push whose manifest declares them. For each such plugin:
+  1. Remove `namespace_read_access_key` and `namespace_read_write_access_key` from the manifest's `variables` and `secrets` lists.
+  2. Keep the `custom_data` block as it is.
+  3. Commit the change.
+  4. Run `canvas deploy`, adding `--snapshot` for a plugin in a monorepo.
+See [Custom data on Canvas Platform](/sdk/custom-data-sharing-data/#custom-data-on-canvas-platform).
 ###  How much work is this for our team? 
 Your Organization admin sets up access and roles in Canvas Platform. Each developer runs `canvas login` once per machine and uses `canvas deploy` where they used `canvas install`. Each pipeline gets a service account token and the same command change. Canvas handles every other part of the upgrade.
 ###  Will our plugins stop running or be degraded during the system upgrade? 
@@ -3440,6 +3480,14 @@ Sign in once with `canvas login`, commit your changes, and pass the path to the 
     $ canvas deploy plugins/acme__intake --snapshot --instance acme-staging
     ```
 `deploy` builds one commit on top of the plugin's `main` on Canvas Platform, pushes it from a temporary repository, and deploys it. Your repository's `origin`, git config and index are never changed. Uncommitted changes in the package are refused rather than committed. Add `--push-only` to publish the code and its [catalog listing](/sdk/canvas_manifest/#catalog) without deploying to an instance.
+###  Deploy a branch that isn't merged yet 
+Without `--branch`, a snapshot always goes to the plugin's `main` on Canvas Platform, whichever branch you have checked out and whichever instance you name. `main` on Canvas Platform is what every instance, including production, can receive, so a snapshot of unmerged work makes that work the next thing your production deploys build on.
+To try a branch before it merges, add `--branch`, and give it the same name as your branch so the two stay easy to match:
+    ```console
+    $ canvas deploy plugins/acme__intake --snapshot --branch add-intake-reminders --instance acme-staging
+    ```
+The snapshot goes to that branch on Canvas Platform and leaves `main` alone. A commit that isn't on `main` deploys only to your organization's [test instances](/guides/designating-test-instances/), so `acme-staging` has to be one. Once the branch merges, deploy from your `main` without `--branch`.
+If unmerged work has already reached `main`, the next deploy from your `main` stops, as described in When a snapshot stops, because it lacks that work. To keep the changes, merge the branch and deploy again. To remove them, merge the branch with a merge commit (`git merge --no-ff`), revert that merge in a new commit (`git revert -m 1 <merge commit>`), and deploy again. A squash or rebase merge followed by a revert still stops, because after the revert HEAD no longer changes the files that the branch changed.
 ##  Deploy from CI 
 A pipeline signs in as a [service account](/sdk/canvas_cli/#service-accounts-for-cicd): create one on the Credentials page in Canvas Platform, store its token as a CI secret, and expose it as `CANVAS_PLATFORM_TOKEN`. A snapshot needs no git identity on the runner. Check out full history without file contents, as below: the check that stops a deploy from rolling the plugin back needs the commit `main` was last deployed from, and a shallow checkout usually lacks it, so `deploy` skips that check there and says so. This GitHub Actions workflow deploys one plugin whenever a change to it merges:
     ```yaml
@@ -4551,7 +4599,7 @@ With `--push-only`, `deploy` stops after the push and prints the command that in
     ```console
     $ canvas deploy paperwork-eviscerator/acme__paperwork_eviscerator --push-only
     Pushed acme__paperwork_eviscerator 5d768a166204 to main on Canvas Platform.
-    To install this commit on an instance: canvas deploy paperwork-eviscerator/acme__paperwork_eviscerator --ref 5d768a166204
+    To install this commit on an instance: canvas deploy paperwork-eviscerator/acme__paperwork_eviscerator --ref 5d768a1662049c3e1f0b7a2d84e6c5b3f9a01d27
     ```
 **Deploying a branch to a test instance**
 To deploy plugin code not yet merged to `main` on a test instance, use `--branch`:
@@ -4564,6 +4612,11 @@ To deploy plugin code not yet merged to `main` on a test instance, use `--branch
 Canvas Studio keeps a plugin's work in progress on its `canvas-studio` branch on Canvas Platform. When a Studio project is opened, and before any deploy from it, Studio brings in new commits on `main` and `canvas-studio` that it has not synced yet, so changes you push from a `canvas clone` checkout become part of the project. In Test & Iterate, its next deploy waits for a Studio user to acknowledge the new commits. In Final Review or Published, the project keeps its stage: Studio updates its Testing Checklist to the new commits and redeploys them to the Studio test instance, asking a Studio user first unless that user's own open or Publish brought the commits in. A gated project that has been promoted does this only in Promoted, while its pull request is open or after it is merged, as described in [Working with a monorepo](/guides/working-with-a-monorepo/#with-canvas-studio-and-gated-release).
   - **Gated release:** Studio's changes reach you as a pull request in your organization's repository, and your snapshot deploys on `main` are brought back into the project. See [Working with a monorepo](/guides/working-with-a-monorepo/#with-canvas-studio-and-gated-release).
   - **Direct release:** Studio pushes plugin code to `main` when a Studio user publishes. To work on in-progress changes with Studio users, push to `canvas-studio` with `--branch canvas-studio`, which deploys only to your organization's [test instances](/guides/designating-test-instances/). A `canvas clone` checkout starts on `main`, and `deploy` pushes without force, so the push is rejected while `canvas-studio` holds commits that HEAD lacks. Run `git fetch` and `git checkout canvas-studio` first, then commit your changes and deploy.
+To try a project's current work on another of your organization's test instances, deploy the branch without fetching or checking it out:
+    ```console
+    $ canvas deploy paperwork-eviscerator/acme__paperwork_eviscerator --ref canvas-studio --instance acme-staging
+    ```
+Canvas Platform looks up `canvas-studio` in the plugin's repository, and nothing is pushed. See [Deploy a branch that's already on Canvas Platform](/guides/designating-test-instances/#deploy-a-branch-thats-already-on-canvas-platform).
 **Choosing the publisher**
 `canvas deploy` publishes the plugin as:
   1. The manifest `publisher`, when it's set.
@@ -5185,7 +5238,7 @@ Field | Type | Required | Description
 `content`, `effects`, and `views` are accepted for compatibility and have no effect. `canvas init` adds them as empty lists, and you can remove them.
 ##  Variables 
 `variables` declares the configuration values and secrets a plugin reads from `self.secrets` at runtime. Values are set per instance with [`canvas config set`](/sdk/canvas_cli/#canvas-config-set). See [Managing Variables](/sdk/secrets/).
-`namespace_read_access_key` and `namespace_read_write_access_key` are reserved for a plugin deployed through Canvas Platform: Canvas Platform supplies them to plugins entitled to a custom data namespace, and refuses a manifest that declares them.
+`namespace_read_access_key` and `namespace_read_write_access_key` are reserved for a plugin deployed through Canvas Platform: Canvas Platform supplies them to plugins entitled to a custom data namespace. It refuses a manifest that declares either key in `variables` or in the deprecated `secrets` list.
 Field | Type | Required | Description  
 ---|---|---|---  
 `name` | string | Yes | The key the value is read under in `self.secrets`.  
@@ -8618,7 +8671,7 @@ Assess with `icd10_code` | The condition is active and you are assessing it, whe
 MedicalHistory | You are backfilling a condition the patient had in the past that is not active now.  
 AddCondition | The condition was diagnosed previously and is still active, you are not assessing it, and the patient's chart doesn't have its code yet. For a code already on the chart, use Assess.  
 SurgicalHistory | You are recording a past surgical procedure.  
-Diagnose | Still available for a new active condition you are assessing for the first time, but planned for retirement in a future release. Use Assess with `icd10_code` instead.  
+Diagnose | Deprecated. Use Assess with `icd10_code` instead. Diagnose still records a new active condition you are assessing for the first time, until its retirement in a future release.  
 Each of these writes a [Condition](/sdk/data-condition/#condition) when it records a new one. They differ in what they set on it, which is what decides where it shows up and which commands can act on it later:
 Command | `clinical_status` | `surgical` | Opens an assessment  
 ---|---|---|---  
@@ -8980,7 +9033,7 @@ Reason | Value | Description
     ```
 * * *
 ###  Diagnose 
-> **Warning:** Diagnose is planned for retirement in a future release, and `DiagnoseCommand` will be deprecated then. Use AssessCommand with `icd10_code` for new work: it records a new condition the same way, and reuses the patient's charted condition instead of adding a duplicate. Existing plugins that use `DiagnoseCommand` keep working for now, and Canvas Support can record their Diagnose commands as Assess while you move off Diagnose (see **Recording Diagnose as Assess** below). See [Important Dates](/product-updates/important-dates/). 
+> **Warning:** `DiagnoseCommand` is deprecated, and the Diagnose command is planned for retirement in a future release. Use AssessCommand with `icd10_code` instead: it records a new condition the same way, and reuses the patient's charted condition instead of adding a duplicate. Existing plugins that use `DiagnoseCommand` keep working for now, and Canvas Support can record their Diagnose commands as Assess while you move off Diagnose (see **Recording Diagnose as Assess** below). See [Important Dates](/product-updates/important-dates/). 
 Records an active condition and assesses it for the first time. See Recording a condition for how it compares to Assess, MedicalHistory and AddCondition.
 **Recording Diagnose as Assess** :
 As part of the rollout retiring the Diagnose command, Canvas records a `DiagnoseCommand` a plugin originates as an Assess, as described below. Existing plugins keep working without code changes, and a code the patient already has reuses the charted condition instead of adding a second one. To use this behavior now, ahead of the rollout, [contact Canvas Support](https://canvas-medical.help.usepylon.com/). The Assess command must also be enabled on the instance.
@@ -8990,6 +9043,7 @@ With it on, Canvas saves each `DiagnoseCommand` a plugin originates, alone, in a
   - An ICD-10 code Canvas doesn't recognize still creates the command, with no condition set, as it does on Diagnose. Editing a saved command to such a code raises an error instead.
   - Your handlers receive Assess events for the command, and SDK queries return it with `schema_key="assess"`.
 Calling `edit()`, `commit()`, `delete()`, `enter_in_error()`, or `upsert_metadata()` on the `DiagnoseCommand` still works, because Canvas follows the type each command was saved as. Commands already in a note keep working when the setting is turned on or off.
+The setting also changes what clinicians see in a note. When Assess is turned on in the instance's command settings, Diagnose leaves the note's command menu, even if Diagnose is turned on there too. A saved automation that adds a Diagnose adds an Assess instead.
 **Command-specific parameters** :
 Name | Type | Required to commit | Description  
 ---|---|---|---  
@@ -10886,6 +10940,10 @@ Field Name | Type | Required | Description
 `ncpdp_quantity_qualifier_code` | _string_ | `true` | NCPDP code indicating the quantity qualifier.  
 `description` | _string_ | `false` | The clinical quantity description to dispense (e.g. `"0.5 mL vial"`). Use this field to narrow the selection to the correct clinical quantity when multiple options are available for the same NDC and qualifier code. If omitted, the first available clinical quantity is used.  
 These values come from the `clinical_quantities` array returned by the [medication search](/sdk/utils/#searching-for-medications): `representative_ndc` ← `representative_ndc`, `ncpdp_quantity_qualifier_code` ← `erx_ncpdp_script_quantity_qualifier_code`, and `description` ← `clinical_quantity_description`.
+On a Prescribe, Refill, or AdjustPrescription command, Canvas uses the first of these dosage forms of the medication that applies:
+  - The form whose NDC and qualifier code both match. A Refill can send the NDC that the medication search lists today, even when the patient's record holds that form under an older NDC.
+  - The one form with the same qualifier code, and the same `description` when you send one.
+  - The medication's only form, even when its qualifier code differs from the one you sent.
 **Usage Example** :
     ```python
     from canvas_sdk.commands import PrescribeCommand
@@ -11468,7 +11526,7 @@ AttributeHub tables live inside your plugin's custom data namespace, so a plugin
     ```
 Use `read_write` to create hubs or set attributes. `read` is enough to query hubs in a namespace that another plugin already owns.
 A plugin that creates its own namespace needs no access key. Canvas generates `namespace_read_access_key` and `namespace_read_write_access_key` when the first `read_write` plugin initializes the namespace, and stores both on that plugin so you can retrieve them from the Admin UI.
-A plugin deployed with [`canvas deploy`](/sdk/canvas_cli/#canvas-deploy) that joins a namespace another plugin owns declares only its `custom_data` block. Canvas Platform supplies the access key once the organization that runs the instance consents, and refuses a manifest that declares `namespace_read_access_key` or `namespace_read_write_access_key` in `variables`. See [Custom data on Canvas Platform](/sdk/custom-data-sharing-data/#custom-data-on-canvas-platform).
+A plugin deployed with [`canvas deploy`](/sdk/canvas_cli/#canvas-deploy) that joins a namespace another plugin owns declares only its `custom_data` block. Canvas Platform supplies the access key once the organization that runs the instance consents, and refuses a manifest that declares `namespace_read_access_key` or `namespace_read_write_access_key` in `variables` or `secrets`. See [Custom data on Canvas Platform](/sdk/custom-data-sharing-data/#custom-data-on-canvas-platform).
 A plugin installed with the deprecated `canvas install` that joins a namespace another plugin owns declares the matching key as a variable, so that an operator can set the value at install time:
     ```json
     "variables": [
@@ -13010,7 +13068,9 @@ For a full overview of how namespaces are created, managed, and cleaned up durin
 For a plugin deployed with [`canvas deploy`](/sdk/canvas_cli/#canvas-deploy), Canvas Platform holds each namespace's access keys and sends them to every plugin entitled to them, so no key is copied between plugins:
   - The first plugin that declares `"access": "read_write"` for a namespace on an instance creates it there and owns it.
   - Another plugin that declares the same namespace, to read or to write, needs consent from the organization that runs the instance. `canvas deploy` shows each consent request and asks you to answer it; the deployment starts once every request is approved, and an approval stands for later deploys to that instance.
-  - Leave `namespace_read_access_key` and `namespace_read_write_access_key` out of the manifest's `variables`. Canvas Platform supplies them, refuses a manifest that declares them, and refuses `canvas config set` for them.
+  - Leave `namespace_read_access_key` and `namespace_read_write_access_key` out of the manifest's `variables` and out of its deprecated `secrets` list. Canvas Platform supplies both keys and refuses `canvas config set` for them. 
+    - Canvas Platform refuses a push whose manifest declares either key in either list, with a reason such as `namespace_read_write_access_key is set by Canvas for custom data and cannot be declared.`
+    - To fix it, remove the key from `variables` and `secrets`, keep the `custom_data` block, commit the change, and run `canvas deploy` again.
   - A namespace that already exists on an instance, created by a plugin installed with `canvas install`, keeps its data and its keys. Canvas records those keys with Canvas Platform when it upgrades your organization's plugins; see [Upgrading to Canvas Platform](/guides/upgrading-to-canvas-platform/).
 ###  Access keys for plugins installed with `canvas install` (deprecated) 
 > **Warning:** `canvas install` is deprecated, and support ends on December 14, 2026. The rest of this section describes how plugins installed straight onto an instance share a namespace. Plugins deployed with `canvas deploy` share a namespace as described in Custom data on Canvas Platform. 
@@ -15760,6 +15820,10 @@ A Claim.MD edit code, such as `DP01`, `PH-INSSX`, `PHTXNMY1`, or `CHGAMT` | Clai
 A claim adjustment or remark code, such as `CO-45`, `CO-16`, or `N381` | The payer's remittance denied or adjusted a service | `ERA DENIAL - Claim / service lacks information which is needed for adjudication. Check Remittance Remark Codes` | Empty  
 `fields` holds a comma-separated list of Claim.MD field names, such as `diag_ref_1`, `charge_1`, `bill_taxonomy`, or `prov_npi`. It's empty for messages from the payer.
 Treat `response` as display text. The same code can come with different wording from different payers. The text can also quote a value from the claim in brackets, such as a taxonomy code or an NPI.
+Claim.MD reports its own messages about a claim twice:
+  - When Canvas uploads the claim, Claim.MD replies at once with messages such as `Acknowledged`, edit warnings, and rejections. These messages have no ID, so their `clearinghouse_response_id` is empty.
+  - Claim.MD's response feed later sends the same messages again, each with an ID.
+Canvas stores these messages once. When the feed repeats the messages of an upload reply, Canvas writes the feed's IDs into `clearinghouse_response_id` on the stored details and adds no new `ClaimResponse`. The stored details keep their `status` and the response keeps its `response_time`, even when the feed reports a different one. A resubmitted claim that Claim.MD rejects again for the same reason gets a new `ClaimResponse`.
 To list the problems on a claim with the fields to fix:
     ```python
     from canvas_sdk.v1.data import Claim
@@ -16189,7 +16253,7 @@ Field Name | Type | Description
 dbid | Integer |   
 claim | Claim |   
 status | String | Code the clearinghouse sent; see ClaimResponseStatus  
-response_time | DateTime |   
+response_time | DateTime | When Claim.MD reported the response. For an upload reply, when Canvas received it. Otherwise Claim.MD's time in its account's own time zone, read as UTC, so it can be several hours off  
 clearinghouse_claim_id | String |   
 remote_claim_id | String |   
 batch_id | String |   
@@ -16216,7 +16280,7 @@ Field Name | Type | Description
 ---|---|---  
 dbid | Integer |   
 claim_response | ClaimResponse |   
-clearinghouse_response_id | String | Claim.MD's ID for this message  
+clearinghouse_response_id | String | Claim.MD's ID for this message. Empty until Claim.MD's response feed reports the message; see What a claim response detail holds  
 response_code | String | The message's code, such as `ACK`, `A220-PR`, `DP01`, or `CO-45`  
 response | String | The message text  
 fields | String | Comma-separated Claim.MD field names the message is about, or empty  
@@ -21250,6 +21314,37 @@ When a lab result names the lab that performed a value, the LabValue points to a
     for value in report.values.select_related("performer"):
         performing_lab = value.performer.name if value.performer else None
     ```
+###  Health Gorilla order status 
+When staff send a lab order electronically, Canvas transmits it to Health Gorilla and records the progress of the send on the order. Canvas sets `transmission_type` to `H` when it starts the send. Health Gorilla returns its result asynchronously, so Canvas checks for the result after the send.
+The order's `manual_processing_status` and `manual_processing_comment` show where the send stands:
+`manual_processing_status` | What it means | `manual_processing_comment`  
+---|---|---  
+`IN_PROGRESS` | Canvas started the send and is waiting for Health Gorilla's result. | `Awaiting Response`  
+`PROCESSED` | Health Gorilla accepted the order. Canvas also sets `healthgorilla_id`. | `Sent electronically.`  
+`NEEDS_REVIEW` | The order needs staff action before the lab receives it. | The error that stopped the send  
+ManualProcessingStatus also has a `FLAGGED` value, which Canvas doesn't set when it sends an order.
+Canvas sets `NEEDS_REVIEW` in these cases:
+  - Canvas couldn't send the order, for example because it couldn't find a provider with a valid NPI for the order. Canvas also changes `transmission_type` to `M` (manual).
+  - The patient's registration or coverage is missing information the order needs, such as a mailing address, complete coverage details, or a payer address. `transmission_type` stays `H`.
+  - Health Gorilla returned an error. When the lab requires some of the tests to be placed in separate orders, the comment lists the groups of tests.
+  - Health Gorilla's result expired or couldn't be found when Canvas checked for it.
+To find the orders that need staff action, filter on `NEEDS_REVIEW` and read the reason from `manual_processing_comment`:
+    ```python
+    from canvas_sdk.v1.data.lab import LabOrder
+    needs_review = LabOrder.objects.committed().filter(
+        manual_processing_status=LabOrder.ManualProcessingStatus.MANUAL_PROCESSING_STATUS_NEEDS_REVIEW,
+    )
+    for order in needs_review:
+        reason = order.manual_processing_comment
+    ```
+####  Follow-up tasks 
+When the send itself fails, Canvas creates a [Task](/sdk/data-task/#task) for the first [Team](/sdk/data-team/#team) whose `responsibilities` include `COMPLETE_OPEN_LAB_ORDERS` ([Complete open lab orders](/sdk/data-team/#teamresponsibility)). If no team has that responsibility, Canvas doesn't create a task. The task's `title` depends on the cause:
+  - `Error Handling: Lab Order ID <order id>` when Canvas couldn't send the order. The task's comment holds the error message.
+  - `Update registration and resubmit lab order on <date of service>` when the patient's registration or coverage is missing information. The date has the form `YYYY-MM-DD`, and Canvas adds the `Urgent` label when the instance has one.
+An error that Canvas finds later, in Health Gorilla's result, sets `NEEDS_REVIEW` without creating either task.
+####  Parent orders and replacement orders 
+`parent_order` doesn't link a replacement order to the order it replaces. Canvas sets `parent_order` only on a sub-order it creates when it splits one order into several for Health Gorilla. The parent's sub-orders are in its `laborder_set`, and the parent's status follows theirs: it moves to `NEEDS_REVIEW` when a sub-order doesn't reach `PROCESSED`.
+When staff place a new order to replace one that needs review, Canvas doesn't link the new order to the earlier one. To pair them, compare the orders yourself, for example by `patient` and by the `ontology_test_code` of each order's `tests`.
 ##  Delegations 
 When staff send a lab report to a provider for signature, Canvas records a [DocumentReviewDelegation](/sdk/data-document-review-delegation/). It records another when the provider signs the report and Canvas returns it. The delegations for a lab report are available through two accessors:
     ```python
@@ -22437,6 +22532,19 @@ The audit history for a note can be found using the [`NoteStateChangeEvent`](/sd
     option_4 = NoteStateChangeEvent.objects.filter(note_id=note.dbid)
     ```
 In the above code sample, options 1, 2, and 4 produce identical SQL queries.
+###  Find the changes to a note's type 
+A note's type can change after the note is created, from the note header or with the [`Note` effect](/sdk/effect-notes/#change-a-notes-type). Each change is a `NoteTypeChange`, reached through the note's `note_type_changes` relation. `plugin_name` holds the name of the plugin that made the change, and is empty when a user made it.
+    ```python
+    from canvas_sdk.v1.data import Note
+    note = Note.objects.get(id="note-uuid")
+    changes = note.note_type_changes.select_related(
+        "from_note_type_version", "to_note_type_version", "originator"
+    ).order_by("created")
+    for change in changes:
+        previous_type = change.from_note_type_version.name
+        new_type = change.to_note_type_version.name
+        made_by_plugin = bool(change.plugin_name)
+    ```
 ###  Determine if a note is locked 
 To see if a note is presently locked, you can use the [`CurrentNoteStateEvent`](/sdk/data-note/#currentnotestateevent) model to check if the current note state is 'Locked'. (See: [NoteState](/sdk/data-note/#notestates) for an explanation of the different note states you might encounter)
     ```python
@@ -22633,6 +22741,7 @@ referral_reviews | QuerySet[[ReferralReview](/sdk/data-referral/#referralreview)
 chart_section_reviews | QuerySet[[ChartSectionReview](/sdk/data-chart-section-review/#chartsectionreview)] | All chart section reviews associated with this note  
 visual_exam_findings | QuerySet[[VisualExamFinding](/sdk/data-visual-exam-finding/#visualexamfinding)] | All visual exam findings associated with this note  
 state_history | QuerySet[NoteStateChangeEvent] | The note's state-change audit history  
+note_type_changes | QuerySet[NoteTypeChange] | Each change of the note's type  
 action_events | QuerySet[[NoteActionEvent](/sdk/data-fax/#noteactionevent)] | Faxes of this note, with their [delivery status](/sdk/data-fax/#delivery-status)  
 current_state | CurrentNoteStateEvent | The note's current state event  
 assessments | QuerySet[[Assessment](/sdk/data-assessment/#assessment)] | All assessments associated with this note  
@@ -22765,6 +22874,18 @@ state | [NoteState](/sdk/data-note/#notestates)
 note_state_document | String  
 note_state_html | String  
 > **Info:** The `note_state_document` and `note_state_html` fields hold the snapshot captured when a note is locked. The FHIR `DocumentReference` PDF content is copied from `note_state_document` at that same time, so all three are the copies consumers read. By default they include commands that were entered in error, which appear struck through in `note_state_html` as `Entered in Error/Removed on …` entries. When Canvas Support enables the opt-in setting (`EXCLUDE_ENTERED_IN_ERROR_FROM_NOTE_DOCUMENTS`, off by default) on an instance, these read copies instead omit entered-in-error commands — the field names and the `DocumentReference` schema are unchanged, only each copy's content differs. The full audit copy that keeps entered-in-error commands remains available from the note-footer PDF link served by `/api/NoteStateChangeEventDocument/{id}.pdf`. 
+###  NoteTypeChange 
+Field Name | Type | Notes  
+---|---|---  
+id | UUID |   
+dbid | Integer |   
+created | DateTime | When the type changed  
+modified | DateTime |   
+note | Note |   
+from_note_type_version | NoteType | The note's type before the change  
+to_note_type_version | NoteType | The note's type after the change  
+originator | [CanvasUser](/sdk/data-canvasuser) | The user who made the change. For a plugin change, the user who triggered the effect, or Canvas Bot if no user triggered it.  
+plugin_name | String | The plugin that made the change. Empty when a user made it.  
 ###  CurrentNoteStateEvent 
 Field Name | Type  
 ---|---  
@@ -25606,6 +25727,30 @@ For versions that existed before Canvas began recording `plugin_name`, Canvas fi
   - Versions from a plugin that was uninstalled by then.
   - Versions created before the plugin was installed.
   - Versions of a form that a Questionnaire Builder edit renamed.
+###  By how it was created 
+`source` records how a questionnaire version was created, as one of the QuestionnaireSource values. Canvas records it on every new version. It names the route that produced the version, such as a plugin install, a CreateQuestionnaire effect, or a Questionnaire Builder edit.
+`source` describes only the version it's on. A new version never copies it from the version it replaces, and an archived version keeps its own value. This is where `source` differs from `plugin_name`, which a Questionnaire Builder edit carries over from the version it replaces. So when someone edits your plugin's form in the Questionnaire Builder, the new version has your plugin's `plugin_name` and the `source` `questionnaire_builder`.
+To follow a questionnaire from its first version to its latest, read the `source` of each of its versions, oldest first. The current version has the questionnaire's name. When a new version replaces one, Canvas archives the earlier version and adds ` (v)` to its name, such as `Tobacco (v42)`, where the number is that version's `dbid`. So match both names:
+    ```python
+    from canvas_sdk.v1.data.questionnaire import Questionnaire
+    from logger import log
+    name = "Tobacco"
+    versions = (
+        Questionnaire.objects.filter(name=name)
+        | Questionnaire.objects.filter(name__startswith=f"{name} (v")
+    ).order_by("created")
+    for version in versions:
+        log.info(f"{version.created}: {version.source}")
+    ```
+To find the versions of your plugin's forms that someone edited in the Questionnaire Builder, filter on both fields:
+    ```python
+    from canvas_sdk.v1.data.questionnaire import Questionnaire, QuestionnaireSource
+    edited = Questionnaire.objects.filter(
+        plugin_name="my_plugin",
+        source=QuestionnaireSource.QUESTIONNAIRE_BUILDER,
+    )
+    ```
+For versions that existed before Canvas began recording `source`, Canvas set `plugin_yaml` on each version that an installed plugin's questionnaire configuration points at. Every other earlier version has `unknown`.
 ###  By ValueSet 
 See [Value Sets](/sdk/data-value-sets/) for the library of built-in value sets and how to create your own.
 Filtering by ValueSet works a little differently. The `find` method on the model manager is used to perform `ValueSet` filtering:
@@ -25727,6 +25872,7 @@ scoring_code | String
 code_system | String  
 code | String  
 search_tags | String  
+source | QuestionnaireSource  
 questions | Question[]  
 use_in_shx | Boolean  
 carry_forward | String  
@@ -25849,6 +25995,17 @@ abnormal | Boolean
 narrative | String  
 code_system | String  
 code | String  
+##  Enumeration types 
+###  QuestionnaireSource 
+Value | Label | Version created by  
+---|---|---  
+`plugin_yaml` | Plugin manifest YAML | A plugin install, from the plugin's [manifest YAML template](/sdk/effect-questionnaires/#manifest-yaml-template)  
+`sdk_effect` | SDK CreateQuestionnaire effect | A plugin's [CreateQuestionnaire](/sdk/effect-questionnaires/#createquestionnaire-effect) effect  
+`questionnaire_builder` | Questionnaire Builder | An edit published in the Questionnaire Builder  
+`google_sheet` | Google Sheet loader | The Google Sheet loader  
+`promotion` | Configuration promotion | A configuration promotion from a development instance  
+`canvas_internal` | Canvas internal | Canvas, through any other route  
+`unknown` | Unknown | Not recorded. See versions created before `source`.  
 ----- END PAGE https://docs.canvasmedical.com/sdk/data-questionnaire/
 
 
@@ -27085,7 +27242,7 @@ To find the roles that assign a given auth group, start from the AuthGroup:
 ###  Staff 
 Field Name | Type | Description  
 ---|---|---  
-id | UUID |   
+id | UUID | A 32-character dashless UUID. It's the same value as the `id` of the staff member's FHIR [Practitioner](/api/practitioner/) resource.  
 dbid | Integer |   
 created | DateTime |   
 modified | DateTime |   
@@ -31575,7 +31732,7 @@ Return an `EventValidationError` from your protocol's `compute` method to block 
 Event | Behavior  
 ---|---  
 [`NOTE_STATE_CHANGE_EVENT_PRE_CREATE`](/sdk/events/#notes) | Blocks the note state change, such as lock or push charges. Each error appears on its own line at the end of the note header, where it stays until the user reloads the note or a later change to the note succeeds.  
-[`APPOINTMENT__FORM__UPDATED`](/sdk/events/#appointments) | Disables the Book button on the appointment scheduling modal and displays errors as a tooltip.  
+[`APPOINTMENT__FORM__UPDATED`](/sdk/events/#appointment__form__updated) | Disables the Book button on the appointment scheduling modal and displays errors as a tooltip.  
 ##  Implementation Details 
   - If an `EventValidationError` is returned, the event is aborted and the error message is shown in the UI (if initiated from the UI).
   - This effect is typically used for pre-create validation of events, such as note state changes or appointment scheduling.
@@ -32982,7 +33139,8 @@ Attribute | Type | Description | Required | Updatable
 `practice_location_id` | `UUID` or `str` | Updated practice location | No | Yes  
 `provider_id` | `str` | Updated provider | No | Yes  
 `supervising_provider_id` | `str` or `None` | Staff identifier for the supervising provider | No | Yes  
-**Note** : `patient_id` and `note_type_id` cannot be updated after creation.
+`note_type_id` | `UUID` or `str` | Identifier of the [note type](/sdk/data-note/#notetype) to change the note to. See Change a note's type. | No | Yes  
+**Note** : `patient_id` cannot be updated after creation.
 Canvas records the staff member who triggered the effect as the note's [`last_modified_by_staff`](/sdk/data-note/#note), or Canvas Bot if no user triggered it. Setting `provider_id` doesn't change `last_modified_by_staff`.
 ####  Example Usage 
     ```python
@@ -32994,6 +33152,32 @@ Canvas records the staff member who triggered the effect as the note's [`last_mo
             note_effect = Note(instance_id="existing-note-uuid")
             note_effect.title = "Updated Consultation Notes"
             note_effect.datetime_of_service = datetime.datetime.now()
+            return [note_effect.update()]
+    ```
+####  Change a note's type 
+Set `note_type_id` to move a note to another note type, such as a telehealth visit that was booked as an office visit. The effect makes the same change as **Change note type** in the note header's menu.
+A note's type can change when all of these hold:
+  - The note is in the `NEW`, `CVD` (checked in), `ULK` (unlocked), `UND` (undeleted), or `PSH` (charges pushed) [state](/sdk/data-note/#notestates).
+  - The note's current type and the new type both have the category `ENCOUNTER`.
+  - The new type is active. When the note has an appointment, the new type is also scheduleable.
+  - The new type is different from the note's current type.
+  - When the note's current type is billable, its claim hasn't been submitted. A submitted claim is in the `FiledAwaitingResponse`, `RejectedNeedsReview`, `AdjudicatedOpenBalance`, `PatientBalance`, or `ZeroBalance` [queue](/sdk/data-claim/#claimqueues).
+Otherwise `update()` raises a `ValidationError` and returns no effect.
+A billable note whose claim has been submitted keeps its type. To change it to a type that isn't billable, first move its claim to the `Trash` queue, for example with [`ClaimEffect.move_to_queue()`](/sdk/effect-claims/#move-to-queue).
+When the type changes, Canvas keeps the note's appointment and claim consistent with the new type:
+  - The note moves to the latest version of the new type.
+  - Canvas sets the note's `place_of_service` for the new type and copies it to the line items of the note's claims.
+  - The note's appointment changes to the new type.
+  - When the new type isn't billable and the old one was, the claim moves to the `Trash` [queue](/sdk/data-claim/#claimqueues). When a non-billable note changes to a billable type, the claim moves to `NeedsClinicianReview`.
+  - Canvas adds a [comment](/sdk/data-claim/#claimcomment) to the note's claim that names the old and new note types. When the note's previous type isn't billable and its claim was submitted before it moved to `Trash`, the comment says so.
+  - Canvas records the change as a [`NoteTypeChange`](/sdk/data-note/#notetypechange), with the plugin's name in `plugin_name`.
+    ```python
+    from canvas_sdk.effects.note.note import Note
+    from canvas_sdk.handlers.base import BaseHandler
+    class MyHandler(BaseHandler):
+        def compute(self):
+            note_effect = Note(instance_id="existing-note-uuid")
+            note_effect.note_type_id = "telehealth-note-type-uuid"
             return [note_effect.update()]
     ```
 ####  Restricting a note's supervising provider 
@@ -33474,7 +33658,9 @@ Attribute | Type | Description | Required
 `provider_id` | `str` | New provider | No  
 `status` | `AppointmentProgressStatus` or `None` | Updated status | No  
 `external_identifiers` | `list[AppointmentIdentifier]` or `None` | Updated external identifiers | No  
+`appointment_note_type_id` | `UUID` or `str` | New appointment note type | No  
 **Note** : `patient_id` cannot be updated after creation.
+After the patient checks in, change the visit's note type with `Note.update()` and its `note_type_id`, which changes the appointment's type too. On a checked-in appointment, `appointment_note_type_id` accepts only the appointment's current type.
 ####  Example Usage 
     ```python
     import datetime
@@ -33594,8 +33780,8 @@ All effects perform comprehensive validation before execution:
      - **Custom Description Validation** : When a note type has `allow_custom_title=False`, the system prevents custom descriptions from being added. This ensures adherence to standardized naming conventions for certain types of appointments and events.
      - **Required Field Validation** : All required fields are checked for proper values and formats before the effect is executed.
   4. **Update Restrictions** : Certain fields cannot be modified after creation: 
-     - **Notes** : `patient_id` and `note_type_id` are immutable
-     - **Appointments** : `patient_id` is immutable
+     - **Notes** : `patient_id` is immutable. `note_type_id` can change only as Change a note's type describes
+     - **Appointments** : `patient_id` is immutable. After check-in, `appointment_note_type_id` accepts only the appointment's current type
      - **All Effects** : At least one field must be modified for an update operation to succeed
 ----- END PAGE https://docs.canvasmedical.com/sdk/effect-notes/
 
@@ -38037,8 +38223,18 @@ Target object | Context object
     "type": [Appointment](/sdk/data-appointment/#appointment)
 | 
     "patient_id": int
-    "selected_values": dict
+    "selected_values": {
+      "provider": list[str],
+      "location": str,
+      "visit_type": str,
+      "reason_for_visit": str,
+      "duration": str,
+      "additional_fields": [
+        {"key": str, "values": str}
+      ]
+    }
     "category": [NoteTypeCategories](/sdk/data-note/#notetypecategories)  
+`additional_fields` holds one entry for each field that a plugin adds with the `APPOINTMENT__FORM__GET_ADDITIONAL_FIELDS` event. `key` is the field's `FormField` key, and `values` is what the user entered or selected, or `""` when the field is empty. To block the booking based on those values, return an [`EventValidationError`](/sdk/effect-event-validation-error/) effect, as the [additional fields guide shows](/guides/appointments-additional_fields/#5-validate-field-values-before-booking).
 ####  Command Metadata 
 COMMAND_METADATA_CREATED  
 ---  
@@ -62547,6 +62743,7 @@ PRINT_NOTE | Print the note for care team
 FAX_NOTE | Fax the note to an external recipient  
 FAX_EVENT_HISTORY | View fax event history for the note  
 MOVE_COMMANDS | Move commands from this note to another note  
+CHANGE_NOTE_TYPE | Change the note's [note type](/sdk/effect-notes/#change-a-notes-type)  
 ##  Provider Menu Configuration 
 The `ProviderMenuConfiguration` effect allows you to define which items appear in the provider menu (the hamburger menu at the top left of Canvas).
 The effect replaces the default set of items, so every item that should stay visible has to be listed. Anything you omit is not rendered. If no installed plugin emits the effect, the menu renders unchanged.
