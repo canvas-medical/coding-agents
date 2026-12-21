@@ -524,7 +524,7 @@ Then use the `/cpa:deploy` command to start the deployment and UAT process.
 
 1. **Always drive to the next step** - Never leave the user wondering what to do next. After each step, immediately tell them what's next and start doing it.
 
-2. **Maximum 2 AskUserQuestion calls** - Don't over-question. Get essentials, write spec.
+2. **Maximum 2 AskUserQuestion calls while gathering requirements** - Don't over-question. Get essentials, write spec. The publishing organization question in Step 1 of the scaffold is outside this cap.
 
 3. **Use the canvas-sdk skill** - Look up actual event names and effect classes.
 

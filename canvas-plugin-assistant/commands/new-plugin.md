@@ -96,7 +96,7 @@ Each output line is `<slug> <plugin_prefix>__`.
 }
 ```
 
-  On "No", STOP and tell the user to ask that organization's Organization admin to add them with the Plugin developer and Deploy manager roles (or, where the organization's identity provider manages its members, to have it add them), then re-run `/cpa:new-plugin`.
+Fill in the slug and prefix from the script output's one line. On "Yes", use that slug as `org_slug`. On "No", STOP and tell the user to ask that organization's Organization admin to add them with the Plugin developer and Deploy manager roles (or, where the organization's identity provider manages its members, to have it add them), then re-run `/cpa:new-plugin`.
 - **Several lines:** Ask which one publishes this plugin and use the chosen slug as `org_slug`:
 
 ```json
