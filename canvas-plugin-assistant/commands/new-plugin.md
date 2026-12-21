@@ -78,7 +78,25 @@ uv run --with 'canvas>=1.2.0' python "${CLAUDE_PLUGIN_ROOT}/scripts/platform_ses
 Each output line is `<slug> <plugin_prefix>__`.
 
 - **Non-zero exit:** STOP and show the output. If signed out, ask the user to run `uv run --with 'canvas>=1.2.0' canvas login` in their own terminal (it opens a browser), then re-run `/cpa:new-plugin`; do NOT run `canvas login` yourself. If no organization can publish, tell the user an organization admin must grant them the Plugin developer role.
-- **One line:** Use its slug as `org_slug`.
+- **One line:** Ask whether that organization publishes this plugin before using its slug as `org_slug`, since the plugin belongs to its publisher from then on and a Canvas staff member's only organization is often `canvas`:
+
+```json
+{
+  "questions": [
+    {
+      "question": "This plugin will be published by acme (acme__), which then owns and manages it. Is that the right organization?",
+      "header": "Organization",
+      "options": [
+        {"label": "Yes, publish as acme", "description": "Use acme as the publishing organization"},
+        {"label": "No, it is for another organization", "description": "Stop: get the Plugin developer and Deploy manager roles in that organization first"}
+      ],
+      "multiSelect": false
+    }
+  ]
+}
+```
+
+  On "No", STOP and tell the user to ask that organization's Organization admin to add them with the Plugin developer and Deploy manager roles (or, where the organization's identity provider manages its members, to have it add them), then re-run `/cpa:new-plugin`.
 - **Several lines:** Ask which one publishes this plugin and use the chosen slug as `org_slug`:
 
 ```json
