@@ -15483,7 +15483,8 @@ When a claim is billed **incident-to** :
 \- **CMS-1500 (paper):** Box 24J shows the supervising provider's NPI. On non-incident-to claims that have a supervising provider (and no referring/ordering provider), Box 17 shows the supervising provider.
 \- **837P (electronic):** the supervising provider rides each charge and is submitted as the rendering provider.
 \- **Candid:** the supervising provider is included on the encounter.
-\- **Patient statements:** the **Service Provider** column names the clinician the patient saw (the claim's provider), or the note's provider if the claim has none. It does not show the supervising provider.
+\- **Patient statements:** On incident-to claims, the **Service Provider** column names the clinician the patient saw (or the note's provider if the claim doesn't name one), not the supervising provider. On non-incident-to claims, it shows the claim's rendering provider.
+For patient statements, those created before mid-December 2026 keep the provider name printed on the original PDF. Opening an existing statement does not update it. To generate a new statement, open **Statements** from the document menu and select **Create statement**. This is available when the patient has a balance and you have permission to create statements. Review the new PDF before sharing it with the patient.
 ### Claim Review Records (CRR Claims)
 CRR claims are used when a provider associates more than 12 diagnosis codes with an encounter. The professional 1500 claim format supports only up to 12 diagnosis codes.
   - Split claims can be reviewed within the charges modal of the claim, where diagnosis codes are grouped and associated with their respective CPT codes.
