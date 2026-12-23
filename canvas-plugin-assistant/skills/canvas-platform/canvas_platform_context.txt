@@ -2481,6 +2481,10 @@ To verify appointment reminders are working correctly:
 **A:** Check that the patient has a verified contact method (email or phone number) and that the reminder settings are properly configured in **Practice: Organizations**.
 **Q: Can patients reschedule appointments from the reminder message?**
 **A:** Patients can confirm appointments directly from reminders but must call the office to cancel or reschedule.
+**Q: Can patients send messages to their care team by replying to a reminder text?**
+**A:** No. For Canvas's built-in appointment reminders, free-text replies are not delivered to practice staff or saved where staff can view them. Patients should follow the reminder's instructions to confirm an appointment and call the office to cancel or reschedule. For questions for their care team, patients should call the practice or send a message through the patient portal instead of replying to the notification text.
+**Q: Can I customize the automatic response to a patient's text reply?**
+**A:** The automatic response wording for Canvas's built-in notification number is fixed and cannot be changed in your settings. Customizing an outgoing appointment reminder does not change this automatic response. Remind patients that the notification number is not a way to message their care team.
 **Q: What happens if a patient has both email and text verified for telehealth appointments?**
 **A:** Telehealth reminders are sent via both text and email if both contact methods are verified.
 **Q: How do I change when reminders are sent?**
@@ -10828,6 +10832,7 @@ Check the scoring setting again after each edit published through Questionnaire 
 ### Completed Questionnaires Without Scores
 A missing score does not necessarily mean a questionnaire was not sent or completed. For questionnaires completed through the patient portal, review the **Patient portal forms** note for the saved responses.
 Restoring the scoring setting applies to questionnaires completed going forward. It does not automatically recalculate scores for questionnaires already completed. Contact Canvas Support if previously completed questionnaires need scores recalculated.
+After missing scores have been recalculated, review the questionnaire results and trends for the restored scores. Signed notes retain the original questionnaire command without a score; recalculating results does not update that command in a signed note.
 ## Building via Google Sheets
 Questionnaires are created using a Google Sheet template that was shared during onboarding. Please reach out to the Canvas Onboarding Manager if assistance is needed locating the template
   - The template allows configuration without needing code.
