@@ -242,7 +242,7 @@ uv run --with 'canvas>=1.2.0' python "${CLAUDE_PLUGIN_ROOT}/scripts/platform_ses
 Each output line is `<slug> <plugin_prefix>__`.
 
 - **Non-zero exit:** STOP and show the output. If signed out, ask the user to run `uv run --with 'canvas>=1.2.0' canvas login` in their own terminal (it opens a browser), then continue; do NOT run `canvas login` yourself. If no organization can publish, an organization admin must grant the user the Plugin developer role.
-- **One line:** ask with AskUserQuestion whether that organization publishes this plugin, since the plugin belongs to its publisher from then on and a Canvas staff member's only organization is often `canvas`. On yes, use its slug. On no, STOP and tell the user to get the Plugin developer and Deploy manager roles in the right organization from its Organization admin (or its identity provider, where that manages the members), then re-run `/cpa:new-plugin`, which picks up the existing spec. **Several lines:** ask which one publishes this plugin with AskUserQuestion, one option per organization labeled `slug (prefix__)`.
+- **One line:** ask with AskUserQuestion whether that organization publishes this plugin, since the plugin belongs to its publisher from then on and a Canvas staff member's only organization is often `canvas`. On yes, use its slug. On no, STOP and tell the user to get the Plugin developer and Deploy manager roles in the right organization from its Organization admin (or its identity provider, where that manages the members), then re-run `/cpa:new-plugin` and choose to continue with the existing spec. **Several lines:** ask which one publishes this plugin with AskUserQuestion, one option per organization labeled `slug (prefix__)`.
 
 Then scaffold:
 
