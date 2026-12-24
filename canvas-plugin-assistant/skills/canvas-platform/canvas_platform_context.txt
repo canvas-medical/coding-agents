@@ -3674,6 +3674,7 @@ Users must have C-CDA specific group permissions added to their Canvas profile t
 Contact Canvas Support for adjustments if your permissions are not set correctly.
 ### **API Access**
 C-CDA files are available via API endpoints. See the [Canvas API documentation](https://docs.canvasmedical.com/api/ccda/) for implementation details.
+Your instance generates up to 4 C-CDA exports through the API at once. A request made while that many are in progress gets a `429` response with a `Retry-After` header of 30 seconds: wait that long, then send the request again. To change the limit, set by the `CCDA_EXPORT_MAX_CONCURRENT` setting, reach out to Canvas Support. See [Config | Constance Settings](https://help.canvasmedical.com/articles/4646004700-config-constance-settings).
 ## **FAQ & Troubleshooting**
 **Q: What should I do if my C-CDA import shows "Patient not matched"?**
 A: Verify that the patient demographics in the C-CDA file (name, date of birth) match an existing patient record in your system. You may need to create a patient record or update existing patient information to establish a successful match.
@@ -3681,6 +3682,8 @@ A: Verify that the patient demographics in the C-CDA file (name, date of birth) 
 A: Yes, navigate to Settings > CDA > C-CDA Sections to show/hide sections and reorder them using the drag-and-drop interface.
 **Q: Are there API endpoints available for C-CDA files?**
 A: Yes, C-CDA files can be retrieved via API. See the Canvas API documentation for complete endpoint details.
+**Q: Why did a C-CDA export request return a 429 response?**
+A: Your instance was already generating as many C-CDA exports as it allows at once (4 by default). Wait for the number of seconds in the response's `Retry-After` header, then send the request again.
 ## **Related Resources**
   - [Canvas API Documentation - C-CDA Endpoints](https://docs.canvasmedical.com/api/ccda/)
 * * *
@@ -3878,7 +3881,7 @@ No. Each event on the **Canvas (Busy)** calendar shows only the visit type and t
 
 ----- BEGIN PAGE https://help.canvasmedical.com/articles/3718661267-security-audit-trail-and-siem-export
 ## Overview
-Canvas can keep a security audit trail of sign-ins, chart access, and clinical data changes, and can optionally stream those events to your security information and event management system (SIEM).
+Canvas can keep a security audit trail of sign-ins, chart access, clinical data changes, and changes to staff auth groups and individual permissions (with who made each change), and can optionally stream those events to your security information and event management system (SIEM).
 The audit trail is recorded using the Open Cybersecurity Schema Framework (OCSF). Events use opaque identifiers and do not include patient or provider names, dates of birth, or clinical values.
 ## How you can access the audit trail
 Canvas supports two ways to review security audit events:
@@ -4125,6 +4128,9 @@ With sections turned on, each command shows in the section it belongs to, and a 
   - To remove an entry before you record it, hover over the row and select the trash icon. After recording, use the row's **⋮** menu
   - You can change a row's entry type until you record it
   - If a row can't be recorded, the reason shows under the row and the row stays unrecorded. The table's other rows are still recorded
+    - The message names each field that needs fixing, led by the field's label. For example: "Condition: This condition is already on the patient's chart. Use Assess to update it, including reactivating a resolved condition." or "Narrative: This field is required."
+    - A reason that doesn't belong to one field shows without a label
+![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1798061218151-Screenshot2026-12-23at4.26.16PM.png?Expires=253370764800&Signature=TydzZDf6fPxsZHEcUR3JliOKmW-tjV4~K-5IMzRtUO4zi8-EzjqNgy50qb2fGhKMpi~vAfbwVsN3G6Erb6IbXB7b~iaqnznoNMzHqBr2vj3rbrqEEu~Ly2KpDJ3wUb~fjLRQz7gKkDmN-KetjNPveU0SmoRUk6hE61uK~6HW1LzwFp5KGGHDyiio7Q~HodF0JsunmAZ1TI-teQpTL4xwd3GIHXXo7ljDNgq8-V~-gyJHtP50xAOXUZ0kU1PkNgXn8OAaFvAgJch9xfvaRUc1NnPRAqje8TExop4IxrOsgOTWDrofwssa4d~ZkhDsrYoO98tZXA5-qpcURZUvo53t4g__&Key-Pair-Id=K3NV4LZ47N8M46)
 ### Collapse or expand a History table (sections turned on)
   - Select a table's title, such as **Manage Conditions** or **Allergies** , to collapse it to its header. Select it again to expand it
   - Each table collapses on its own. A collapsed table still shows its title, its entry count, and **RECORD** , and **RECORD** still records every row in it
@@ -4965,7 +4971,7 @@ For more information on creating staff roles, refer to [_Staff Roles_](https://c
 **Note:** When creating new clinical roles, additional configuration may be required:
      - Add the role's **internal code** to **SCHEDULABLE_STAFF_ROLES** under **Practice: Organizations** if the role should appear on the schedule
      - Add the role's **internal code** to **PRESCRIBER_STAFF_ROLES** under **Practice: Organizations** if the role needs to prescribe medication
-     - If modifying permissions on existing roles, unassign and reassign the role to current users for changes to take effect
+     - Changes to an existing role's auth groups in **Practice: Roles** apply right away to everyone who holds the role, so there is no need to unassign and reassign it
 ## Adding Staff Contact Points
   1. Ensure all required contact points are completed.
      - **System** : Specify the contact method.
@@ -5756,6 +5762,31 @@ _Business lines must be enabled in Constance Config. Your clinic administrator o
 ----- END PAGE https://help.canvasmedical.com/articles/4431910086-collect-patient-payments
 
 
+----- BEGIN PAGE https://help.canvasmedical.com/articles/4437683374-uploading-multipage-documents-and-faxes
+To upload a document with more than one page through Data Integration, upload it as a PDF.
+Data Integration accepts PDF, PNG, JPEG, GIF and TIFF files. A PDF keeps every page. An image file (PNG, JPEG, GIF or TIFF) is turned into a one-page PDF when it uploads, so if the image file holds several pages, only the first page is kept. Canvas doesn't show a warning when this happens.
+![A 3-page TIFF fax after upload in Data Integration, showing only page 1 with the page counter at 1 / 1](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1798055968136-03-tif-result-one-page.png?Expires=253370764800&Signature=Z1P0ok3c367Ff~2aqybeX826UGk3PgM9-9ljyz6fY9OqhVQniFn~GGzMfGfoFZORfHGFtsbBT0eMSSAf~YZ4spgCGQJiUP5Fngc1A0hq0WzIG8OWkMVugQMHXDPmOPduD0qczvY-3GG0vXQsA60~Z4psyKax554PrcqhvsOOqaF5Ab0SX72UmuI9C1QeKpVOMzAMYq-2yyRv65Sd7WDvgj~TxVrvPjUz-oQPnnJN6HS3-QbIwT-WaoZVF8dCyPzoF~AnLoDwD5u~pSjEZnQSv7oLciuUxKUBHcrWmQqSD6qdg2pz1SA5KPQfJtfum9GCgE8sNvOKnuJmySdV11NXBA__&Key-Pair-Id=K3NV4LZ47N8M46)
+_A 3-page TIFF fax after upload: only page 1 is kept (1 / 1)._
+![The same 3 pages uploaded as a PDF, showing all three page thumbnails with the page counter at 1 / 3](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1798055977071-05-pdf-result-three-pages.png?Expires=253370764800&Signature=bC7RbobQkMPkcAfkozmVDBsBJTEYs5WQno25KaF90KxJpsnSVzFSZ54B3eBiXGAR2SCj7a8I-pe5OXj7WOQIUqkmYvVnLCfO6INH4Isi-GhW59TxdK7lP5IT5MRH8BJ86ITUpkjzWqMIls4dJuDGqu74WDE8PFs6lhBO8a18CsR7vrBnFNzigMRNqjtvi8Boqisv9qN1lTDKjCbG~8fOMPu4rdPjsLIh2GS6CPr-ce6EFa3AulmXoJjb7mv8sIbJQPzHDj0zv1PFvWf6S8fxskfGB8Lbp7BjRV73Mh1SRsuLuyBXm0gZ7Tdg5~JQP-riH9pz7NPtSEixDRFmd3yMsw__&Key-Pair-Id=K3NV4LZ47N8M46)
+_The same 3 pages uploaded as a PDF: all 3 pages are kept (1 / 3)._
+This most often comes up with faxes. Many fax services download received faxes as TIFF files, which can hold many pages.
+## Before you upload a multipage file
+  1. Check the file type. If the file name ends in .tif or .tiff, convert it to PDF first.
+  2. Convert it to PDF:
+     - **From your fax service:** most fax services offer "Download as PDF". Use that instead of TIFF.
+     - **On a Mac:** open the file in Preview, check that every page shows in the sidebar, then choose File > Export as PDF.
+     - **On Windows:** open the file, choose Print, select **Microsoft Print to PDF** as the printer, and print all pages.
+  3. Upload the PDF through **Data Integration > Upload documents**.
+![The Data Integration screen with the Upload documents button in the top bar](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1798055932551-01-upload-button.png?Expires=253370764800&Signature=PCv2lk5dMnR-SNRNLH1caFhXJ~ZHhJt7IEM7IsjQkI~UN0iRIOQ6y4ucQUh9lUCT61Rlu4GHmP7GPrxTnj4TVSFl2RPMli9C8Nkj2Uh~~olGMIGW1~BmfV1K~OftuxFRc4o9RDFwcyeJLVQ5p0pRehuOUPn1Aw3a12ylRyHeFB7zS-AekLh-2MfjRoE6zBLIMWQ1qrA7QLhJcYfasWOGS0TeV0cMcspdHGgi3Wq7vhOr1yDeQYRVG9irt4fh1~ZA8ecIeNCM8ttsQh1ztmy7dESM2ipkh8erwAUDCo37hoi3e86vzfaQMYIzO7d~TJb8caE3UgJ4VJ3nN0HBFsB6yA__&Key-Pair-Id=K3NV4LZ47N8M46)![The upload window with one PDF file listed, before clicking Upload Files](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1798055946504-04-upload-window-pdf.png?Expires=253370764800&Signature=BqkYmP5xclZ4C26rWPoHmQMlvu4I4fOZ4FAWZfwfAxEogU3ozPHoUhfDj0l2XqngASLz88q4CTH5QKgqHjkEf-Rf~YOHsU22Boj~LCysMDZb~L5X1ZWt9rv7ccwhvxijca1QySLFpFB8-ku-tZIP374Z-UrIagLNCA9pxfZjOSeuZAErdQKq-PxdZu2q1ucG7Ko9k4tGu6wQt7R3UnrU3U4AywreTb1btcoGu22m4E0lubNtZ4iQTm4PeFTJh-6HdvKYeZHjr9QO4Q-T2AgDgIa3YeqKd2ahXhWHQE5G-sVnQWM~z8k8yEcMfueVlTOPr73kEfGm0wI9M~HcKDMmmA__&Key-Pair-Id=K3NV4LZ47N8M46)
+## After you upload
+Open the document in the queue and check that the page count in the viewer (for example "1 / 5") matches the original.
+## Uploading several files at once
+You can upload several separate files in one go. In the upload window, drag all the files on at once, or click browse once for each file. Every file you add stays in the list. Click **Upload Files** once, and each file becomes its own document in the queue.
+![The upload window with three PDF files listed, before clicking Upload Files](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1798056060587-06-upload-window-three-files.png?Expires=253370764800&Signature=AKbTVjexjrwjX2a4o-EivT144vEAwvNsKtov-HG-LOunfwgx2LckxcgO3Mx0uQ6uNB4f~HzrkH2FE1Hb7W0TKm~WHaGsIeDm813hqpiD~NDZEgHKy2bn9MCGSlxidt2GpFwlLiufYPW7dmsY4VlI8vwM4xg3tKws9xK~Y2ImolWHcBS3DUkqDm6F1cC6BKacGOi3k7JibqtH6XVJEHi1mXnuG7bBvnNKxzgqnAN3M5i4c~dnd-VO3bFkOurJBuLDlpwvrtNmbWl0sMcI2Bag6Hart-jE8~eRc4RxOv2td3PmeJGBb3gUdDKrYl8sYM86mU0ii5Nt6bGfCmlxhcfohQ__&Key-Pair-Id=K3NV4LZ47N8M46)![The Data Integration queue showing the three uploaded files as three separate documents](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1798056068601-07-queue-three-documents.png?Expires=253370764800&Signature=RzUl4UBS6jBSJWbF7xWu973P6v9iwG4Lde4us~BM5VwCY47y4DBJkMO6-9yd3zEpSFsRUAVVuMjebBFR~RJldKnlAKY8y2wRCYesIT4aEMfeE4UkdyxMlGW9h~vX8nK0Bp8iB2JU87nyi-C8VvB7HeZ2TUerNAtlSq63kX6kPdZJjd~Sdvb1HFc8lSok8prcBxskY4rj07y0oWsBsVLoki6uPj69wsKmM6g5aqtX6fGM79cfXJMgdddIUJYbXV3eAfG1uP07nXquldsjNPe9No5Z327PPuElxmv7fpN7-5eG3Z1cPYJ3QrUlhp4l9fqfaMk9pldXanTVroLYwQeQTg__&Key-Pair-Id=K3NV4LZ47N8M46)
+Related: [Data Integration and Document Management](https://help.canvasmedical.com/articles/7371085164-Data-Integration-and-Document-Management)
+----- END PAGE https://help.canvasmedical.com/articles/4437683374-uploading-multipage-documents-and-faxes
+
+
 ----- BEGIN PAGE https://help.canvasmedical.com/articles/4485157203-when-code-changes-outside-studio
 If someone updates your plugin's code outside Studio, either in your team's code repository or directly through Canvas Platform, Studio detects and imports those changes. This helps prevent future updates from accidentally overwriting work completed outside Studio.
 ## If you use Gated release
@@ -6302,9 +6333,19 @@ Once a telehealth appointment is checked in, the blue video button will appear i
 ### Restore Cancelled Appointment
   - Go to patient chart
   - Find the cancelled appointment note (refer to image above)
+    - If it isn't in the timeline, click the filter button in the chart heading, check **Show Canceled Appointments and Deleted Notes** , and click **Apply**.
   - Click **Restore**
     - The note will return as the original appointment note.
     - The appointment will also be brought back to the schedule view.
+### View a Cancelled Appointment's Scheduling History
+On refactored notes, you can see who booked, rescheduled, and canceled an appointment without restoring it.
+  - Go to patient chart
+  - Click the filter button in the chart heading, check **Show Canceled Appointments and Deleted Notes** , and click **Apply**
+  - Click the appointment's **[CANCELED]** line, which has a chevron at its start
+    - The appointment's state history opens under the line, newest first, naming who booked, rescheduled, and canceled it. The first three entries show; click **Show more...** to see the rest. **View PDF** opens the saved copy of the note where one exists.
+    - The appointment stays canceled. Click the line again to close the history, or click **Restore** to bring the appointment back.
+  - A deleted note shows as a single line with no history to open.
+![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1798060929648-Screenshot2026-12-23at4.16.38PM.png?Expires=253370764800&Signature=aKuSmTqTxBBpVbK3O2ZfezTr0nlW8XmXICgGV9OSO4OcbIW68uUSexWnXPgKIvzM8YIGyDWAHeKmoHzE9xqDlQ5Ttk1T9rEsETGZhjskc6YzQH3MWQl5HpH4EzmlTXnXWtpx4WHlzFab-fqO~jhfGGYi8I0e3If-OWYDQL9YdjRo4yAEkD5R4QpQxjfJsB14~SLJhitX4Hqqx5A9kiMhaovWofo6OsUArh3-BP7ujz9yBKj1gBA-ZS0rfITbBb-2k0rrY4i1zIrHeBoDdJl0Qo4PYxLKedBTDzcM7EyzrJ~9mbJT7Emi8N11I-a5EuPHI8-epS7C3MMgdqq4tWX3Og__&Key-Pair-Id=K3NV4LZ47N8M46)
 ### Recall Cancelled and Rescheduled Appointment in the Schedule View
 Canvas offers the ability to review cancelled or rescheduled appointments on the schedule view
   - Go to the schedule view
@@ -6398,9 +6439,9 @@ Three things are worth knowing before you change anything:
   - **Settings are per instance.** A value changed in a development or staging instance has no effect on production, and the reverse is also true. Confirm which instance you are in before saving.
 ## Who can change these settings
 Access to Constance: Config comes from the **Administrative** auth group. Staff inherit that group from any role whose **Domain** is set to **Administrative** or **Hybrid**. On a new instance, that covers Administrative Developer, Office Manager, Clerk, EPCS Administrator, Biller, Medical Assistant, and Care Coordinator. Roles in the **Clinical** domain, including Physician, Nurse Practitioner, Nurse, and Clinical Developer, do not have access, and a staff member holding only Clinical roles does not see the Constance heading in Settings.
-These are the defaults for a new instance. Because a role's domain and its default auth groups are both editable, your instance may differ. Check the role in Settings to confirm.
+These are the defaults for a new instance. Because a role's domain and its auth groups are both editable, your instance may differ. Check the role in Settings to confirm.
 To give someone access, assign them a role in the Administrative or Hybrid domain. See [Staff Roles](https://help.canvasmedical.com/articles/6649603926-staff-roles) for creating and configuring roles, [Managing Staff Profiles](https://help.canvasmedical.com/articles/4283873790-add-a-new-staff-member) for assigning one, and [User Permissions](https://help.canvasmedical.com/articles/4709841955-user-permissions) for how auth groups work more generally.
-Changing a role's default auth groups affects only staff created afterward. To give access to someone who already exists, assign them a role in the Administrative or Hybrid domain, or set the auth group on their staff profile directly.
+Changing a role's auth groups applies right away to everyone who holds the role. To give access to one person, assign them a role in the Administrative or Hybrid domain, or set the auth group on their staff profile directly.
 The Administrative auth group is broad. It grants access to instance-wide configuration and to other administrative areas beyond Constance, so assign it deliberately and only to the people who need to administer the instance.
 ## Sections your team can edit
 These 16 sections are visible and editable in your admin to any staff member in the Administrative auth group.
@@ -6462,7 +6503,7 @@ Section| What it controls| Learn more
 **Healthwise**  
  _2 settings_|  The credentials Canvas uses to pull Healthwise patient education content.| [Command | Educational Material](https://help.canvasmedical.com/articles/4966226408-educational-material-command)  
 **Internal Configuration**  
- _1 setting_|  The maximum length of the patient clinical caption.| –  
+ _2 settings_|  The maximum length of the patient clinical caption, and `CCDA_EXPORT_MAX_CONCURRENT`, how many C-CDA exports your instance generates at once through the API (default 4). An export request over the limit gets a `429` response with a `Retry-After` header of 30 seconds, and `0` refuses every export. Reach out to Canvas Support to change it for your instance.| [Continuity of Care (CCD) and Referral Note Documents](https://help.canvasmedical.com/articles/3692514885-ccda)  
 **LOB**  
  _1 setting_|  The API key for the print-and-mail service used to send statements and invoices by post.| [Revenue | Print Batch Statement](https://help.canvasmedical.com/articles/4083957452-print-batch-statement)  
 **ONC Configuration**  
@@ -6576,7 +6617,7 @@ Auth groups for model permissions are managed by Canvas. They cannot be altered.
   - **Printing Access:** Allows the user to use fast print actions, which essentially consists of any link that includes "Print" in the title.
   - **Tasking Access:** Can view and modify tasks.
   - **Questionnaire Builder Access:** Allows the user to open Questionnaire Builder from the main menu to create and edit Questionnaire, Review of Systems, Physical Exam, and Structured Assessment forms. Without it, the menu item is grayed out. See [Creating Questionnaires](https://help.canvasmedical.com/articles/7017593857-Creating-Questionnaires).
-  - **Staff Permissions Access:** Allows the user to manage staff permissions in **Practice: Staff Permissions** , create and edit roles and their default auth groups in **Practice: Roles** , update staff records and roles, and manage patient groups.
+  - **Staff Permissions Access:** Allows the user to manage staff permissions in **Practice: Staff Permissions** , create and edit roles and their auth groups in **Practice: Roles** , update staff records and roles, and manage patient groups.
 ## Object permissions
 Follow [these instructions](https://help.canvasmedical.com/articles/8319995182-patient-groups) to create patient groups. When creating them, there is an option to use them for permissions. Selecting yes will automatically create object-based auth groups.
 Object permissions will impact user experience in the following ways:
@@ -6588,11 +6629,14 @@ Object permissions will impact user experience in the following ways:
 Every instance has a default auth group called **"All Patients"**. If a staff member has access to the "All Patients" auth group, they will have access to all patients, even though it is not tied to an underlying patient group.
 ## Setting permissions
 ### Default permissions based on role
-When configuring [roles](https://help.canvasmedical.com/articles/6649603926-staff-roles), you can set default auth groups. Every time a new staff is created with that role, they will automatically inherit these auth groups.
-Updates to roles have the following impact on auth groups assigned to staff:
-  - If the default auth groups are changed after a staff is created, it will have no impact on their assigned auth groups.
-  - If a new role is added to a staff profile, they will be assigned any auth groups associated with that role which they do not already have.
-  - If a role is removed from a staff, no auth groups will be removed. You must update the staff permissions of that staff member.
+When configuring [roles](https://help.canvasmedical.com/articles/6649603926-staff-roles), you choose the role's auth groups under **Auth groups for this role**. Everyone who holds the role is in these auth groups.
+Changes to roles affect the auth groups assigned to staff as follows:
+  - **Adding an auth group to a role** gives it right away to every staff member who already holds the role, and to anyone given the role later.
+  - **Removing an auth group from a role** takes it right away from every staff member who holds the role, unless another of their roles also assigns it. This includes a staff member who was also given that auth group directly in **Practice: Staff Permissions**.
+  - **Adding a role to a staff member** gives them the role's auth groups that they don't already have.
+  - **Removing a role from a staff member** takes away the auth groups that role assigns, unless another of their roles also assigns them.
+Auth groups given to a staff member directly in **Practice: Staff Permissions** stay when you add or remove their roles, unless a role you remove also assigns that auth group. You can set roles and individual auth groups in either order.
+Every change to a staff member's auth groups or individual permissions is recorded in the audit log with who made it. When the [security audit trail](https://help.canvasmedical.com/articles/3718661267-security-audit-trail-and-siem-export) is enabled for your instance, these changes appear there too.
 ### Updating Staff Permissions
 Admins can assign permissions to an individual user rather than an entire role.
   - Go to **Practice: Staff Permissions** under **Settings**
@@ -6607,6 +6651,7 @@ Press cmd for Mac or ctrl for PC to select multiple options from either group
   - Click **Save**
 ### Manually adding and removing auth groups
 If you need to update permissions, or override the defaults set based on role, you can change the auth groups for each staff member as well. To do this, navigate to Staff Permissions in your admin menu, select the staff member, and move the group from `available groups` to `chosen groups` or vice versa.
+![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1798060805122-Screenshot2026-12-23at4.15.25PM.png?Expires=253370764800&Signature=gNpVIwwCP4tj1xHsgI8B1HJ9KPFl8CKy5aeogEQWP4~Xie8vBkTPp0-quLuvEY2~qC7~CDCjXG61Uvhb2y2Xigii9cAxGQROsZYUAC29K3st4gXfHNhnPXbXPc8SLf2Rck3fG48b03tekqMK8NYLI0MwKYAxHGBC5M7oV74wU6lwQaYEs8n~awC-q5xkkI5RIOlK54y8albdBxgFDQxRtikI8TP3-2ski0Z1qWQXX0NZVlF4i5XaCtNqhTtSN1-pMGmBm01hrA~CjXBxAX3KS4o5Tic0otN~mL8e2IlapLnNiTSiGgu2N7Y4LOAY7eYQXnHgtASB3bdIqz2ig8XP0A__&Key-Pair-Id=K3NV4LZ47N8M46)
 ### Removing access to Settings
 The **Denied access to the admin (overrides all other permissions)** permission keeps a staff member out of Settings and plugin logs without changing anything else they can do in Canvas. Unlike other permissions, it removes access rather than granting it. A staff member who holds it doesn't see **Settings** in the provider menu. Superusers are never blocked.
 No default auth group includes this permission. To use it:
@@ -6614,12 +6659,12 @@ No default auth group includes this permission. To use it:
   2. Go to **Practice: Staff Permissions** under **Settings** and select the staff member.
   3. Move that auth group to **Chosen Groups**.
   4. Click **Save**.
-To apply it to everyone with a role, add the auth group to that role's default auth groups in **Practice: Roles**. Only staff who hold the role afterward get it automatically, so update existing staff in **Practice: Staff Permissions**.
+To apply it to everyone with a role, add the auth group to that role's auth groups in **Practice: Roles**. Everyone who already holds the role gets it right away, and so does anyone given the role later.
 ## FAQ & Troubleshooting
 **Q: A staff member can log in, but cannot view patients or navigate expected areas of Canvas. What should I check?**
 A: Confirm the staff member has both the right role and the right auth groups. A role intended for a specific product area may not provide broader Canvas access. If the user should access patients, also confirm they have the correct patient object permissions, such as **All Patients** or the appropriate patient group auth groups.
   - Review their role in **Settings > Practice: Staff**.
-  - Review the role's default auth groups in **Settings > Practice: Roles**.
+  - Review the role's auth groups in **Settings > Practice: Roles**.
   - Add or remove individual auth groups in **Settings > Practice: Staff Permissions**.
 **Q: A staff member can't open Settings, but they have the right auth groups. Why?**
 A: Check whether one of their auth groups holds the **Denied access to the admin** permission. It overrides every other permission, so remove that auth group in **Settings > Practice: Staff Permissions** to restore access.
@@ -6630,7 +6675,7 @@ A: No, model permission auth groups are managed by Canvas and cannot be altered 
 **Q: Why can some users see patients in the "See all patients" search results even if they don't have access?**
 A: This is by design to allow users to verify that a patient already exists in the system before creating a duplicate. It helps prevent the creation of duplicate patient records while still maintaining security by preventing access to the actual patient data.
 **Q: What's the difference between removing a role and removing individual auth groups?**
-A: Removing a role from a user does not automatically remove any auth groups—you must manually update the staff permissions. However, adding a new role will automatically assign any auth groups associated with that role that the user doesn't already have.
+A: Removing a role takes away the auth groups that role assigns, unless another of the user's roles also assigns them. Auth groups given to the user directly stay, unless the removed role also assigns them. Removing an individual auth group in **Practice: Staff Permissions** affects only that user. Adding a new role assigns any auth groups associated with that role that the user doesn't already have.
 **Q: How do I ensure that clinical staff can see important lab results?**
 A: Make sure that staff with Clinical Read or Clinical Write permissions also have access to the patients for whom lab results are being received. Object permissions will filter out items assigned to staff if they don't have access to the specific patient.
 **Q: Can a user have both read and write permissions for the same area?**
@@ -7633,10 +7678,10 @@ Adjustments to a compound medication are also managed in the `Practice: Compound
 # Prescription Statuses
 Once a medication is sent a badge of the prescription status will display next to the command's triple dot menu.
 ### ERx | Non-controlled Substances
-🟢 **Accepted**|  The prescription has been sent and accepted by the pharmacy  
+🟢 **Accepted**|  The prescription has been sent and accepted by the pharmacyOnce the pharmacy has accepted it, the prescription stays **Accepted** even if Surescripts later reports a delivery error, and no error alert goes to the prescriber.  
 ---|---  
 🟠 **Pending**|  The prescription is currently being transmitted to the pharmacy and is expected to be accepted. This status typically updates to **Accepted** almost immediately, but in some cases, it may take several hours.  
-🔴 **Error**|  Transmission encountered an error or was rejected by Surescripts or the pharmacy. Hover over the error badge on the Prescribe command for detailed information about the issue.  
+🔴 **Error**|  Transmission encountered an error or was rejected by Surescripts or the pharmacy. Hover over the error badge on the Prescribe command for detailed information about the issue.If the pharmacy accepts the prescription after the error, its status changes to **Accepted** and the earlier error text is cleared.  
 ### EPCS | Controlled Substances
 🟠 **Pending**|  The prescription is transmitting from Canvas to DrFirst, which opens the DrFirst window.  
 ---|---  
@@ -10010,12 +10055,12 @@ The following fields must be completed in the role creation form:
     - **Administrative:** Does not appear as options for patient care teams
   - **Name:** Display name for the role, such as "Nurse Practitioner" or "Medical Doctor."
   - **Domain privilege level:** Determines the displayed credential when staff have multiple roles. Higher privilege levels also influence prescribing and lab ordering capabilities when multiple clinical roles exist.
-  - **Permissions:** Reserved for system use. Permissions should be managed using the **Default auth groups** setting.
+  - **Permissions:** Reserved for system use. Permissions should be managed using the **Auth groups for this role** setting.
   - **Role type:** Specifies if the staff member can prescribe or order labs.
     - **Provider:** Enables the role to act as a "Prescriber" or "Ordering provider." When multiple clinical roles exist, the role with the highest domain privilege level determines these capabilities.
-  - **Default auth groups for this role:** Assigns initial permissions via predefined auth groups. Auth groups control access to features like lab reports and clinical data.
+  - **Auth groups for this role:** The predefined auth groups that everyone who holds this role is in. Auth groups control access to features like lab reports and clinical data.
     - If auth groups are not assigned when a new role is created, the users assigned to the role will not have access to Canvas. They can login, but they will not be able to view or navigate to anything.
-    - New staff members automatically inherit all default auth groups specified by the assigned role. Auth groups control access to features such as lab reports or clinical data.
+    - Staff members given the role automatically get all of its auth groups. Auth groups control access to features such as lab reports or clinical data.
 After creating a new clinical role, additional configuration may be required in **Settings > Organizations**:
 For schedule visibility: Add the role's internal code to the **SCHEDULABLE_STAFF_ROLES** setting so staff with this role appear in the schedule view and home dashboard. Note that setting a role's domain to Clinical or Hybrid does not automatically make it schedulable - the role must be explicitly added to this setting.
   - For prescribing capabilities: If the role type is set to "Provider," add the role's internal code to the **PRESCRIBER_STAFF_ROLES** setting to enable medication prescribing functionality
@@ -10026,27 +10071,31 @@ For schedule visibility: Add the role's internal code to the **SCHEDULABLE_STAFF
     - **Administrative:** Does not appear as options for patient care teams
   - **Name:** Display name for the role, such as "Nurse Practitioner" or "Medical Doctor."
   - **Domain privilege level:** Determines the displayed credential when staff have multiple roles. Higher privilege levels also influence prescribing and lab ordering capabilities when multiple clinical roles exist.
-  - **Permissions:** Reserved for system use. Permissions should be managed using the **Default auth groups** setting.
+  - **Permissions:** Reserved for system use. Permissions should be managed using the **Auth groups for this role** setting.
   - **Role type:** Specifies if the staff member can prescribe or order labs.
     - **Provider:** Enables the role to act as a "Prescriber" or "Ordering provider." When multiple clinical roles exist, the role with the highest domain privilege level determines these capabilities.
-  - **Default auth groups for this role:** Assigns initial permissions via predefined auth groups. Auth groups control access to features like lab reports and clinical data.
+  - **Auth groups for this role:** The predefined auth groups that everyone who holds this role is in. Auth groups control access to features like lab reports and clinical data.
     - If auth groups are not assigned when a new role is created, the users assigned to the role will not have access to Canvas. They can login, but they will not be able to view or navigate to anything.
-    - New staff members automatically inherit all default auth groups specified by the assigned role. Auth groups control access to features such as lab reports or clinical data.
+    - Staff members given the role automatically get all of its auth groups. Auth groups control access to features such as lab reports or clinical data.
 ![2024-12-19_17-10-14.png](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1734646319480-2024-12-19_17-10-14.png?Expires=253370764800&Signature=bWf6LD-SWBuK4-Xaxiklhfk7u6A5jVcGWTRQPhxz~jO35aRWCRnvMXb6VJhNsLENnMeCrjbvy0kSvpKvzijGkDnESW8M6RJrU0FKJ4AlXF1Jj2Pe5LtwKFNvoIqjjwpCj7wyeEJ4CjVbkJBuXOap~gp5EuWwsojvTTtmv6cJYU6YRmg1T7UGmSx~LYP16S-qOIHh30kFf4yyiyyoOamIZuLcxPBvgKAnFDvQ7T6jV0BEeiGrvA2XxeY2-ZvzLSCG7-2BhRGTolCElroYDv41Ccq~vmuqzFUmuT8wq5QGWp21XC7hSwSf2CFTpMcvw4aqz0Pm4dZSyA~-ZUzKSzRZJg__&Key-Pair-Id=K3NV4LZ47N8M46)
 # Updating Roles
   - Navigate to **Settings > Practice: Roles**
   - Select the role that needs their role permissions changed
-  - Either add or remove the groups from the **Chosen Group.**
+  - Either add or remove the groups from the **Chosen Group.** The text above the picker shows how many staff members hold the role.
+  - Click **Save**. The change applies right away to every staff member who holds the role.
+![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1798060858572-Screenshot2026-12-23at4.15.25PM.png?Expires=253370764800&Signature=vmbZZaId1ubf2~lB1--~HuGCzl8nwYK~JpQBnRBTI1h7QJN42TAO8MsA2L2AJnXmR7t4mzBEaQtEh3Cu-Ii-C7hxz-LSArDWLhzO8jxP3-TUI~HwqYxMtQWtgIO8qowgLBX4-aA3zKluCwH1T-hamhP0zp55v-afOIMBQahwKqMCMV1aFBpAWG-kXt7hHYACAFU-fx81Ubvgya5zr74ZQnXz2xhHlks~wIVjBfAYL239KLvlV0VtMSn0~wBjxP2SeF7aB6bDSW9rW2yCtmmjLMptw2PZwXSvscJzoIGdSxSaRdV94e9SHgO4mZTfZ76~dxLpDRpNk1RlMXku4plvsw__&Key-Pair-Id=K3NV4LZ47N8M46)
 # Removing Roles
   - Navigate to **Settings > Practice: Roles**
   - On the main settings page, check the box of the role(s) needing to be removed.
   - Click **Delete Selected Roles** from the **Action** dropdown.
   - Click **Go.**
-**Important:** Updating default auth groups for an existing role only impacts new staff. To apply changes to existing staff, the role must be unassigned and reassigned in their staff profile.
+**Important:** Saving changes to a role's auth groups applies them right away to every staff member who holds the role, inactive staff included. A removed auth group stays with anyone whose other roles still assign it. It is taken from a holder who was also given it directly in **Practice: Staff Permissions** when none of their other roles assigns it.
 # How Roles Affect Permissions
-When a new staff member is created and assigned a role, that staff member automatically inherits all default auth groups specified by the role. These auth groups control what the staff can view and manage within the system. For example, an auth group called **Patient Data** might include permissions like **View lab report** and **View imaging report**.
-  - Changing default auth groups for a role does not update existing staff assigned to that role. To apply auth group changes to existing staff, the role must be unassigned and reassigned in their staff profile.
-  - Changing a staff member's role adds the new role's auth groups but does not remove any they currently have.
+When a staff member is assigned a role, they automatically get all of the role's auth groups. These auth groups control what the staff can view and manage within the system. For example, an auth group called **Patient Data** might include permissions like **View lab report** and **View imaging report**.
+  - Changing a role's auth groups updates every staff member who holds the role right away. An added auth group is given to each of them, and a removed one is taken from each holder whose other roles don't assign it.
+  - Adding a role to a staff member adds the role's auth groups. Removing a role takes away the auth groups it assigns, unless another of their roles assigns them too.
+  - Auth groups given to a staff member directly in **Practice: Staff Permissions** stay when their roles change, unless a role you remove also assigns that auth group.
+  - Every change to a staff member's auth groups is recorded in the audit log with who made it. See [User Permissions](https://help.canvasmedical.com/articles/4709841955-user-permissions#default-permissions-based-on-role).
 If modifications are needed to auth groups, contact Canvas Support.
 ----- END PAGE https://help.canvasmedical.com/articles/6649603926-staff-roles
 
@@ -10798,7 +10847,7 @@ The Review of Systems command is a micro-template command in Canvas that allows 
 ## Using the Questionnaire Builder
 The Questionnaire Builder is the recommended way for admin users to create and edit Questionnaire, Review of Systems, Physical Exam, and Structured Assessment forms directly in Canvas.
 **Before you start:** Questionnaire Builder is available to staff in the **Questionnaire Builder Access** auth group. Without it, Questionnaire Builder appears grayed out in the menu. A staff member with **Staff Permissions Access** can add the group in **Settings > Practice: Staff Permissions**: select the user, move **Questionnaire Builder Access** to **Chosen Groups** , and click **Save**.
-Adding the group to a role's default auth groups in **Practice: Roles** only applies to staff who are given that role afterward. Staff who already have the role need the group added in **Practice: Staff Permissions**. See [User Permissions](https://help.canvasmedical.com/articles/4709841955-User-Permissions).
+To give the group to everyone with a role, add it to the role's auth groups in **Practice: Roles**. Everyone who already holds the role gets it right away, and so does anyone given the role later. See [User Permissions](https://help.canvasmedical.com/articles/4709841955-User-Permissions).
 For a walkthrough of updating a questionnaire, review the [Updating a Questionnaire with the Questionnaire Builder guide](https://app.arcade.software/share/xK79waUAi5Oyh8jBsEm8/guide).
 ### Create a New Form
   - Click the triple line menu in the upper left of Canvas.
@@ -13156,30 +13205,43 @@ A: Each message supports up to **10 MB** of attachments. If you're uploading mul
 
 ----- BEGIN PAGE https://help.canvasmedical.com/articles/8191726034-managing-service-area-zip-codes-for-practice-locations
 ## Introduction
-Service area zip codes allow you to filter which providers appear in your referral directory based on geographic location. This feature helps practices manage their referral networks by controlling which providers are visible to users based on specific zip code regions.
+Service area settings allow you to filter which providers appear in your referral directory based on geographic location. They apply when staff search for a referral provider in the **Refer** command, an imaging center in the **Imaging Order** command, or a DME supplier in the **Order DME** command. This feature helps practices manage their referral networks by controlling which providers are visible to users based on specific zip codes or states.
+Each practice location has two settings:
+  - `serviceAreaZipCodes`: a list of zip codes
+  - `serviceAreaStates`: a list of two-letter state codes, such as `["CA", "TX"]`
 ## **User's Guide**
-The service area zip codes setting determines which providers appear in your referral directory. When zip codes are configured, only providers in those specific areas will be visible. If no zip codes are set (empty brackets), all providers in the directory will be visible regardless of location.
+Together, the two settings determine which providers appear in your referral directory. A provider is visible when its zip code is listed in `serviceAreaZipCodes` or its state is listed in `serviceAreaStates`. The text typed in the search still applies on top of this. If both settings are empty (empty brackets), all providers in the directory will be visible regardless of location.
+The general referral contacts are filed under zip code `11111`. Keep `11111` in `serviceAreaZipCodes` to include them, including when you list states.
 ## Configuration & Set Up
 To configure service area zip codes:
   1. Navigate to Settings > Practice Locations
   2. Select the practice location you want to configure
   3. Locate the `serviceAreaZipCodes` setting
   4. Enter zip codes in the **Value** field with the following format: `["11111", "22222", "33333"]`
-To remove zip code filtering:
-  1. Navigate to the same setting
-  2. Enter empty brackets in the **Value** field: `[]`
+  5. Save your changes
+To configure service area states:
+  1. Navigate to Settings > Practice Locations
+  2. Select the practice location you want to configure
+  3. Locate the `serviceAreaStates` setting
+  4. Enter two-letter state codes in the **Value** field with the following format: `["CA", "TX"]`
+  5. Save your changes
+To remove location filtering:
+  1. Navigate to the same settings
+  2. Enter empty brackets in the **Value** field of both `serviceAreaZipCodes` and `serviceAreaStates`: `[]`
   3. Save your changes
   4. Users may need to refresh their browser to see the updated directory
 ## FAQ & Troubleshooting
 **Q: Why aren't certain providers appearing in my referral directory?**
-**A:** If providers aren't appearing, check if their zip code is included in your service area zip codes list. If you need all providers to be visible, remove zip code filtering by setting the value to empty brackets [].
+**A:** If providers aren't appearing, check if their zip code is included in `serviceAreaZipCodes` or their state is included in `serviceAreaStates`. If you need all providers to be visible, remove location filtering by setting both values to empty brackets [].
+**Q: How do I include every provider in a state?**
+**A:** Add the state's two-letter code to `serviceAreaStates` instead of listing every zip code in it. Keep `11111` in `serviceAreaZipCodes` if you also want the general referral contacts to appear.
 **Q: How do I add or remove individual zip codes?**
-**A:** To add zip codes, include them in the brackets separated by commas. To remove a zip code, delete it from the list, including its comma and any extra spaces.
+**A:** To add zip codes, include them in the brackets separated by commas. To remove a zip code, delete it from the list, including its comma and any extra spaces. State codes in `serviceAreaStates` are added and removed the same way.
 ## **Related Resources**
 • Practice Location Settings Documentation
 • Referral Directory Management Guide
 **Keywords & Metadata**
-• **Keywords:** service area, zip codes, referral directory, practice locations, provider filtering
+• **Keywords:** service area, zip codes, states, serviceAreaZipCodes, serviceAreaStates, referral directory, imaging center, DME supplier, practice locations, provider filtering
 • **Categories:** Practice Settings, Referral Management, Configuration
 ----- END PAGE https://help.canvasmedical.com/articles/8191726034-managing-service-area-zip-codes-for-practice-locations
 
@@ -13654,7 +13716,7 @@ Go to **Settings > Practice: Staff Permissions**, select the staff member, and u
     - Printing Access
 Make sure the restricted user does **not** have the **All Patients** group.
 **For staff who need every patient** (for example, front desk, billing, or administrators), keep the **All Patients** group in place.
-A role's default groups are the same for everyone with that role, and they only apply when someone is first given the role. Assign each person's patient group individually under Staff Permissions.
+A role's auth groups are the same for everyone with that role, and a change to them reaches everyone who holds the role. Assign each person's patient group individually under Staff Permissions.
 ## Step 3: Test before rolling out
 Test with two staff accounts: one restricted user and one control user who has All Patients. Pick one patient who is in the restricted user's group and one who is not.
 **Restricted user**
@@ -15157,7 +15219,7 @@ Adding a contact requires specific information for optimal use, including
     - If the new contact is an Imaging Location intended for use in the Image Command, the specialty must be set as `Radiology`.
   - Provider's First/Last name
   - Business Address with Zip Code
-    - A valid zip code is required for contacts to appear correctly in the **Refer Command**. Canvas filters contacts by zip code so an incorrect zip code may prevent the contact from being displayed.
+    - A valid zip code and state are required for contacts to appear correctly in the **Refer Command**. Canvas filters contacts by each practice location's [service area](https://help.canvasmedical.com/articles/8191726034-managing-service-area-zip-codes-for-practice-locations) zip codes and states, so an incorrect zip code or state may prevent the contact from being displayed.
   - Business Fax
 Additional fields such as Practice Name, Business Phone, Email, Website, and Notes can be used as desired.
 Pharmacies cannot be added as referral contacts. Pharmacy management is handled through Surescripts. If a pharmacy is not available in Canvas, practices should contact the pharmacy directly and request that they register with Surescripts.

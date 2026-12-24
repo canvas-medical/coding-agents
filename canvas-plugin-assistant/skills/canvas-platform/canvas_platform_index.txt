@@ -109,6 +109,7 @@
         - Rescheduling Appointment
         - Cancel Appointment
         - Restore Cancelled Appointment
+        - View a Cancelled Appointment's Scheduling History
         - Recall Cancelled and Rescheduled Appointment in the Schedule View
     - No-Show Appointment
     - Revert an Appointment
@@ -1486,6 +1487,10 @@
         - Administrative Document Types
         - Clinical Document Types
     - Related Resources
+- [Uploading multipage documents and faxes](https://help.canvasmedical.com/articles/4437683374-uploading-multipage-documents-and-faxes)
+    - Before you upload a multipage file
+    - After you upload
+    - Uploading several files at once
 
 ### Reporting & Analytics
 - [Google Scheduled Reports](https://help.canvasmedical.com/articles/7316720617-scheduled-reports)
