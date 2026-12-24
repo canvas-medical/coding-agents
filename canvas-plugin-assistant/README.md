@@ -170,7 +170,7 @@ A plugin inside a larger repository deploys as a snapshot: `/cpa:deploy`, `/cpa:
 A plugin made before Canvas Platform needs one of:
 
 - Rename the package folder, the manifest `name`, and every import to `<prefix>__<name>`, and commit it to a git repository
-- Run `canvas init` for a new plugin and move the code into it
+- Run `/cpa:new-plugin`, which confirms the publishing organization, and move the code into the plugin it creates
 
 ### Test instances, releases, and logs
 

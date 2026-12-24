@@ -51,7 +51,7 @@ INNER=$(dirname */CANVAS_MANIFEST.json)
 |-------|-----|
 | CANVAS_MANIFEST.json at container level | `mv CANVAS_MANIFEST.json <prefix>__<name>/` |
 | tests/ inside inner folder | `mv $INNER/tests ./` (run the `INNER=` line above first) |
-| No inner folder | Re-run `canvas init` or restructure manually |
+| No inner folder | Ask the user which organization publishes this plugin and re-run `canvas init --org <slug>` with the slug they confirm, or restructure manually |
 
 ---
 

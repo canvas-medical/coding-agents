@@ -118,6 +118,42 @@ Resolve the deployment target **before** delegating to the agent, because the pa
 
    A typed name is used as given. If the CLI refuses it, the `deployer` tool reports `Status: deploy_failed` with the CLI's reason, the agent stops, and the user re-runs `/cpa:deploy` with another name.
 
+7. **Confirm the publisher.** The publishing organization owns and manages the plugin from then on. When the manifest names none, `canvas deploy` can take the only organization the person can publish in without asking (canvas-plugins `canvas_cli/apps/platform/commands.py:410-413` at 1.37.0), and a Canvas staff member's only organization is often `canvas`. Read the manifest's publisher:
+
+   ```bash
+   uv run python -c "import json,sys; print(json.load(open(sys.argv[1])).get('publisher') or '')" */CANVAS_MANIFEST.json
+   ```
+
+   - **Prints a slug other than `canvas`:** the publisher is set. Continue.
+   - **Prints `canvas`:** ask the question below with `canvas` as `<slug>`, unless the user already confirmed it for this plugin in this conversation.
+   - **Prints nothing:** list the organizations the person can publish in, one `<slug> <plugin_prefix>__` per line:
+
+     ```bash
+     uv run --with 'canvas>=1.2.0' python "${CLAUDE_PLUGIN_ROOT}/scripts/platform_session.py" publishers
+     ```
+
+     - **Non-zero exit:** STOP and show the output.
+     - **One line:** ask the question below with its slug.
+     - **Several lines:** ask with AskUserQuestion which one publishes this plugin, one option per line labeled `slug (prefix__)`, plus "Another organization", which is a "No" below.
+
+```json
+{
+  "questions": [
+    {
+      "question": "This plugin will be published by <slug>, which then owns and manages it. Is that the right organization?",
+      "header": "Organization",
+      "options": [
+        {"label": "Yes, publish as <slug>", "description": "Use <slug> as the publishing organization"},
+        {"label": "No, it is for another organization", "description": "Stop: get the Plugin developer and Deploy manager roles in that organization first"}
+      ],
+      "multiSelect": false
+    }
+  ]
+}
+```
+
+   On "Yes", or once an organization is chosen, set `"publisher": "<slug>"` in `CANVAS_MANIFEST.json`, right after `name`, when it is not already there; the agent commits it before deploying (its Step 3). On "No", STOP and deploy nothing: tell the user to ask that organization's Organization admin to add them with the Plugin developer and Deploy manager roles (or, where the organization's identity provider manages its members, to have it add them), then set `"publisher"` in `CANVAS_MANIFEST.json` to that organization's slug and re-run `/cpa:deploy`.
+
 Save the resolved instance slug, the confirmed branch, and the plugin name (the inner package folder). You will pass them to the agent and use the slug for log monitoring.
 
 ### Step 3: Start Log Monitoring (BEFORE deploy)
