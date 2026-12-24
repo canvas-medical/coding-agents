@@ -133,7 +133,7 @@ Resolve the deployment target.
 
      - **Non-zero exit:** STOP and show the output.
      - **One line:** ask the question below with its slug.
-     - **Several lines:** ask with AskUserQuestion which one publishes this plugin, one option per line labeled `slug (prefix__)`, plus "Another organization", which is a "No" below.
+     - **Several lines:** ask with AskUserQuestion which one publishes this plugin, one option per line labeled `slug (prefix__)`. When the user types an organization that is not on a line, treat it as a "No" below.
 
 ```json
 {
