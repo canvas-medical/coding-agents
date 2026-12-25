@@ -13464,6 +13464,41 @@ Feel free to message us in your organization's shared Canvas Slack channel or su
 ----- END PAGE https://help.canvasmedical.com/articles/8280506803-studio-and-onboarding-are-moving-to-canvas-platform
 
 
+----- BEGIN PAGE https://help.canvasmedical.com/articles/8303258925-how-canvas-platform-and-studio-work-together
+Canvas Platform is where you manage your organization's Canvas instances, plugins, users, and AI spend. Studio is where you build, configure, and install plugins with the help of Canvas's AI assistant.
+You can access Studio directly from the Canvas Platform sidebar using the same sign-in. Several workflows in Canvas Platform also connect directly to Studio, making it easy to move from managing your plugins to building, installing, or updating them.
+**Access requirements:** To access Studio, you need the **Studio user** or **Studio admin** role linked to your staff member in your Canvas instance. See [Users and Roles](https://help.canvasmedical.com/articles/5540123924-users-and-roles).
+## How Canvas Platform Connects to Studio
+The following workflows start in Canvas Platform and connect to a Studio project.
+Where you start| What happens in Studio| Learn more  
+---|---|---  
+**Plugin Catalog** \- Installing a plugin| A Studio project guides you through configuring and installing the plugin on your instance. You'll also need the **Deploy manager** role to complete the installation.| [Installing a Plugin Catalog plugin with Studio](https://help.canvasmedical.com/articles/6317421757-installing-a-plugin-catalog-plugin-with-studio)  
+**Platform Analytics** \- Applying a fix| When a fix is available for an Issue, selecting **Apply** merges the fix into the plugin's Studio project and deploys it to your test instance and the instances the project releases to.| [Fixes from Canvas Platform](https://help.canvasmedical.com/articles/2771862260-fixes-from-canvas-platform)  
+**Onboarding** \- Completing a custom build activity| If an activity requires a plugin, the Onboarding Agent can create a new Studio project with your confirmation or link an existing one. The activity and Studio project remain linked.| [Working with the Onboarding Agent](https://help.canvasmedical.com/articles/2941620841-working-with-the-onboarding-agent)  
+**Plugin code changes** \- Updating code outside Studio| When a plugin's code changes outside Studio, such as a push from your repository, Studio syncs those changes across the plugin's projects. You'll see the updates the next time you open a project.| [When code changes outside Studio](https://help.canvasmedical.com/articles/4485157203-when-code-changes-outside-studio)  
+## What You Manage in Canvas Platform
+Canvas Platform is where your organization manages Studio access, AI agreements, and usage.
+What| How it works| Learn more  
+---|---|---  
+**Studio access**|  An Organization admin can assign the **Studio user** or **Studio admin** role from the **Users** page.| [Adding Studio users](https://help.canvasmedical.com/articles/5083682641-adding-studio-users)  
+**AI Agreement**|  Studio uses Canvas AI, which requires your organization to sign the AI Agreement. If the agreement is pending, you'll see a prompt in Studio to **Send AI Agreement for Review**.| [Inference Gateway](https://help.canvasmedical.com/articles/5617793432-inference-gateway)  
+**AI usage and spend**|  Studio's model usage runs on your organization's Inference Gateway account. You can view Studio usage alongside usage from your own keys on the **Usage & Billing** page.| [Usage & Billing](https://help.canvasmedical.com/articles/9592380294-usage-billing)  
+**MSOs**|  Each practice has its own Studio. From the MSO's organization, navigate to **Studio → Overview** to view Studio for each practice.| [Canvas Platform for MSOs](https://help.canvasmedical.com/articles/2380085275-canvas-platform-for-msos)  
+## Frequently Asked Questions
+**Do I need to sign in to Studio separately?**
+No. Select **Studio** from the Canvas Platform sidebar. Studio uses your existing Canvas Platform sign-in.
+**Why don't I see Studio in the sidebar?**
+To access Studio, both of the following requirements must be met:
+  - You have the **Studio user** or **Studio admin** role.
+  - Canvas has set up Studio for your organization.
+Ask your Organization admin to confirm your role or contact your Canvas team to confirm Studio is set up for your organization.
+**Where can I find step-by-step instructions for using Studio?**
+You can find detailed instructions in the Studio collection. Start with the [Studio Reference Guide](https://help.canvasmedical.com/articles/2111959321-studio-reference-guide), which links to all Studio articles.
+* * *
+**Next:** [Studio Reference Guide](https://help.canvasmedical.com/articles/2111959321-studio-reference-guide)
+----- END PAGE https://help.canvasmedical.com/articles/8303258925-how-canvas-platform-and-studio-work-together
+
+
 ----- BEGIN PAGE https://help.canvasmedical.com/articles/8319995182-patient-groups
 Canvas supports the ability to define patient groups. These groups can be used for a variety of purposes, **most importantly permissions**. In the context of permissions, users can be given access to a patient group, which gives them access to all patients in that patient group. This article describes how to manage patient groups.
 To limit a staff member to only the patients in their group (for example, so Provider A cannot see Provider B's patients), follow [Restricting Staff to Specific Patients](https://help.canvasmedical.com/articles/8412752412-restricting-staff-to-specific-patients).
@@ -13498,18 +13533,18 @@ Plugins installed on your Canvas instance fall into three maintenance categories
 In Canvas Platform, each installed plugin is labeled by who maintains it: **Canvas-managed** , **Partner-managed** , **Yours** (customer-managed), or **Another organization**.
 ## Canvas-managed plugins
 A plugin is **Canvas-managed** when both conditions are met:
-  - It is part of the official set of plugins Canvas owns and maintains.
+  - It is listed as Canvas-managed in the Plugin Catalog. To see the list, open Plugin Catalog in Canvas Platform and set **Maintained by** to **Canvas-managed**.
   - Your installed copy matches a version released by Canvas.
 For Canvas-managed plugins, Canvas is responsible for maintaining compatibility with Canvas SDK releases for supported plugin versions, fixing defects, and providing support for questions or issues.
-## 2\. Customer-managed plugins
+## Customer-managed plugins
 A plugin is **customer-managed** when your organization is responsible for its ongoing maintenance.
 This includes:
   - Plugins developed by your team. Canvas Platform labels these **Yours** when they are published from your organization's repository.
   - Canvas-managed plugins that your organization has modified.
   - Plugins Canvas built specifically for your organization.
-  - Other Canvas-developed plugins that are not part of the official Canvas-managed set.
+  - Other Canvas-developed plugins that are not listed as Canvas-managed in the Plugin Catalog.
 For customer-managed plugins, your organization is responsible for managing the plugin's code and deciding when changes are made, maintaining compatibility with new Canvas SDK releases, and fixing defects and testing changes before deployment. Your organization can maintain these plugins internally or work with an external developer.
-## 3\. Partner-managed plugins
+## Partner-managed plugins
 Canvas Platform labels a plugin **Partner-managed** when a Canvas certified partner publishes it from its own organization. A plugin shared with you by any other organization is labeled **Another organization**. A developer working in your organization's repository publishes as your organization, so those plugins show **Yours**.
 ### Third-party integration vendor-managed plugins
 These plugins are maintained by vendors that integrate their products or services with Canvas.

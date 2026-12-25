@@ -1839,6 +1839,10 @@
 - [What is Canvas Platform](https://help.canvasmedical.com/articles/5796704994-what-is-canvas-platform)
     - The Sidebar
     - The Account Menu
+- [How Canvas Platform and Studio Work Together](https://help.canvasmedical.com/articles/8303258925-how-canvas-platform-and-studio-work-together)
+    - How Canvas Platform Connects to Studio
+    - What You Manage in Canvas Platform
+    - Frequently Asked Questions
 - [Canvas Platform FAQ: Getting and Deploying Your Plugin Code](https://help.canvasmedical.com/articles/4010184660-canvas-platform-faq-getting-and-deploying-your-plugin-code)
 
 ### Users and access
@@ -1964,8 +1968,8 @@
         - Next:Installing a Plugin Catalog plugin with Studio
 - [Understanding Plugin Maintenance in Canvas](https://help.canvasmedical.com/articles/8323755956-canvas-managed-and-customer-managed-plugins)
     - Canvas-managed plugins
-    - 2. Customer-managed plugins
-    - 3. Partner-managed plugins
+    - Customer-managed plugins
+    - Partner-managed plugins
         - Third-party integration vendor-managed plugins
         - Third-party developer-managed plugins
     - Modifying a Canvas-managed plugin
