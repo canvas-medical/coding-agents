@@ -6355,7 +6355,11 @@ Canvas offers the ability to review cancelled or rescheduled appointments on the
   - Click **No Show**
     - The status on the schedule view will update to no show.
     - The note will remain in the timeline, but a `(No show)` tag will be added to the note header.
-    - A `NO-SHOW` CPT code will drop to the billing footer to apply any no show fees to the claim, if applicable.
+    - A no-show charge will drop to the billing footer to apply any no-show fee to the claim, if applicable. You do not need to enter it manually.
+      - If your Charge Description Master has an internal code for no-shows (for example `NOSHOW` or `NO-SHOW-FEE`) that is in effect on the visit's date of service, Canvas uses that code and its short name.
+      - If no such code exists, Canvas adds `NO-SHOW` with the description "No show fee".
+      - If more than one internal no-show code is in effect, Canvas uses only one of them, so keep a single no-show code active at a time.
+    - Adding the no-show charge does not itself require a provider signature. Follow your practice's policy and the note type's signing requirements.
 ![2024-11-12_20-40-33.png](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1731462041922-2024-11-12_20-40-33.png?Expires=253370764800&Signature=sxfX2gveZxhhHRnLmTYefA4gsWGFK1siDvFd3Fcr8lqT6mFLUwWeO4CfEePZBlnrGyOyCuzn19y6F0eH6sQy0Ot0Jlq6IBzkF6fMEspuyBEdhe-UL~e3H4aOYdJeJuMzhXl0huPbxHFeZuEqI52ZeUIoS8PwE~VXnrTigkcQHsZYPmmVgfGC66qsb5EghxPEBJiV2frYqO3p4DFnHwI0RxLsvibK8LcQ8SDCvN~hVVpMR9ZrCJrK36z0jlcsFqQNCVUWqETjtxmCQVai2RNSP8SqtM7xx1OVldMyg-3H1JIOKiQP1F7TFDWYKB23YSDccbnWoNx~KWjEl1baxjLx4A__&Key-Pair-Id=K3NV4LZ47N8M46)
 ## Revert an Appointment
 If an appointment is mistakenly checked in or marked as a no-show, you can revert its status to the previous state.
