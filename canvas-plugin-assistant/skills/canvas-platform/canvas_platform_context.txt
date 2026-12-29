@@ -3884,9 +3884,10 @@ No. Each event on the **Canvas (Busy)** calendar shows only the visit type and t
 Canvas can keep a security audit trail of sign-ins, chart access, clinical data changes, and changes to staff auth groups and individual permissions (with who made each change), and can optionally stream those events to your security information and event management system (SIEM).
 The audit trail is recorded using the Open Cybersecurity Schema Framework (OCSF). Events use opaque identifiers and do not include patient or provider names, dates of birth, or clinical values.
 ## How you can access the audit trail
-Canvas supports two ways to review security audit events:
-  - **Audit trail view in Canvas:** a retained, read-only view for customers who do not run a SIEM.
-  - **SIEM export:** an optional export that posts events to an HTTPS endpoint you nominate, such as a Splunk HEC, Datadog intake, or generic webhook.
+Use the **audit trail view in Canvas** to review security events without exporting them. The view is read-only. If you need a copy of audit activity, choose the option that fits what you need:
+  - **One-time file:** If you have access to [Report Jobs](https://help.canvasmedical.com/articles/7194605474-report-jobs), open **Settings > Reports > Report Jobs** and select **Audit Report**. Choose a date range, select **Generate** , then select **Download** when the job is complete. The Audit Report has fixed columns and cannot be edited to add IP addresses.
+  - **Spreadsheet with IP addresses:** IP addresses are recorded in the separate security audit trail. If you need a recurring spreadsheet with IP addresses, contact Canvas Support to confirm whether scheduled delivery is available for your instance.
+  - **Continuous feed:** Enable SIEM export through Canvas Support to have Canvas send security audit events to your HTTPS endpoint, such as Splunk HEC, Datadog intake, or a generic webhook. Canvas pushes these events to your endpoint; there is no on-demand bulk API for pulling them.
 ## Availability
 The security audit trail is off unless it has been enabled for your Canvas instance. Reach out to Canvas Support to enable it and configure your audit trail or SIEM export settings.
 ## Audit trail access in Canvas
@@ -4152,6 +4153,14 @@ With sections turned on, each command shows in the section it belongs to, and a 
   - Select the command's name, such as **Lab Order:** , or anywhere on the collapsed summary, to open it to its full set of fields
   - Select the command's name again to collapse it to its summary line
 ![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1796275775131-14-children-collapsed.png?Expires=253370764800&Signature=PkSNohH~qqQQeTjpR-wEc3TzAetHZepso1d36xSPc96kMoGZ0-P4AMk7i7RfY0oxbkCFvUXb6I-g8fe0jQBL~LmxEWoQRYm8m1Jo44ONViqdFR8Muy0UgCgeYAJkwPta9xw1AizbnpOCBeO~L0rPDYGqh8lEBRJaLH~8U8MZAbzWQi4SSUfisHWgauFGpXuCKndrx8wNhEHIfZjBPzSJ7aptD-yLtnd4nAHJuYLUAxDEIHAMyafilZ6WTbjYelIQzvFcxHeg1RhI0iOtgYREJLiAlRZ2QtV6QBAAEgJ8Nh1DR3~XMCRcrDz6dyRlaErvzX9pYcip~gpyJSForch68A__&Key-Pair-Id=K3NV4LZ47N8M46)![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1796275783873-15-assess-collapsed.png?Expires=253370764800&Signature=g5MHWQEDkHWvMPqBVmSh3AY3k21yphWrSw41IzV50NmnbgGkHbPZQ9YTu6pnRM8yNjDQHmXRkUXWWsJWKTKb00i3NxoacXylVQ4le06R8t0dI6P61TSJ5TIlYI4QfUOE2uDpoBfooG2BSTER6jDbOEjAHNO9GmSLb4g~VcU8I9rfDI~a63EgRpb0DtbuDiGt6G6GIMS3lKGpSfV3MWN8XcMRsrNlZti5EfqOX5Pm8czjPT6v44d9U9jXRdIsmhrafe569PRg-JzCiqoCa5Zw7M8cVsnCokLc43xepZ-hiJYVQ7IDAB6cQsnr~FGCsL4VIpBmG2DNol0rKuwQlonmFQ__&Key-Pair-Id=K3NV4LZ47N8M46)
+### Expand or collapse every command
+  - Select **Expand all** in the note header, next to the **Search note** box, to open every command in the note, including the commands linked under an assessment
+  - When every command is open, the button reads **Collapse all**. Select it to return every command to its summary
+  - The button shows how many commands it changes. The count ends in **+** while some commands haven't loaded yet
+  - With sections turned on, rows in the History tables aren't counted, and the button leaves them as they are
+  - Commands you haven't committed keep the state you chose when you come back to the note. Committed commands open collapsed again the next time you open the note
+  - The button is unavailable on a note with no commands
+![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1798484469048-Screenshot2026-12-28at1.59.22PM.png?Expires=253370764800&Signature=E~quJMCGlodEwJIYiQSrsR~J6vh2Dk0P46bTgaK4Ycb8zknU83yuBvh9pRqfb7EU7IO7YJMWfpnuNlbs~2a-dUiqRdJymuXeoE4cuesQDYVc1HQdUpq6uNKu0j93Z1sA5dx1FgLh0taGVYTT9NtECMpaHpO3oij0C1BfvRDp~wHbdml9tZUmCZutwO71ELaaaMWVGwMt091KvM2lvyJttL0fT1qNllEh6HfEMNoKKOGk~5Ovph5xOVDM~e1~MOXxEdVjU9Kjr2pWER7kpv5oXShJRmbKNTL36tLUJtoIphHF3WHMXyu-vPz7yk9XMvgpare7mYcs0ATwMgoiJ3uSJg__&Key-Pair-Id=K3NV4LZ47N8M46)![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1798484472350-Screenshot2026-12-28at1.59.27PM.png?Expires=253370764800&Signature=sBR3Qhx4VZjUx-eyvKU19e6cXoJpvLm7GkXfh6rPY-4yHcP9Z8H8B8hNFYIu8t5Oq4sdrf6qYlhY0ijE1~bodM4kZTN-0x-C~f2FJGjpO4m-VePOr~2BrxbxHmdgE-C9Ni0l~5uvjBG~YMCWkwINaDhKzcWD6hL0Ymh6w2x-J49ZEqPXNltPlvSKfD3P3AAI52Co9LdsGVToiG~rWkHnWG3eq7xtvZWkXccNCReN88bnIGAUNlczvJXeSyRNtq0mAPrik0zl-RCzFLW3RTeRzyXR0rFpbf-PrG-OTDp2aWT3WorAcDA~asot8kCO7G3a1Te7avrUWLhS7~dkX5Xkvw__&Key-Pair-Id=K3NV4LZ47N8M46)
 ### Search the note
   - Select the **Search note** box in the note header
   - Type at least two characters
@@ -4201,6 +4210,7 @@ With sections turned off, it prints in the standard layout
   - With sections turned on, link each order, prescription, and plan to its assessment before printing, so the printed note shows them under the condition they treat.
   - Arrow keys move between the option chips on a command.
   - From the keyboard, press **Enter** or **Space** on a command's title to open or collapse it.
+  - A required field that's still empty shows its label in red. In a History table, an empty required cell shows its placeholder in red until you fill it in.
   - Press **Escape** to clear a note search.
 ## FAQ
 ### Q: How do I join the beta?

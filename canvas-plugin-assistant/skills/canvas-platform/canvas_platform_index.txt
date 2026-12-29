@@ -864,6 +864,7 @@
         - Link a command to an assessment
         - Unlink a command from an assessment
         - Expand or collapse a command
+        - Expand or collapse every command
         - Search the note
         - Remove a command you haven't committed
         - Open more actions for a command
