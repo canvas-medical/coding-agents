@@ -878,6 +878,7 @@
         - Q: What do I get when note sections are turned off?
         - Q: In what order do the sections appear?
         - Q: Which commands can I link to an assessment?
+        - Q: Why can't I link or unlink a committed command?
         - Q: What happens to an order's Indications when I link it?
         - Q: Do other people see my changes?
         - Q: What if the assessment is entered in error?
@@ -905,6 +906,7 @@
     - Show or Hide a Protocol in the Population Module
     - Enable or Disable Snoozing for a Protocol
     - Activate or Inactivate a Protocol
+    - Remove Legacy Workflow Kit Banners and Protocol Cards
     - Snooze a Protocol
         - Snoozing a Protocol with the Command
         - Snoozing a Protocol from the Card
@@ -1156,6 +1158,23 @@
     - Which button you see
     - Add comment
     - View history
+- [Prescription Status at a Glance](https://help.canvasmedical.com/articles/5657939863-prescription-status-cheat-sheet)
+    - Prescription Statuses
+        - 🟢Accepted
+        - 🟢Delivered
+        - ⚪Open
+        - 🟠Pending
+        - 🟠Received
+        - 🟠Signed, In Queue or Transmitted
+        - 🔴Error
+    - Cancellation Statuses
+        - 🟠Cancel Requested
+        - 🔴Canceled
+        - 🔴Cancel Denied
+    - Before you add a new Prescribe command
+    - If Send is missing or unavailable
+    - Signing a controlled medication in DrFirst
+    - Related articles
 
 ### Messaging & Communication
 - [Patient Message Inbox](https://help.canvasmedical.com/articles/6255444430-patient-message-inbox)
@@ -1400,6 +1419,17 @@
 - [Revenue | Refund Copay](https://help.canvasmedical.com/articles/3492962528-refund-copay)
     - Step by Step
         - Video: Refund Copay
+- [Revenue | Refund a Card Payment](https://help.canvasmedical.com/articles/4323079565-refund-a-card-payment)
+    - Before you start
+    - Refund a card payment from the claim
+    - Refund a card payment from Enter in error
+    - Follow a refund on the claim
+        - How a refund's status changes
+    - Refund receipts
+    - Correct a card payment that has refunds
+    - Permissions
+    - FAQ
+    - Related articles
 
 ## Document & Data Management
 - [Administrative Menu | Printing Basic Patient Information](https://help.canvasmedical.com/articles/4646118598-printing-basic-patient-information)
@@ -1823,6 +1853,7 @@
     - Before you start
     - From the patient's profile
     - From a claim
+    - Refund receipts
     - Related articles
 
 ## Data Migration
@@ -1975,6 +2006,36 @@
         - Third-party developer-managed plugins
     - Modifying a Canvas-managed plugin
         - Next:Plugin Catalog
+
+## Beta Agents
+- [Chart Assistant (Beta)](https://help.canvasmedical.com/articles/8454524063-chart-assistant-beta)
+        - 1. Open Chart Assistant
+        - 2. Ask a question or select a suggested action
+        - 3. Review the answer and verify the sources
+        - 4. Rate the response
+        - 5. Start a new conversation
+        - How to claim your beta credit
+        - Pricing after the beta
+        - Can Chart Assistant read uploaded documents?
+        - Does Chart Assistant make changes to the chart automatically?
+        - Do I need to open a note before using Chart Assistant?
+        - Are after-visit summaries automatically saved or sent to the patient?
+        - Why isn't my trend chart displaying?
+        - How do I start a new conversation for the same patient?
+- [HIE Agent (Beta)](https://help.canvasmedical.com/articles/4871607970-hie-agent-beta)
+        - Optional searches
+        - 1. Open HIE Agent
+        - 2. Check when records were last retrieved
+        - 3. Select a note
+        - 4. Review available records
+        - 5. Add records and commit your note
+        - 6. Skip or restore records
+        - How usage is calculated
+        - Why does HIE Agent say “No outside records pulled yet”?
+        - Does HIE Agent change the chart automatically?
+        - Does opening HIE Agent start a new search?
+        - Can I restore a record I skipped?
+        - Can HIE Agent change an entry that's already committed?
 - [Canvas Patient Safety Scale](https://help.canvasmedical.com/articles/7194215286-canvas-patient-safety-scale)
     - Introduction
     - Scale

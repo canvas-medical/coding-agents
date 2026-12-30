@@ -1112,6 +1112,8 @@ Users have the ability to generate and print the patient's entire chart.
 **A:** When generating a **Full Chart PDF** the entire patient chart is included, however you can select specific pages to print when the PDF is completed. 
 **Q:** What is included in the PDF?
 **A:** The PDF includes anything documented in Canvas along with any scanned documents.
+**Q:** What if some attachments are missing from the PDF?
+**A:** If Canvas can't add one of the patient's attachments, the task title starts with "WARNING! Some attachments are missing from Chart PDF. See task comments." The rest of the chart and its other attachments are still in the PDF. Open the task's comments to see each attachment that's missing, with its name and the date it was added. "Unable to obtain data for" marks an attachment Canvas couldn't download. Contact Canvas support for help with the missing attachments.
 ## Step by Step
   - Begin with the desired patient's chart open
   - Click on the triple dot menu located next to the patient's name on the left hand side
@@ -3185,7 +3187,7 @@ or
 
 ----- BEGIN PAGE https://help.canvasmedical.com/articles/3387737821-how-to-find-a-receipt-for-a-patient-payment
 ## Overview
-Canvas creates a receipt for each patient payment, such as a copay or a balance payment. Staff can open a patient's receipts from the patient's profile or from a claim, and print or save them as PDFs.
+Canvas creates a receipt for each patient payment, such as a copay or a balance payment, and for each card refund made from Canvas. Staff can open a patient's receipts from the patient's profile or from a claim, and print or save them as PDFs.
 ## Before you start
 You need access to Revenue in Canvas. Without it, the document menu described below is grayed out. Ask an administrator on your instance if you can't open it.
 ## From the patient's profile
@@ -3197,15 +3199,17 @@ You need access to Revenue in Canvas. Without it, the document menu described be
 _Step 1: select Profile at the top of the patient's chart._
 ![Patient profile with the document icon highlighted as step 2 and Receipts in the menu highlighted as step 3](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F502b8d5a-65ff-4ff3-a188-a9767a844178-r-menu-receipts.png?Expires=253370764800&Signature=UclhRXJY~61g~5vev9GmrHDJsIX7FA3itmnJsyhkZqNctFod9MdVRYJj6IgCitFV-uSQLGNmDRO8JTrhZ9j4cVTxt9hyLAA8mlacr6sam9z9zPucnRKZivXy6wN7f07-3hj2~A7TiRT6haqK1-VwUggpat-xHUI-lYArnAGzpfw6n9X~FtUcbBPYhweHfVccDyiNo37-A8y6scvlGUNYeiejOEXF3e5zunDJHgNeFFtxTl4I9fBLjImaXEdKugNvFt3eB1hakWaHcmx1IktkXT6t9AKgPn0qmrdKIEQpeFx-AGT9vn7wE8ymMwjOuJ72UTlnN7vBDsTFeieFJOQJtw__&Key-Pair-Id=K3NV4LZ47N8M46)
 _Steps 2 and 3: select the document icon next to the patient balance, then Receipts._
-![Receipts list open over the patient profile, with the PDF buttons in the Receipts list highlighted as step 4](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F85b91445-fb72-49af-943c-374fb9a47a0b-r-receipts-list.png?Expires=253370764800&Signature=Y3mS5Evih6Pb20dRorM9~ProN6q0T3-wwsZi-Zrgg33Tv4tdAMLmQArcYrsV8UD~lKUQk7BEZ7m-QJXBe6wfVvMTDTvXCVGyfFpbMHmSFdBszPeO5F-rmfpTc-iP3QCDMBWWBP2OkeRlmvpjm10ARn9m6Gp5OYntQj~jP2qJqyHZEpFSOgwFRcY80QZsSE9uYSwFGZtUPPWP3CcMhqEdcLQYHjmDA5IjlJDVg0E-9DqvXq95WXR9dC4Wdhd4iOZ0U1drmk9crsckB61ZlHrvRxFNvJheyTmMY4oHC~zI7rMzfD~1m5IqEWVaBHY5O0kkOy1BDr0iih0yAddTue1TPg__&Key-Pair-Id=K3NV4LZ47N8M46)
+![Receipts list with Type, Amount, and Status columns, with the PDF buttons highlighted as step 4](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2Ff0580129-3472-40c2-81f7-180882f97adf-18-receipts-list.png?Expires=253370764800&Signature=bgmCrwewfH1LknIJSbb34x3gg2oU2egt0tczFpJBO8~aeuXv4a8r1ObAddjC0M0cSaJ4s4-kzi17VVaW2e8u7wcNDxmCxQCrtZ2o57vvJE4dUeUw9aw5qadgjxfqYGD7IQ21kWOXuyFndSIpB14IWnU9gwcoPY8jYAECQTJlOS43F48A3qG7L84oSzkXjklvliZSinzMjhgOEEirGNMJQ615jknmBNl7nL7egBlgMZsfXCKcjmOQ7iP5jUE40RHw0CSk~~-JuLaVtW2qTrezsqfbTPWpafjKtAqvdp93N~b-DNvU1wbu3ZQPm~v7gBU1gH7KufYh3-FWvM8HJYNm8g__&Key-Pair-Id=K3NV4LZ47N8M46)
 _Step 4: select PDF on the receipt you need._
 The Receipts list shows the most recent receipts first, with these columns:
 Column| What it shows  
 ---|---  
-Receipt date| When the payment was recorded.  
-Paid| The total amount collected.  
+Receipt date| When the payment or refund was recorded.  
+Type| **Payment** or **Refund**.  
+Amount| The total amount collected, or the amount refunded.  
+Status| For a refund: **Processing** until Stripe confirms it, **Refunded** once it has gone through, or **Void** if it failed and was reversed. Empty for a payment.  
 Payer| The person who paid. This can be a guarantor rather than the patient.  
-Originator| The staff member who recorded the payment, or the patient if they paid through the patient portal.  
+Originator| The staff member who recorded the payment or refund, the patient if they paid through the patient portal, or the plugin that made a refund.  
 PDF| Opens or prints the receipt.  
 ## From a claim
   1. Open the claim. From the patient's profile, select **Outstanding claims** and then the claim, or open it from a claims queue in Revenue.
@@ -3215,7 +3219,10 @@ PDF| Opens or prints the receipt.
 _Step 1: open the claim from Outstanding claims on the patient's profile._
 ![Claim page with the document icon highlighted as step 2 and Receipts in the menu highlighted as step 3](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2Fe222963d-2e54-498f-995f-a51e9d92bdf2-r-claim-menu.png?Expires=253370764800&Signature=vYt8efnCVaxs0MIdctiZg52sXxNMAJWBHUOvzQzNcNfKLSln8J3Tmn60jGP~~p8sdSJaXipepuim5nlfQ~O7oW-~IE~qeVyRTJsre-0baZneYA2MP4x~tjlh08yb-3gxo9TWpaexhQZk7egUwFC~2o-fw7wVv6r9F~74UnPQ7217aXiCc61krJyGzSCdFP~jJ2yWNpHq3uWnD2eMgD~Qanw5F8ZVnvEw5tTynFO8PsmbPCQnq8~i1lECfHws8yeBI52nPlDjcMZBYgvNJDHK-qD2OLRSyJoaxoq9BBL5IMTMXgMBLd2V32DO8Lj98hLMRn~DN2FK3Zvfen9GA9dZWQ__&Key-Pair-Id=K3NV4LZ47N8M46)
 _Steps 2 and 3: on the claim, select the document icon, then Receipts._
+## Refund receipts
+A refund's receipt is titled **Refund receipt** and lists the card the money went back to, the original payment, and each claim refunded. It shows a **Processing** notice while the refund is pending, and is marked **VOID** if the refund failed. You can also open it from the refund in the claim's Activity Log with **Refund receipt**. See [Revenue | Refund a Card Payment](https://help.canvasmedical.com/articles/4323079565-refund-a-card-payment).
 ## Related articles
+  - [Revenue | Refund a Card Payment](https://help.canvasmedical.com/articles/4323079565-refund-a-card-payment)
   - [Collect Patient Payments](https://help.canvasmedical.com/articles/4431910086-Collect-Patient-Payments)
   - [Claim Management](https://help.canvasmedical.com/articles/9992348572-Claim-Management)
 ----- END PAGE https://help.canvasmedical.com/articles/3387737821-how-to-find-a-receipt-for-a-patient-payment
@@ -3316,6 +3323,7 @@ All requests to schedule an appointment using the Follow Up command can be found
 
 ----- BEGIN PAGE https://help.canvasmedical.com/articles/3492962528-refund-copay
 If a co-pay payment has been collected and a refund needs to be reflected on the claim, this article details how to document the refunded copay. 
+If the patient paid the copay by card through Stripe, refund it from the claim with **Refund to card** instead. Canvas sends the refund to the card and posts it on the claim, so you don't need a negative posting. See [Revenue | Refund a Card Payment](https://help.canvasmedical.com/articles/4323079565-refund-a-card-payment). Use the steps below for a copay returned by cash, check, or another method.
 ## Step by Step
 This process will begin with a patient who has already had a co-pay collected for a specific visit
   - Navigate to the claim for which the co-pay was collected
@@ -3572,6 +3580,13 @@ When a C-CDA is imported, Canvas creates a special note type (C-CDA Import) with
   - **Confirm Import** : Commits all commands and locks the note
   - **Discard** : Deletes the note entirely
 Standard commit button is hidden; only remove buttons appear in command headers
+#### **Conditions in the Import Note**
+On instances that record Diagnose as Assess Condition, a setting Canvas support turns on together with the Assess Condition and Add Condition commands, each condition in the file that has an ICD-10 code comes into the import note as follows:
+  - **Not on the patient's chart:** An Add Condition command is added at the top of the note. Confirming the import adds the condition to the chart.
+  - **Active on the chart:** Skipped, so the condition isn't added twice.
+  - **Resolved on the chart:** An Assess Condition command for that condition is added. Confirming the import makes the condition active again.
+Conditions without an ICD-10 code are imported as before.
+**Confirm Import** records these commands along with the rest of the note. If one of them can't be recorded, it's removed before the note locks, and the others are still recorded. The note may name it in a line that starts "Listed in this import but not recorded:".
 ### **Understanding C-CDA Import Processing**
 #### **Patient Matching**
 When C-CDA files are imported, Canvas attempts to match the patient information in the document to existing patients in the system. The matching process uses patient demographics such as:
@@ -4086,9 +4101,9 @@ What you get with the revamped note:
   - **Find anything in the note:** Search the note and it narrows to the commands that match, with the matching text highlighted.
   - **Billing that follows your note:** Diagnoses are billed in the order they appear in the note, so the assessment you put first is the primary diagnosis.
   - **Clinical sections:** With sections turned on, the note is grouped into History, Exam, Assessment & Plan, and Internal sections, and prints the same way.
-![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1796276972241-09-lab-tests.png?Expires=253370764800&Signature=Ki~47BLAfLbik9TcDtKcQhen~L0kt11ZEwJVhblZ4Ubgfw-qv6uuXDqwUDCDiKr9rGHb~nmwXsczVyDWMIwu3cyj15v1xb4BzrvC2LGOalgkSsp8uU9-LA976DfHUsbO6qYsLjFO4j9iTT31SLDO6O6qnXk8Ic76oQTb-~yoQdDXhrLXdZm0oYO1iNH0S3ypkPmlneIvRqblhbs4AVqxjB14t9ya5T-O5ECo1buIdMBTw0m4wO8eREvj-ceprKTw90stmtZmtsdj0vkPxFOXpnMTt73H6ZLV3DhtpcXolVhLmNORvseNT70UVMxDfm0zjwmVLYq8XKBXkZF0ovf-Hw__&Key-Pair-Id=K3NV4LZ47N8M46)
+![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2Fb5ef507e-73de-44c4-8366-f171b5031f1c-note-01.png?Expires=253370764800&Signature=fjR-~OqQegUAW6CFyHz57b-DjmefPM0mBNySu2Z9dU0sQ2Ew-pP~jSwxTLMVoy5kmRJTZSxkPktAXpviNxd-rP~H-bRrf0159148CMicOFpzUm40Xdn0f2JddafGPljRsjXv1IjcmwBo85GS3NZonY6VnLC7v-Noyc~QolJ-5FRyfPVtTW4HwZkMhVn0RBB3uVOvT~xXlbILkqFWtP3OrkxMC4vpxJO7A8BtDEJaeX-WVaL~aMfBi0y2Cqr0WRYKluHGx2Hora7IQtoxlhX6GCCwg305ZYlKcvciScuPzjUzn6VZZXuowAsf4QU8iO6-sDJYXRfa9dXI~CGyFjlPAw__&Key-Pair-Id=K3NV4LZ47N8M46)
 Note sections are a separate setting within the beta. With sections turned on, the note body is grouped into sections, with a **Sections / All** toggle in the note header. With sections turned off, the note body is one list of commands. Reach out to Canvas support to turn sections on or off.
-![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1796276985814-03-empty-note-sections.png?Expires=253370764800&Signature=XcW6OpFbb~PLoXj3JfCrNY2X4H3fAZyQcbQ8893tpR-OQLhRi4Gmguw9VzYb2novgRMc88FOdOcH-mgB8vlrluvldkuVCZCMrk6pVoXwJuGIHxwGFd6uoEl7RaaUjSyTQ8keAwVwcjkoN9BMuZs3hd6M~fY8sujYBAbsuM1TVXzay641Z0x5pDoAsEi-~9A57mbNFLXapYzTaj3S~n6MMIiQ4F~HpOaJP~dVKIEp9jxYN9yH6K~dhXAwQC9YtpVc~u-f~ALnCnibldrXgNt4kLuTH6pcF8wcZK8eFS4LANvPjVVLiVdOCn0ldCn-RBwHDwQO7OdtK77VDJDdUjJYnw__&Key-Pair-Id=K3NV4LZ47N8M46)![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1796276994921-13-ap-linked.png?Expires=253370764800&Signature=JPgvtSrnoS1qktMPDVezxSM7~KoGdzUbKiQ32UmVnlfPxEkskZwOOZ0~JO3NBT3sVVPEeYMvPGbnGKKXmdSBpSK6Tvafe7kmC4WJdgFTI4Ylt4qiTlaEZb5T8YhTiZgXlgbu8SSxfckc1WXEK8nEkISU0MwJNPYhO~nWN6Qc9DiEB9pmNg4NVgdr47CsNEW3tHXDUxI8SYYpjiLORTx4Q6ZgAwlBxR2PkTMHazoNQhaOlqCP~QHPD3YzgCD68Ax8fTGhLOeOPqKMsezHrvcdPbVBSk2pTO~ahSjpXUIw5Pz3kFZWphwopP~34AQqPkSHydeGHEOHXceaVF34fKW5Nw__&Key-Pair-Id=K3NV4LZ47N8M46)
+![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F3212b78c-d33f-4c17-b2b2-5910a700cfd5-note-02.png?Expires=253370764800&Signature=iQ4HXL-6Ww-s4JIjFV2wZ91qa4IkeTpgNJH-18rw86CR7dGTLQXCOTqHZ3GYJHzYAIMax7OiVV66o0eUlT2Awe0wTeKjM5y2J29xWDU77lVHwPu7F2IldZsPcREgTDMCs3mA6-nrwwN~vUUEqjiE3w4pD9drXCbW6ql1bsgkwbX2aqpgZIRX1Cd2lVzamToNnUUpaF~p29S3Mu5YAPMJzl6t~REPh1UEW1rrDr9WYwETf-xDtgw0F2ewqi6hzWKIRH9pHk0BLPGRVE1OT0jLtPamrarJ~6etWN6~ynCvzeTIVSTjKBdT44ty0toTttbEhNVB7G3I4usvH3gFID9RlQ__&Key-Pair-Id=K3NV4LZ47N8M46)![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1796276994921-13-ap-linked.png?Expires=253370764800&Signature=JPgvtSrnoS1qktMPDVezxSM7~KoGdzUbKiQ32UmVnlfPxEkskZwOOZ0~JO3NBT3sVVPEeYMvPGbnGKKXmdSBpSK6Tvafe7kmC4WJdgFTI4Ylt4qiTlaEZb5T8YhTiZgXlgbu8SSxfckc1WXEK8nEkISU0MwJNPYhO~nWN6Qc9DiEB9pmNg4NVgdr47CsNEW3tHXDUxI8SYYpjiLORTx4Q6ZgAwlBxR2PkTMHazoNQhaOlqCP~QHPD3YzgCD68Ax8fTGhLOeOPqKMsezHrvcdPbVBSk2pTO~ahSjpXUIw5Pz3kFZWphwopP~34AQqPkSHydeGHEOHXceaVF34fKW5Nw__&Key-Pair-Id=K3NV4LZ47N8M46)
 ### What's in each section
 With sections turned on, each command shows in the section it belongs to, and a section's prompt lists only that section's commands. The sections appear in the note's SOAP or APSO order, and each one has its own **Type / to add a command...** prompt, a count of its commands, and an arrow to collapse it.
   - **History:** What the patient tells you and what's already on their chart.
@@ -4108,24 +4123,24 @@ With sections turned on, each command shows in the section it belongs to, and a 
   - Select the **Type / to add a command...** prompt under the section you want, such as **Assessment & Plan**
   - Type **/** to see the commands for that section
   - Keep typing to narrow the list, then select the command or press **Enter**
-![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1796275689771-22-ap-slash-menu.png?Expires=253370764800&Signature=QA1Kxg~RWhKqA7cz5YKe8f-86vwGmXG-hoY1CQKWEBpYtFq86Bq2zKyOVNHxdj6e0OulMv6UiUpKc3JtL49mDqtpJHJfzX-ziKDek2itJRTO9vc93Qgv4XoawJ7XKsTmBKgoWMDNUdhTFHj9-vYKkNDK3ycgkL3j9cdOnWoaLMn-RJ0sX1y4cvECwkzwrU6pjg6R8wjuuokyI1-R5ry-MW9qmLR4m1JgqlwRoiBg7rje39Lg9vVL5hH-cL9maBdJ6XguUxdiNjKCfREzNWYb0MYoRBg5zDwECakpmV~64xeC09I2eoR6mUysbL3U3aDVIZowXIpF6Pus10dVrUxvsA__&Key-Pair-Id=K3NV4LZ47N8M46)
+![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F0659dc5f-b1d0-49fa-ad6b-a5a8681adff4-note-04.png?Expires=253370764800&Signature=BvwHVildEXd5QAZ71H2yCY2lrNQgYsyUNopiU7RwyCyyiTqXtB393nGWZLa4LvNScRcm2UZJHIJROc-rOREC77TuQU-1ZjEpJBu1EOAPz1CsNQefL2umX4cLsoP~ChS8yL2A6bTbmgrEntHAKHMQx8z6fXZx4tX6artJP8IGerCPIjgrCwyQ8LYQBbGYk817ZF6M4dRoeucldcWLjL2n9iIASpfw2MDXIHwmDau1qx31hfXdx2PDFgKbimt3nnZ4ys4r7Q5FMPXdYU1lWJ~df6vlUEAUCfbUKjmVd2jswADOFXW3GJ1KDQn2GgeUZ8GS2TXJcOwlVoZjA6wm7VtqEw__&Key-Pair-Id=K3NV4LZ47N8M46)
 ### Switch between Sections and All (sections turned on)
   - Select **All** in the note header to see every command in one list
   - Select **Sections** to group the commands by section again
-![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1796275717724-18-all-view.png?Expires=253370764800&Signature=C305FP-8zudDOy6XE7wIoTevIQH8MDMJq23CKIc4cdbK7FoZu08xrSVBhbV3gzs-AgBBgZedLTHGBRSfjXJ4yqh7s-9CttQb6hMREB6cnrHRAVLm8fFX2uAdc0MbhTcOBwpjSgGSFpLHTBbCcuG9J24DqZMQ9-6VQkIillMc9gPJL4ol4zVJnYAnpfLvZI3-60IAPVGGdXs~H4dJhEngn7yq6Dc00R4Csvou8FqwrNCpSkTGahV438RNOugC~mfJqFNdcUPACE5qawrqL86PjAAkrRMxMXDsIPw89uQK0ONiEGpHVZkue119xKhPdnZhIjvMz72wtTFHEPm8-pEX0A__&Key-Pair-Id=K3NV4LZ47N8M46)
+![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F588a49b5-4837-4bf9-8ed5-3bcceb896879-note-05.png?Expires=253370764800&Signature=YmU9DBQzFPTeQPjH5otpZdLetFPrhnsal36Ez3s5K68JzF61L2cqg7LHa0KEQk0Gc17mSiZKC-6RA1SN~lpHgr5sxVIj0C0dXQ4rj84iZa2OrYiRGX3BKMY7S~5wmWOQMIjo-BVo8IJKEqs3jsMJ~vf4ViVCoxNEsnBWwBCMom3Dw5W1P0cVBMaJeQILhnfzDsl9ZVrjFufTrk6egn5AtU8HXZLvYoEXkOtzff8wnF0gZhie1qFj4riSlNt0zzPfbSJVGGzaDnsf9~aD37~HP4UpABCk~tRonIubm97m9e5YtQlFEf~5GaeYG1Ik9iNNvz99ZzLtnRj~e5iBGtGgnQ__&Key-Pair-Id=K3NV4LZ47N8M46)
 ### Collapse or expand a section (sections turned on)
   - Select a section's name or the arrow beside it to collapse the section
   - Select it again to expand it
-![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1796275731470-19-history-collapsed.png?Expires=253370764800&Signature=bRodIBTZ9BEVdI8JQiFtkCB972kJ80FypBoQwlBUpLZOxpZikzWpf1kMYRsMMMEKvMq9sNSC6TTB4IL8vOhalaoUEGyPcUaxp2prE1m5zoPOLIxBaag65gDvXgZnB1I459Iq3hPXbd2uHGf1FKlsmis-U6JfODfe~VHlcvPlESY~hSf7Z6~aCXDmUFK7p1v5dDYan~Rq4sa7W~5TLTVdmv1OxlfQoJNt~jlL9RSyQUIX0yrGkATBNY6rdXtORy4Uptm4vNzVc1VoBJIAqiYjX-Fc0usfwPV~yGwvszzidwKBLBLUgnLY3-0MMxWKasM0cYRl0OiB7izWXUcAneeaZQ__&Key-Pair-Id=K3NV4LZ47N8M46)
+![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2Fb549f940-5f9f-48f9-ba36-21331d5dc38e-note-06.png?Expires=253370764800&Signature=uTv40SXoBW1M0hSQ6ObzkxlVomesyfsGmoxMjnJu4uan0GhcX2ve3yoht5DCQ5NVV1vCQ9exuAfiS1vW8KGuTI5PR94v2xwpsZXSW0dzUGIX49m98EX24~lkT0cAKO0ShFn9gGCTScFwY45Ck3XRj0PTdvS~ZF1XRpM7QfpF1CPh-ggtC3--kXxSWuMVktySBW5iKR4~nWwh7z0QzPbuvMCx-xUaz6ObG1a9n4sX1bAqBlLU8tcMBFRtBRh8IYdFyQgyIgN-qw0yQ7xxgozK9U9Suip-jGcgsbNlRJ3owCJK9YYv-R~2MJFbLEKD3ehH6mArq9ei4s0kfAJIy6E2Qw__&Key-Pair-Id=K3NV4LZ47N8M46)
 ### Record history in the History section (sections turned on)
   - In the **History** section, find the table for what you are recording: **Manage Conditions** , **Past Surgical History** , **Past Family History** , **Allergies** , or **Medication Reconciliation**
   - In a table with a dropdown at the start of the row, choose the type of entry first, such as **Add Condition** , **Past Medical History** , or **Remove Past Medical History** in Manage Conditions
   - Type in the first field to search, then select a match
-![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1796277267005-04-add-condition-search.png?Expires=253370764800&Signature=ZASXMXOXfNcTMtP4k1iWwA-jWyF44eHBqVMH4Ooitw-Csrcz8hvwu~NpkkiIGvyKvTLnsZsuW-CJdK1kh2bZEz8dHpntD91V9Dy1i0GwWSTL5Kvh6fRumgQc0YVG6ykvd9V-ri8iONhMHBze8YCDe2h2zF7I3LQAIO9uQWGKiEg6YuwfQWo6qnlRDw~eFWHGEVjHdUvmA2xqislaBofdY7V~DnSqWtZQL90cChEDFOeFJcmKxrelb7WW2ts5gTVUcl6sgyHvgr1Sy6mrgvW8~fYU53SddgAj4Xkhy7nB9gZ4Kh-nfqakq8vOkeiT3UQZH~puzWDGYZQtw0ikFIMX0A__&Key-Pair-Id=K3NV4LZ47N8M46)
+![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F61ec51ea-818f-4b53-9340-4a0020339b06-note-07.png?Expires=253370764800&Signature=ir1hvcHgheUXwGzYm-MP17wh1-tB2pxDJ-gansguEjrjhAt3RMWL6mBpDYlO-eMJCuRkb-Af98uPits7MVFe3UmyohkY9UUb~p22K5E2KDV2tr2IC6Mkg3jUQ4RU0B0pwvxABwb9gVbF-MXKPJY9XhdhzrfdcVidvQTYqF17BY1aFN8a8QnLIePOkMePcQL6aKVVatgW8gn~UqHqBwGksqXcivUQa6PPfi4L~z4B4~lZ4965~HRcXSaI78wXOPY-FCMGVCSWBMPn~~~q~n9lhM-XGrCR9UlWPUXGCwYNA8QEiL-ifywiSo6pMhJAcs4z6ypxDQr2ypWIuoBS9NTkTQ__&Key-Pair-Id=K3NV4LZ47N8M46)
   - Fill in any other fields in the row. A new empty row opens below for the next entry
-![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1796277280477-05-condition-picked.png?Expires=253370764800&Signature=dhZ~UCKw2H3JPxprecCO7Xd4gM4r~jFMkD60tChCXSmJmhn1ABNu~WsMKOwFpXCmewbhScS8VXPV737Yuwqoz6AKRAKl3IGegKRVJ5GHXcmM3PbMKDUNTGi~Tgy6E43y~XFCm5x03ZACNQxe5jyIjXCvADBtE5oXKVAEfhXcXp6ImEWQqvo31Dn0mM-jozOS8jDpCHSxkO9kVBdxaeYxuBWCkJ8E8IAa7Q~iWfHfNFf1v57nD20I8AEUgap~c5LB2pwm1YaINWsju75Tm6FC6~j7ALyz~9b3xYZigikg3nu2cq4Ynzk6HzaHft1bW3bb~GGY90vbvglaUMdL5MU~Fw__&Key-Pair-Id=K3NV4LZ47N8M46)
+![History section with a condition entered in Manage Conditions and a new empty row below it](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F16af37a4-f058-4acd-b5d0-4c8e97451b70-note-08.png?Expires=253370764800&Signature=pfRu4Jjmka-faewvBePaGJ0nt-DqvWw6gamGXftN3XSrEKb70sSFOV8~PUgCKiQMHq~yQthm9SLRB8OzuWRAtl~E5s2eEZmaIGcFwt1KZflp3Dvf4dxKuUXJf6yzlhJlufvUIx0qSBHbSMbxH7kCVKrGaunQWuyaDVnWVR-EI7z9ynNmfl-RWuylGqcRfJo1VSAY~uooGNRG5fV6kzLhfzuQqssCQgki8txpG1vbUDHFYhbKB-KKixtZ9q9noMBKjmKQyIsAuGovJP4Itiu~fLPC8YRrLFWWY1nimD8cU0~wBoFk1lTFbayxkWh9KQEDOslTNevqVHx5BQvEzn7fVw__&Key-Pair-Id=K3NV4LZ47N8M46)
   - Select **RECORD** in the table's header to record every new entry in the table at once
-![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1797362723592-Screenshot2026-12-15at2.22.50PM-noheaderbuttons.png?Expires=253370764800&Signature=CQPAMdL0HAcP7Z1R58JSYvlbsyjPv63NncGhWCkyCgQX7rhJg0GvYSkVjJKBS1EqEp5MRbaawHfGulzHuSRTrOr5nK15kad8bCHIhMlIQAfNGptURKHeSlQ8eHoFoB8mPS2GMWamX-OHnqGB1KtjfHqXgc0qRoLExTUGlX~DKZ9z-hbHXqsVDOmq7rYGxM4IBK8ZHN1auNokfCGD-YB6hi0kRNCvD8xXo5lqa6ZWfJUMa-rlHJ97juj8w7WBu9eIg3fGPKRzSaiKFfR7yGS4GeaLTVqCGyMMNgf52iAJZA-~NZxX7DsCm8t27lJMkvQVpbImbvBMLOCdD77ycXUe2A__&Key-Pair-Id=K3NV4LZ47N8M46)
+![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F90d642c6-1b80-4ce2-8930-9c0269115dea-note-09.png?Expires=253370764800&Signature=MlM5f7iHF5upDKWyBdz96oTeALEHyfSICB9~tg30dsK3bQaR4PCScWHrm5UhbfjX8SBKAmqzNk8phdwVNj1liRFY-cwwyK3ChgV65ZgdWDKYjyboNl-gXCniHqkZGO-uL6~Etl72UTGrRiHst8bwTRiBmHKQ2VNa0EeUgAUa2ZhOGugwWGgk0XKvxnlXrXtKEFTHouywPR4ZZGW17OiD585wcNU90EX~~fqJvtkjDwmPeeLEoKr1GJyN1gWL8WZZoCgtCwoKfuHMll3Ig6NOR3noEXg-o2KQByO0zgvlIaSMR1c0Ee4PN1BpfvcWle6jdBq7wi8ICQ-XesbupSSmQw__&Key-Pair-Id=K3NV4LZ47N8M46)
   - To remove an entry before you record it, hover over the row and select the trash icon. After recording, use the row's **⋮** menu
   - You can change a row's entry type until you record it
   - If a row can't be recorded, the reason shows under the row and the row stays unrecorded. The table's other rows are still recorded
@@ -4141,14 +4156,15 @@ With sections turned on, each command shows in the section it belongs to, and a 
 ### Link a command to an assessment
   - Add the Assess Condition command and the command you want to link, such as a Lab Order or Plan
 ![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1796275744580-10-ap-unlinked.png?Expires=253370764800&Signature=IBetKRm9gFf2Rap8KePVBr8zDr8H~sCTeGS~hp5PjKEaobriVgcTMmKyMq~xM3lYmk7tLTbqstukS3rR3ctTCkAfzWVZaln~vA9~TlYhJC0vpKxIxYUP~QgeBis3n4ZotSRtWHgAfsqWRz~v7wx7KXzNCNGKxNwJiFcCjBWn~tvmV4-CTd-DZxm~FNGBwjjQmeV41rp0Lg8xdg2LO~vlegKppuWc4GU5ETNmbZFW9mAiGBv8vjHAtQhSdymfK70bJ~Beo1OV9FHvYpO7aOisNr68DFnTXIGD0G3z18oeAK1fAp1tIS53pl7-H1v8m3vx4YlJugSurE-o7fTkE8WFLA__&Key-Pair-Id=K3NV4LZ47N8M46)
-  - Hover over the command you want to link and grab the grip in the left gutter
+  - Hover over the command you want to link and grab the grip in the left gutter. Only a command you're still editing can be linked. A committed command, or one in review, doesn't highlight the assessment, and dropping it there moves it to that spot without linking it
   - Drag it onto the middle of the Assess Condition command, so the assessment is highlighted
-![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1796275756105-12-dragging-lab.png?Expires=253370764800&Signature=kBdVnbA9pxNN2ylyzLqie72pPj6pVF6GXjPYN1~tL3BYpcvflVRR0d3AeZ7lI1wwQQDpdZGMbZBz3VAD3X-gazXJIq-1NaRO33b8n-3bCPwOw9bu50MLAo1HpDolV05OQSuoRM0WVoWZ16xmWspcOkYpnZ3miO6ZUP0FAgZyswLyN~5PU52V0eDbFmweQQZVzZzFqmm2q6WLV2LGsBvjia4wJRfN22CHy2FInxuWEajA2ORqNeu9nQdGWsrP7-6Yb~jr3a-tHXEceUK~oCWAPz536cq7vsf8Db6onglEJIVptJoRSUi~N94RRMb4mRVBZaGfT4OzilMoJ3SKuySxHw__&Key-Pair-Id=K3NV4LZ47N8M46)
+![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F300fcae1-8968-40e1-ae81-6b26c9fa8887-note-12.png?Expires=253370764800&Signature=VqHdIXzGerB96Jd-kyGyZwJ~xe7uT9HfuYWiMVCO7T7aSQPl-c9uPGL-PFQGkTg1ITJcArwjHHqsmvcqDzJSVgHje9vKoXya6xkHpf6FOV1nnJgYH7zjO9~8MgKejogzVKVoyYydn7qxM2qlCeX2eTdbgTv4W5QhE03J25UB7~VYtCNT1RrUJWMDnyIDPfIdkLIE2fnyFT-PuA4kH~ah-UzG4MZLVIoiZ0XYCCS4EIASQyiKakc5rXwq68MWWXtdY3G0ZBORFXWOFBAPnTeuMV09weF3UUxAt3y496byFFlX22SzQxOSqvWGwOCQ0FVedUmrTG0p3QGB1xC3gpam2A__&Key-Pair-Id=K3NV4LZ47N8M46)
   - Release to drop it. The command moves under the assessment, and for orders and prescriptions, the condition appears in **Indications**
 ### Unlink a command from an assessment
   - Grab the grip of the linked command
   - Drag it above or below the Assess Condition command and release
   - The command moves back to the top level, and the assessment's item count goes down by one
+  - Only a command you're still editing can be unlinked. A committed command, or one in review, stays linked under its assessment, though you can still drag it to reorder it among the other commands linked there
 ### Expand or collapse a command
   - Select the command's name, such as **Lab Order:** , or anywhere on the collapsed summary, to open it to its full set of fields
   - Select the command's name again to collapse it to its summary line
@@ -4160,22 +4176,22 @@ With sections turned on, each command shows in the section it belongs to, and a 
   - With sections turned on, rows in the History tables aren't counted, and the button leaves them as they are
   - Commands you haven't committed keep the state you chose when you come back to the note. Committed commands open collapsed again the next time you open the note
   - The button is unavailable on a note with no commands
-![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1798484469048-Screenshot2026-12-28at1.59.22PM.png?Expires=253370764800&Signature=E~quJMCGlodEwJIYiQSrsR~J6vh2Dk0P46bTgaK4Ycb8zknU83yuBvh9pRqfb7EU7IO7YJMWfpnuNlbs~2a-dUiqRdJymuXeoE4cuesQDYVc1HQdUpq6uNKu0j93Z1sA5dx1FgLh0taGVYTT9NtECMpaHpO3oij0C1BfvRDp~wHbdml9tZUmCZutwO71ELaaaMWVGwMt091KvM2lvyJttL0fT1qNllEh6HfEMNoKKOGk~5Ovph5xOVDM~e1~MOXxEdVjU9Kjr2pWER7kpv5oXShJRmbKNTL36tLUJtoIphHF3WHMXyu-vPz7yk9XMvgpare7mYcs0ATwMgoiJ3uSJg__&Key-Pair-Id=K3NV4LZ47N8M46)![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1798484472350-Screenshot2026-12-28at1.59.27PM.png?Expires=253370764800&Signature=sBR3Qhx4VZjUx-eyvKU19e6cXoJpvLm7GkXfh6rPY-4yHcP9Z8H8B8hNFYIu8t5Oq4sdrf6qYlhY0ijE1~bodM4kZTN-0x-C~f2FJGjpO4m-VePOr~2BrxbxHmdgE-C9Ni0l~5uvjBG~YMCWkwINaDhKzcWD6hL0Ymh6w2x-J49ZEqPXNltPlvSKfD3P3AAI52Co9LdsGVToiG~rWkHnWG3eq7xtvZWkXccNCReN88bnIGAUNlczvJXeSyRNtq0mAPrik0zl-RCzFLW3RTeRzyXR0rFpbf-PrG-OTDp2aWT3WorAcDA~asot8kCO7G3a1Te7avrUWLhS7~dkX5Xkvw__&Key-Pair-Id=K3NV4LZ47N8M46)
+![Note header with an arrow pointing to the Expand all button](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F81b20df8-c138-4131-94ba-612d92987626-note-15.png?Expires=253370764800&Signature=We9YncrHw2io1RiMxX6cdwlKQD2QkI3VILQ4U0KE8D~mHPFPkgLuuMV6PpjRwwwBMFVkB7p7H~MEaos18nDEA1jy2m~5W3dFXUb-2D4eNjiaToyGWdPPQ5YRClq66FSEh-us67SARkT~xoWUwc9Rey2jp-b8mAP3iExk5LGJof251B9j7mTJDWemw-pSw0pFCIAAiNHGaL1rlUzVwE23zMwAZCfU1SP5GrXOUdK7n-6sNG5V89eC681p1TxmuDLCv7lH2nsQFvaP9SkffrIwznaZ0s1CGRZAcZCD4Z1Z7UBn37xos5LHPfgQQl8t73hAwZ15zZCpbeAH2c51A0EAbw__&Key-Pair-Id=K3NV4LZ47N8M46)![Note header with an arrow pointing to the Collapse all button](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F94fd0bbf-fb02-48f6-bd03-f93b87d1c9cf-note-16.png?Expires=253370764800&Signature=gkgbEsFSPHJnUng6mFQGzAm-eCWYqaP9t1psyDS~FV93i94afp7Ue1fL30bfYKPNofPSjuGcJyCv5plZWETwQnVOlyKe-n-fOagprYxWb9CeG5vVczMPcPMH7k2KX17RtVL~x8oUehUqVFN5HnIdtJxNZUwJzxc8u-5xs6Fl~-hUU7vkFO3uVaEQ7E878UXsZz29JobV60FDUPqJPS0mdf-Kqj9tLhF1NwmMVnSM29MKlRKoFUCMlWdZ0WuVOY~ym5-Rpa2QHouxvGNKXZm2Ji46SoQKvxIW~nGsPNUGSRDDkXForKvuoXSXB1f-QEDHjkPlMT853~i1MhSrDRsOrg__&Key-Pair-Id=K3NV4LZ47N8M46)
 ### Search the note
   - Select the **Search note** box in the note header
   - Type at least two characters
   - The note narrows to the matching commands, with the matching text highlighted
-![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1796275794512-16-search-lipid.png?Expires=253370764800&Signature=JmFZD54qtFi~UU9SDnYUdzxtw7o2Wu8K40FZ7Dhq9lYQ63KSks8ANzMmMbMdaGUqII5gAR14L17PzW4ug8Qz37xNHuD-bHBQB1VQKMfLBRnb~WnT0Ls-rjb1rNe0Y~DJZAD8oqVn50Cr5BFlHGnZy7BKU-MadurGp87QaugDvAK6iMNqCu6AV-dP3nPk4LlJI-Jo-6aTfZR6T4zjX5UlfVH5AZV9tXYI277MPm5hQ~17AFzvFY0dPafLYIjaV~RuwM16p1vMD7sFPCF~u7gI8Nlf3WQnWpqy74kSuIGZbOZQSniXlX9z4QoyvYz8pmXU801q7uSPqoCKt~qjQFYCfw__&Key-Pair-Id=K3NV4LZ47N8M46)
+![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2Ff6afccd0-3339-45c3-b775-3f2a20661bb4-note-17.png?Expires=253370764800&Signature=tp50mUCLEJ9jd3UEOJ9TrqsS1xHg8iygt6jimewsxrVb4314FtFhZbYUHo5P7t~BAnxaMl3riVl4bmiBRkSWtpoGWzmeE0SOGiH24peeU1tpZxRQWFjmn5iqbdcEmFLnoE8C7UHO5NJm4bBw6Stbizy3b2F6DSIgZhK4tOAh-i9ycBoa2MbtQM5tdM55X~6sICiSpUWxSsZ49Og2kCOgIXUjoFpHNd1ndkWzqJLhBWX6-ONrRx0W5uryZ5UtIE3-HCN35JGfP2yY-fOQVYG~nwxdx07qhZpKTQ0LNDYPjF4RbYVjBT0BHNRznNSZtvsU8ST5H7Z-TSDcb2Y62x495w__&Key-Pair-Id=K3NV4LZ47N8M46)
   - When nothing matches, the box shows **No matches** and no commands show
-![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1796275805007-17-search-nomatch.png?Expires=253370764800&Signature=C1AYgi069F310wEBSL0FBmSJbyJD-BeFJjyLxvdOPmqDKIpe7u~q5RWRx59YpqUTfukTrCg32JrncQICH9QVQUwDHaQuCOizmdeNyMfYaJ-6ZXKucmG2xd2tLWIF8Pm0pslpKY79ETJKu8~-f3oL7WROVLZR~d36o8hFdlhMB0vFPHEK9kYrgvFSDguQCZYzrHKtLdbUyo-GndX-76PNOqQP5nMrJlz3UZe2SdGUOSMzSPooIOBw6BCm8pu9ZvD~LqCSHsiW-txmm6Xa1rlo2aO79TXhqyx9UCGUk7vXUN5gcVMMVxCn2I2bAPV2na-6UWBO~KxY5~W2Wifp1vZEfg__&Key-Pair-Id=K3NV4LZ47N8M46)
+![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2Faa5498c9-7d5e-4ab1-9de6-5c568f7f6b1c-note-18.png?Expires=253370764800&Signature=jMYgR-tVknNpVgcZUJCefrwFl~6bLOnsZbpfnCPSw2W1dYZcw0YiMwtRezG9henHfIs9WosUbdGyqiGdY2nRwVjLucZgy94DE3nztvoWONxuyrad4l~wIo43HJOgLx~6W-QuB7L2es36wX4fnkvMtJLzlZwGa6~MVafoW9DdKPjCzdGh4Rwbz20ZJOHjIzCbobrueOfsypCszn0Sy-72nCFJoZufnpkbGbYiAB7OFHDnA2bPm5vYkvF21aQcBz6IWzoDvVPtElYUUCTIw9bw6u8iHcG3G0Bj7lAhYImDvU~YlsFfJtdGbRY-3ZKb07tmQPCbYgJWc9bWNRdZHIgOOw__&Key-Pair-Id=K3NV4LZ47N8M46)
   - Select the clear button in the search box, or press **Escape** , to show the whole note again
 ### Remove a command you haven't committed
   - Select the ✖ button beside the command's commit button, such as **RECORD** or **SIGN**
-![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1796275815397-20-delete-hover.png?Expires=253370764800&Signature=rQdW0qJ0R2AhX7t8GuGZEHN1DVwZ8kLa7Uv3eek5YCiN40jJkiLlRyPb3pwcZpoNULpYICiqLVdJ7WEoQW53JNP02R2SAI0F5iTMcyHjW0E65ligJfipBW8uWxkoubRcHXvkZ4DRPP40SuR1AhCYzhhPXoh2HWw5L8c~ieOL~VhSsl7-K~ivITH8EC-IgCtcgKRmCRGnz5E9lGAk3-vPbSYQ4G-on5IZVmwh7huqI~YBp5UpXnBaa7Vve0la3clOfsiUNTfZzPtNxSc65AW9rmlQmzHiquWPLGoS-uFc3rEEZkXXB31wLaTgKA~SQ7cLD9YBGsdCqr5BM2HUKPr~7w__&Key-Pair-Id=K3NV4LZ47N8M46)
+![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F489428f8-183c-4c93-8e50-11e5a9f852af-note-19.png?Expires=253370764800&Signature=RFPvYfv0kxVIC0a4V0BmjVUCM6g-eOCfNfVtruDJjzL~XhUNSLC5vkiHVHd7B4wI2KeLpn8NhMJopc-TpMNEfhrLt6P-E0cW5FTRMG8GjQIcoCD7afvo2-O74EQLeb8hHoqrFegsceE~Yk9wJTthXcFsyA7EMefck~zgdWZGIgLqoQukXlDNHyuHqv9QrkI9lDQdymub3o23JXU9zzYivYTdVpsFvHY2J5wirIDDFlE1H6GutfMdK1wV8OLmESsPcV3QBVQsyaM-rLquVofW2aowzKTVfVUrnwAoiCUgvZxSNjCpbhGc-BsCjxX6hMDquCNVqh7puPnGeERktyBLfg__&Key-Pair-Id=K3NV4LZ47N8M46)
 ### Open more actions for a command
   - Select the **⋮** menu on the right of the command
   - Choose an action, such as **Carry Forward** , **Print** , or **Audit History**
-![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1796275825134-21-kebab.png?Expires=253370764800&Signature=NoAtKL1sjYDKuHWaq1tdJiKHGM5VYtgQI7kBO3PK4l4nSbv3M-FbixeyoOYLhjmRYHguNb1ks-dN7DVNQzO3PUFXWokIAfCh-IcOomsdG6Xm1ayur2lDILvZc4Dw8iLFsC0uPG5B5FrYP2R6U6jyPBO8eiKhQor6oI-sO2wUlfCxPaNgQO3iJ-vzFOxbLE5HY0wQ8x856zgz9zrz4s~w73qRzkKS24buycR6NkqUIqkv-nRIUmXReLVZuPIViNM9Q2dkWD2e1JhexCksczSAA0xTP42PzA4xLF8weF0j9C1w2M~l6XsPZmWaPP3kB1507UGMKbYRM7noePOrg5Nigg__&Key-Pair-Id=K3NV4LZ47N8M46)
+![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2Ffc74d947-bfe7-48d1-b619-7a881c265b9d-note-20.png?Expires=253370764800&Signature=NPRP7UdyBUCaIeeuVdhNLTADagqkmROPfQ-drvGny7K5bORq2e~Khug-a9xw30e3QlObesjeu-O4S0Lns4my12cdbz4aBFsUEnXc1lNwTPNcgtSiQaP~a8BsINXjQf0fymAPW1XydBUcrz4ZEydKES8m7Q65g2hfTfPIlc3lV0jq52GzYr8PLduswn3bsEDmVst4DK2Jg~S0tkFJRjNeUatLDLi3RIFZeivbnECEP89fxjKbhKCZyeMpycaH1VliD8WtJGc7NjzPxuyv6MUqkwgzH9NUWNvMobwATsqtL~C8pRunEHqwpKan~Nkkk~zzlU4djOSPHQmO2dshvkzUnA__&Key-Pair-Id=K3NV4LZ47N8M46)
 ### Change the primary diagnosis
   - Hover over the Assess Condition command for the diagnosis you want first
   - Grab the grip in the left gutter and drag the command above the other assessments
@@ -4203,6 +4219,7 @@ With sections turned off, it prints in the standard layout
   - In the **Sections** view, selecting a section's command prompt, or switching a note from **All** to **Sections** , makes that note the one that commands added from the chart go into.
   - Pick up a command by the grip in the left gutter, which appears when you hover over the command. Clicks inside a command's fields always go to the fields.
   - Drop a command onto the middle of an Assess Condition command to link it. Dropping above or below an assessment moves the command without linking it.
+  - Link and unlink commands while you're still editing them. Once a command is committed, it stays where it's linked.
   - Dragging an Assess Condition command moves its linked commands with it.
   - Unlinking a command, or moving it to another assessment, takes the first assessment's condition back out of its **Indications**.
   - Clear the note search before selecting **RECORD** on a History table. **RECORD** waits while a search hides any of the table's rows.
@@ -4231,6 +4248,8 @@ A: These commands:
   - Prescribe, Refill, Adjust Prescription, and Change Medication
   - Lab Order, Imaging Order, and Order DME
   - Refer, Educational Material, and Structured Assessment
+### Q: Why can't I link or unlink a committed command?
+A: Only commands you're still editing can be linked to an assessment or unlinked from one. A committed command, or one in review, doesn't highlight an assessment when you drag it, and a committed command linked under an assessment stays there. You can still drag it to reorder it among the commands linked under the same assessment. If someone committed the command in another tab and your note hasn't caught up, dropping it shows "Only commands still being edited can be nested under an Assess or moved out of one." and the note reloads.
 ### Q: What happens to an order's Indications when I link it?
 A: The condition from the Assess Condition command is added to the order's or prescription's Indications.
 ### Q: Do other people see my changes?
@@ -5241,6 +5260,121 @@ A: No. Your project, chat history, and plans are saved automatically. Reopen the
 ----- END PAGE https://help.canvasmedical.com/articles/4320944147-getting-started-with-studio
 
 
+----- BEGIN PAGE https://help.canvasmedical.com/articles/4323079565-refund-a-card-payment
+When a patient paid by card through Stripe, you can refund the card from the claim in Canvas. Canvas sends the refund to Stripe and posts it on the claim, so you don't need to refund the payment in Stripe and then post a negative payment by hand.
+## Before you start
+  - The payment must be a card payment taken in Canvas through Stripe. Cash, check, and other payments are returned with **Create a posting** instead. See [Revenue | Refund Copay](https://help.canvasmedical.com/articles/3492962528-refund-copay).
+  - You need the auth groups listed under Permissions. Without them, the **Refund to card** button doesn't show on the payment.
+## Refund a card payment from the claim
+  1. Open the claim and scroll to the **Activity Log**.
+  2. Find the card payment and select **see more...** to expand it. The payment shows the card it was charged to, such as "using a Visa credit card ending in x4242".
+  3. Select **Refund to card**. Hover over the button first to see how much is left to refund on this claim.
+  4. Under **How much?** , choose what to refund:
+     - **Patient's credit:** Shows when the claim holds a credit that's smaller than what's left to refund. Refunds the credit, and the patient's balance on the claim goes to $0.00.
+     - **Full amount:** Everything this card paid on this claim that hasn't been refunded yet. When the payment also paid other claims, this option reads **This claim**.
+     - **Whole charge:** Shows when the payment paid more than one claim. Refunds what's left on every claim the payment paid. When it covers several other claims, select **show claims** under the option to see each one and its amount. When the whole charge can't be refunded at once, for example because part of it was posted as an insurance payment, the option is turned off and says why.
+     - **Other amount:** Part of what's left on this claim. Enter the amount; the hint under the field shows the most you can refund.
+  5. Check **Patient balance on this claim** , which shows the balance before and after the refund. If the refund leaves the patient owing on the claim, the box turns orange. Select the checkbox to confirm, such as **I understand the patient will owe $25.00 on this claim after this refund.**
+  6. Under **Reason** , choose **Requested by patient** or **Duplicate charge**. For a fraudulent charge, select **Report fraud** , then **Fraudulent charge**. Stripe adds the card and the patient's email to its block list, so their future payments will be declined.
+  7. Optionally, select **Add a note** and enter a note of up to 500 characters.
+  8. Select the refund button, such as **Refund $25.00 to Visa 4242**.
+![Expanded card payment in the Activity Log with the Refund to card button](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F15e9c6cc-9bad-4182-a0e5-266773596aab-01-payment-row.png?Expires=253370764800&Signature=fN6loHT19uUBsKc1f17GbPpbfzEwvaOlK7ig3EdWSMISZ1IGp-P6vmI0wD75mhCSpfQwj3x~2hLNx2JghXOOH0MHktqWyfd4E-lG1xp614NFHnRWpd2Hzc2mQ1SbKYcJ9LDctytmYy0a1S-~d4q4eRs0uspfj2hy47LGI0IiFntfiOPQy7hfYKkKA~JVY2cSSP~ivRqAHelZYkH215trFcuIU4-SupIFufopdm4NQGnO661AocU2-jQuSKs3wd8Ni-CYMGKXntQAfgkViNtu7KzjkE8vwflartAa2UJx6zPDpvNweuUEoXsZXs0~clYrvVO6eoK7nDubxXO668jNyg__&Key-Pair-Id=K3NV4LZ47N8M46)
+_Steps 2 and 3: expand the card payment, then select Refund to card._
+![Refund to card window with Other amount selected and the patient balance checkbox checked](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F7772728f-6007-44be-ba66-86c2e5319db7-02-refund-window.png?Expires=253370764800&Signature=Mcdnnai8VSa2TbNxIC6zBagKwcGLT2ZXJdZmM-PTpfKzznO-kJrugUA5TWXATQi2WzRjVan1MqRWPN-to4IHFn56odyBBWWKLTNSF~0dxkWOk9GjFThH1IUIUOcD7QCQ~339SChiHUn4SrSz4BwbCsR0J5cbVenRgvW5WKTajWAvWgQOhaXaQWdaOrcWlAgFT-e0NpRUHSnz5AChYuOH8vOCZdFdOE2IQR9jZ72FEDbuCXMBj0Pnuuv-Am8wS-VfzDlA2M-IYlrOKO2nPA0d5QQ~5GXHjRbcdW85NaYUrpr7RnnlKUSa1VevLZW0H9sYlB56c~ff--qGqUcj~2Ueqw__&Key-Pair-Id=K3NV4LZ47N8M46)
+_Steps 4 and 5: choose how much to refund, then check the patient balance. The box is orange when the patient will owe on the claim._
+![Refund to card window with Patient's credit selected](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2Feeb0a617-7571-4c03-a8dc-8560db939ffc-03-credit.png?Expires=253370764800&Signature=cXdRGw2IXpgG3~3Gh8HhFUpXE6wdzxDGZ3aBla1K0mx9PLt5UJNGSKmVR7m43cnU6OjiMtzBXK-fS1-kUqTCZNbOyL4f4o4zVsODGWdTlmmUsdbT1FTjyOofB3iIMnkyJ8vr6UBDQ~dxc7TvwhB~WT7-7BD7ETgqt4I9DvTaYM7SMbS9cznforY1c7Nmr--HQBmy9fihCP4tWp6NJyJUqtHR~Pkm7vSqaUoIWEFGUywy3sjuW8qBByEpyfSiobcUXzDFvRWafD~Iu5AtuPFOQGQ9gi6FDUzbUTll~wJO4AY~X~vcg2-~9a3SZKz7yWr-c0bFPw6WqLBYSnWxj~f2tA__&Key-Pair-Id=K3NV4LZ47N8M46)
+_Step 4: Patient's credit shows when the claim holds a credit smaller than what's left to refund._
+![Refund to card window with Whole charge selected and the other claims listed](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F00ba8abf-8364-4bb5-b246-c8f0ddd466eb-04-whole.png?Expires=253370764800&Signature=ochxJzcSrht1-qpgavGR-FID~GyljwOKAHixMNwmUFBslMg9ubwjSoXnuulGXAebeXOMh3eM9dKl0UdL-8WhiTAdG~JvJ0YQWUTj2ypFPSEU0q1x8D-V9nX3hP8U-lscokqbeS~oFnZoy8VDRq4gztUbEKb0shVgExdlgLOO9o2wDgCArvG1S8uVM4Dev6vZAw8dYRw5TzBZQVBDnJslaF1oTCy9d-BKybonecoa~6AXLs5Qj0YOEmC6UNrLd0LdA201RdIuAl-LhaEOziY~fY9HwVpljzV3WYWvCEOptOrx6DiiUWaR7ibMuO~1A-PF5I2gA8dbpMgmQOl9WgB5-A__&Key-Pair-Id=K3NV4LZ47N8M46)
+_Step 4: Whole charge, with show claims open._
+![Refund to card window with Whole charge turned off and the reason](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2Fab0a2478-a6e5-4b3e-8ee7-a7ba51a90603-04b-whole-off.png?Expires=253370764800&Signature=VXVy~VZV4yYbu-cdRhTB9wRTdJZcZGQEA9oTgMCweWxds0moz7YYqgyl2-W5pJUxjyTDKgWZ0yHlvxVZ1ShHCtr4QepGt~H9t09UESK-ASiM8IQEp1fHh2HnS9hfqhd1B7nliQku4eb8SHur6G27R~UdhdueXJxx5aoZl-LbbkxBSn~o-OE6STwyAvZ~4Ra-66WiG8Yw~ice5UZTI6m~gGZvrTrx-uJDHAbglVIWCVMJO4SFJu2fl1c7YM~QQqTuDYr2ZKI9aSJC~nVWaN53QW9nDIGilmCw94~WOYZA8pYYYQs3m62XQ5tS1MvAMeBWHClBqzZSQu4oFBD4GJbgLA__&Key-Pair-Id=K3NV4LZ47N8M46)
+_Step 4: Whole charge turned off, with the reason._
+![Refund to card window with Fraudulent charge selected and the note field open](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F8251f2e5-c6a1-4149-848c-8b0990b31398-05-fraud-note.png?Expires=253370764800&Signature=r5PIMbVRHjAL8gBkADbdWdRMfGCWeYBVpZ1vuAB0Hva3mDBOSqEwwf~nKEMjtLJH2FJTNF05PbJrPP4aok9IZ3o7ym3-VKAl6gjrIZA6lD3FAnCOHZ7UaR-82twdHxRq00ESKQj-mNbbUfVFO1FZqPgw9zQxb8ukmwBrwWDES65Ryt2sP7mqJUDCMuD6xVSl2uO8qncYdwBFVuRH9xQZj2qmN5FHdTlRvDbYJVLT0j4Kh7WmvrydN~tbmOS0bakD6iYH7bp~26wKGcWUyUSZxU3rQC3qkl~JpLXB4JgNKZLmaxOnHChrXBkchZS5I4X8l9NrUTWdCFEip9qEelTOfw__&Key-Pair-Id=K3NV4LZ47N8M46)
+_Steps 6 and 7: Report fraud shows the block list warning, and Add a note opens the note field._
+The refund reaches the card in 5 to 10 business days. Stripe keeps its processing fee, and a refund can't be undone.
+When the refund goes through or is processing, the window closes and a message confirms it. Select **View refund** in the message to go to the refund in the Activity Log. If Stripe declines the refund, the window shows **Stripe didn't refund this card** with what to do next, and nothing is posted on the claim.
+![Message confirming the refund with a View refund link](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2Fccc2e76f-918b-47f4-8095-f5c5e99e808a-06-toast.png?Expires=253370764800&Signature=EVGhCQhSGOxGgbi6tUbQO5a13xdqUwO6A7xESUjoMkku9ZF5e-Yn9424jvytEKTYHbvP1dKxjNPGeJgnvaRgZGi~O~YebSdaJmkFoB6m4VOBgaXPd1gnoX6Yr~SNu-CFktsURLxm9XP5YSTJ1eiHGhA2KbqIxd3w9OTOCBve-2vamXd1dvZN0f9z3p9Bm37BDO66GXKwmBHHonvhkYrN8Jw95TzrGFNSVMS20uulrHNMmM0kyf5EAKr2bQ9BVhr~Td-L4HiyLnChGubDi0y6H-lk59T65Pyye-3BXYKBBRFbeUy9Ec97FMbRhPXaoaoSs4CC1QJpwtQxgl25k9C7cQ__&Key-Pair-Id=K3NV4LZ47N8M46)
+_The message after a refund goes through._
+![Refund to card window showing that Stripe didn't refund this card](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F3cf94a5e-c1c6-4a61-9601-69b691087400-07-declined.png?Expires=253370764800&Signature=eRdcmYr2WiQ~Ab-lE5PwwbnckNymQtp6xO7czro97HrahoRiBF3boFnNQM2zHxce8wGe8UjutQlIfaCNKbCmBNqJkzzcsMPr2vbRYdMxW4k00bQY0mw6G3GWCUpTyBpAgBIgYzcZ-ayw6OKRpNtnDb9r-ZinqiW34e5~H9EVxpRaTXjdYee07bwn4B3qCVybxZak1~B~Z-5gBt50smezNofL3MpNLQibT5PPDs1ksHDB6GkSOIIVkBMxtksEElIVTXZqqDJmPKx2HqJkrjqx7gWgtRp1RIqg2xHX9OmKIsGDE3Nl1CZV1zjP9QVFqo1t7DZ~bJCfsDhMEFKazvcKsw__&Key-Pair-Id=K3NV4LZ47N8M46)
+_When Stripe declines the refund, the window says what to do next._
+If part of the charge isn't on any claim, the window names that amount. Canvas can't refund it from the claim: refund it in Stripe.
+## Refund a card payment from Enter in error
+Selecting **Enter in error** on a card payment opens **Enter this posting in error** with two choices:
+  - **Refund it to the card:** Opens **Refund to card** for everything left on this claim. The payment posting stays on the claim, and the refund posting cancels it out. Select **Continue to refund** , then finish the refund as above.
+  - **Enter in error only:** For money that already went back another way: a refund in Stripe, a check, or a chargeback. Nothing is sent to Stripe. Select **Enter in error**. This choice is turned off once the payment has refunds.
+When a choice is turned off, it says why. Once everything the card paid on this claim has been refunded, **Enter in error** is turned off on the payment.
+![Enter this posting in error with Refund it to the card selected](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F33df8c7a-d07e-43e9-b188-06a8a328b06b-08-eie-refund.png?Expires=253370764800&Signature=rqxtqVAd98GOenYYofZ10L1K1kXcOpo00yeyDLsl-lKeZPQ1PEraqsXxmOsdHFAAEJxfpT1XzfD4WfZJbqLgrGAzgYjs-IzHo7L0gVS06fSenDlJKuHgmnbfg83dahARz02Vgad4dGiBP9dVcvcApgSzFO1qOFw2I6h7uE3WvYGEwnJe5nvOsygqRtUQ88z37C9DioAUB1adlnrIYBK3XzNrciOTgIakuP38IoiGr64aeqVtBHfNI2dgLF9dnzZGBGuFzxpCd7t7-POBXlUCwNXjgsH0vx2-2gdMzBruGcOLwDXTk5doHLNqFTxmIQFSYLG2bzcKZV13EegJvOmb7A__&Key-Pair-Id=K3NV4LZ47N8M46)
+_Refund it to the card._
+![Enter this posting in error with Enter in error only selected](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F4935d726-0938-4137-a632-dd7a4f93ffcc-09-eie-only.png?Expires=253370764800&Signature=UGgi6SPU-hTB-NecVEZaU3AIzXz64Vs1aHg8va2Us0qLTeW53iKIYyRqbtValxdUnE2Snc~EemPTqZaKqSa2k23WRXQsvhP1xQQGIAkkWN-zj8z8jFTMl92I9ntL9jBrnGU3uXVz0SEJbnbkOSIwL2oO7MRxWnTMvPnrI1b2ALOSvNyqALP1FtRjHOq-gF0j5-yMO34C3ncNEj9h8YIae8zJwgoT-1Li1wQbV7O6wt0ADrKKm30fA8W9qn5JhNKaSwLq7YAHI1T2aDRWplkpIvt6KU09RqBa3eSgb998sCKxfWA08~jOHs~N5Jz-8j5fHbQ-yJAqYVjCcXnRapmLaA__&Key-Pair-Id=K3NV4LZ47N8M46)
+_Enter in error only._
+![Enter this posting in error with Enter in error only turned off](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1b73ada1-2b73-4389-adc1-6d6c1374b511-09b-eie-only-off.png?Expires=253370764800&Signature=SoVV8yinOAvjwTQ7zr9tj0aa95TF1w12mLy4FqXFXLUxXjMSNSEOjJiCE5l2s8VJW2ZSsxKPGAcGFW0~1Hpdaw7eXXNdLjqkjm2AUKXypkimd2MEmE6vjKjytgPYO84DD1N5rYt6YRWc1dAJzkeDDW1m~UYRquaOkS6l9RHKC4GPEODozs6BBt7xOS47dPp5h5oIwh2v1Jv78t70IBHspZ0qXyoZe3c6jnj83fMisBHU7Clq28Z-BNhxX8wkXFGEp-aLKC3XsU4rEiGa2F6EX~2YrPOtuhKwmu1WmnDJJI2DGvvNq07uad9DqbAEC~Xxl4fTnJh3L-adG1dPubDbeQ__&Key-Pair-Id=K3NV4LZ47N8M46)
+_Enter in error only is turned off once the payment has refunds._
+## Follow a refund on the claim
+A refund shows in the **Activity Log** as its own row, **Patient refund: $25.00 refunded** , with a **Refunded** , **Pending** , or **Failed** label. To list only refunds, select **Patient refund** in the **Types** filter.
+![Activity Log with Patient refund checked in the Types filter](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F4f81581b-3cbb-4000-94d3-22226eb08816-15-types.png?Expires=253370764800&Signature=rJj1XpM1g1hCaXEZjTiBFe49sjnyUX2m55DSX3ujxaIjt0h372EA06iVMnjjObmVkNsmXUXZrANU9FgQNy4MsLS9-SHKRTw6-Lkzn7JRMo82Z81x8mWxFjNe~yinsUWZZ-Y2EtR6QPChnwtCwrzqBjrUcXcAwCzlKpshLbPIWqas1xyETLAw8FPIvdQUNYlOBX-8EqOPJK2IQzc~UnQq4e0HxameyvNF7wpv0306cRv3MZSp0oTQxu7NH1xXXSRng98KQyP024T1e7dB8zXvdMPtlXND2wbtuurIoFR0H-9q~jIZT0yml6Bkge~~TR-tBbYZyvktDr6Xan64d2h2gg__&Key-Pair-Id=K3NV4LZ47N8M46)
+_Select Patient refund in the Types filter to list only refunds._
+Expand the refund row to see its status in a green (succeeded), amber (pending), or red (failed) box: the amount and card, the date, who made the refund, the Stripe refund ID, the reason, and the note. A whole-charge refund also lists what it refunded on the other claims, such as "Includes $40.00 on claim 2-1". A refund made by a plugin names the plugin.
+![Expanded refund row with a green Refunded box](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F49bd8daa-c2f3-498b-baa6-5b6069d892c0-11-row-2.png?Expires=253370764800&Signature=Mp6olocw9HkfObX12KK9~3ayUu~jsRXIDzog8y8ta50gEM3JMxnNthQYT4Qz~tP6aY7b~5kDyPJjiogcOPMQnYHeBKBhLb~HCCSbAIIR0p7zYDRL6pGiCLpoa1RpHUNKEkggy5tp-ATFmzID7abtqtJgpZE3UUoIe8V5tMhk2H~wUEjREFpAyPMSXgR~5qaLgIX~gov5X~QikWYLAPgebrC6rSHKckkXT~NRNsupNFzRI3E53Q7WguMREBfPAoVX-7AHhCo7LfguP8BBRewu6jirQ~YZ9lxMUyGaj84Ssie5TdxHgRjurWrkZ0EvJvSZjtr0qQ1oNns2lBRDFv20AQ__&Key-Pair-Id=K3NV4LZ47N8M46)
+_A refund that succeeded._
+![Expanded refund row naming the plugin that made the refund](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F7f73332d-7f01-4638-8446-b913b1f000c2-11-row-0.png?Expires=253370764800&Signature=Fg4knN0HHmyRDhbgZ0bn7CsUw9UglG7fUI7bwrqnOF8MsdrDzPsE4VfRLBmuj4IXLC52Csq-J4KwLy2QUkSh0Ygy8zuB2V9BJ4Iyksm-y~dzirsjaZoU2fjSZ5UsQMw7QWcnLPXAYV74YVDwCELcYjx69INnXKu-qLTbrsQMehMQCU0k5oo-Ofmkk7FLyfsAmmXa6ObA0~4E6j6WpH1KIFmpZ2GInE5rZ~dl1dveJovJfzHcsqDNRsSGYsSlBVv72v8vM48EDB2lyJAj45l2w44iV~M58UCsbwLFwP0afKadcRHQW8LglC6QDd4K3ZswmNTV9gnCC4wzhEOD5sQlVw__&Key-Pair-Id=K3NV4LZ47N8M46)
+_A refund made by a plugin._
+The card payment row also shows what was refunded:
+  - **Refunded $X** and **Refund pending $X** labels next to the payment, for this claim's share
+  - A **Refunded $X of $Y** line in the payment details
+  - The other claims the payment paid, such as "Also paid $40.00 on claim 2-1"
+![Card payment row with a Refunded label, a Refunded line, and its buttons turned off](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F748c87c9-c63f-4864-9ebd-129a4233aaa8-14-refunded-row.png?Expires=253370764800&Signature=Vxe9jHbSt2JXBrhPaFGO7TZjL2VHEz7LcAN-xdo3~1LsJYsmBxW4kbj6O5L6DzZSCfRxwI1HITZ2~pDi0DlzuCOx~oH0oMwmDXsInweUrhd6vFl~sEPapsp6HRFAX7FgOcLkWHXLTZitbNI0IZ-jM15sTMszKzBQ~lJuXG7ifwbaJnefwGDsDuSrpVkR7r7kamdnTGUsTBnMzETNrU6KB4-mHFfri5~jJRQJWCA8SJN9kqkeKBsTiBOLAmZTytIbWjkxAes~mGGKsC99~CZB4RvDyLd5E4Yi3CJPPDX~yegF76BsYyC0jh0QxlQ8x6fMXtN5phHvwv-EUcpOsbGT5w__&Key-Pair-Id=K3NV4LZ47N8M46)
+_A card payment that was refunded in full._
+### How a refund's status changes
+  - **Pending:** The box reads **Refund of $X processing**. Canvas checks with Stripe every hour until the refund succeeds or fails.
+  - **Succeeded:** A bank can still return a refund up to 30 days after it succeeds, so Canvas checks once a day for 30 days. After that, the refund is final.
+  - **Failed:** Canvas reverses the refund on every claim it covered, so the patient's credit comes back on each one, and marks the refund receipt void. The box says why the refund failed, such as "Card closed.", and how much credit was restored on the claim.
+![Expanded refund row with an amber processing box and a Check status button](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F8e974b1b-4423-4033-8a56-f775f6701473-12-row-pending.png?Expires=253370764800&Signature=l8PzO-oDJIdVTpKi254-70~YPruQ6RtzCChkqtC7eLMrzgl5c7F-1q7Cteh8YYr7L9oQA8AkUh0z98adWui517v~yzAn3-m-Hgx7UiNPsgKi6Ro6~YrZXNL~~Kj7VCjfg8TwQOzRyOArwYjzDF50aXnXqIRWKCgTbptHARxSf2TtVpmer5jN61x30zudDkOnNNAHHpRQXlEHYBTvhdESom5YP10OIxuIbL9D4G2x6QK6rUbXoioooNI5NvPoDRRtxkzyENpa0siJidF0BZlxdEGtH~O3bTR69gWsgC7FZkVIqDq8t7n7ytfOoo3oXxZnnTzA4nScG51q59la7whYbg__&Key-Pair-Id=K3NV4LZ47N8M46)
+_A pending refund._
+![Expanded refund row with a red failed box and a void refund receipt button](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F0ef07713-7110-4679-bdbb-4ddcede5ade9-11-row-1.png?Expires=253370764800&Signature=AijDI7ClV3E3r4ykHtuVV7qzkghueOKYQxSGpGwgE7HqtPQksaZClgB2xHA08Q63lZbwruDy3a94nUV56RnJVgnjk7lFlUoYRWpEF2KJdukD2iZHth-B7VBn8f56yUe2jSd57ilm1A-t-vvG3Co5vFyq-PLvuXBJ1p5xVFZQRvJSd4fNv~hYbVU7T7QGPQj5FwKNn9vj7~DMj1YUrVpONPBhrAuG38ZRstYYlmij~PXOI385lyK5~3iIzRcpba2LZPjvggu-58YuhtddcE7~vLLAcUlIY8NzR8qyPuAsio2nv12aSL5qQddGl2dQz8gWnbZfrV~oi3mjJuYWLUdv2Q__&Key-Pair-Id=K3NV4LZ47N8M46)
+_A failed refund, with the credit restored on the claim._
+Select **Check status** in the refund's box to ask Stripe for its status now instead of waiting for the next check. **Check status** shows while the refund can still change.
+If Stripe hasn't answered a refund yet, the payment shows an amber **Refund of $X in progress** box and **Refund to card** reads **Refund in progress**. Nothing is posted until Stripe answers, and Canvas finishes the refund on its own.
+![Card payment row with an amber refund in progress box](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2Fd21a0450-5a76-4f3d-a1be-131a3ee10aae-10-in-progress.png?Expires=253370764800&Signature=d1xtW6rCHImyBKEKSAI4QSZCHb327RIxI4S3mmFZcncJ4icpqzy5-43Ivs~LuhT8mE0EyOsiguKudKb91aonklTlNW-m8FobAR~LE8Ez6pvKSdPQLL8-l14bFo5l0Npn-qS0JtVA3APfQFncFDEFn1P5KHO0Fy-qZ7e6M8E1sjj8R~AUYPrCF2LEhuP7WvgMpQj9uv9evY0OzHWeNmREx63J9mY1~KtfiQV8b4VhthErhpIXRDffKOW26OfUjAIo6NTRUhUc3u9CAV~Z9LHCmJgdEIJvG~ps3-b9KhCpEuU74cz~-Of5Nu4qckvHb1cc9s6cN3wugVjFXGmP98GSBg__&Key-Pair-Id=K3NV4LZ47N8M46)
+_A refund Stripe hasn't answered yet._
+## Refund receipts
+Each refund has its own receipt. On the refund row, select **Refund receipt** to open it. A failed refund's button reads **Refund receipt (void)**.
+The refund receipt shows:
+  - The card the money went back to and the original payment's amount and date
+  - Each claim refunded, under **Payments against previous account balance** or **Copay/coinsurance** , and the **Total refunded**
+  - The account balance before the refund and the remaining balance
+  - The bank reference (ARN), once Stripe has one
+While the refund is pending, the receipt has a **Processing** notice. Once a failed refund is reversed, the receipt is marked **VOID** and shows that no money went back to the card.
+![Refund receipt showing the card, the claim refunded, and the total refunded](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2Fc206487f-3674-46b8-b809-ef9cf18c7e90-16-receipt.png?Expires=253370764800&Signature=uXc5WSa7mXpHzxHM1ZgQBPlihVsD9z2CaiXC6Sa5KfuQ5OcgUeqveXfsoammlbpw~DKxkdUIkn73kdtvulQacMdd~kz05RImK6R6AO1MH1~B3Hk2TvL93MskyJQJ-1-HEFsxMPHQqiP78x1y8~ff~L0j85jwPr0hn8KxK7H70ztIjQ~W5W84zO4HHwREyMYP~VY5yByI1UiDv0vvyE9NTBpiMXG7S15GWZLni7yDcGWmYAxnXsBbZBwyWwMZ3EVqZKPcAt0ZDiXci-giaY33zYiPnIHvLhuIUJ8EWbYx05c0W66ZHt~6v9qo~9qSuSsZD5N7Hha4VD~qK9jxFzcjVw__&Key-Pair-Id=K3NV4LZ47N8M46)
+_A refund receipt._
+![Refund receipt marked VOID](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F81c0888c-4d2f-4a80-a0b4-c47015493ace-17-receipt-void.png?Expires=253370764800&Signature=DZ9r1ULm2dWmdLB~nl8q3c1uAUzQRsQDYhIYnIEuzImM3azPNdhuxEiPPzjn4ShdzYzSQKN5QnDoIYROcJRGTNbaUy8v8HUDLeE3ps9DJ6fTGna356QfO~-qKxkK8uPX8WBMpzx6G4brl8XbqNjLA2l6k63ezVQweGe1wjTu~Lh6jrZVILZt9l-djxqBpuT4WPS3hepZ-vVNR8XvTpXCFZ0-o~5JdGe5vwyminKawIafS~Qnbx3d8dkhUVK-7GtyUx03-YJfhsH9u2ZzI4vPZX43Ml6eHP-1ncV5pZM9vHBWPhuC~Mqe1j1rIW~glq01ud6mMBPlerFq-nT4jOE73A__&Key-Pair-Id=K3NV4LZ47N8M46)
+_The receipt for a failed refund._
+In the claim's or patient's **Receipts** list, a refund's receipt shows **Refund** under **Type** and **Processing** , **Refunded** , or **Void** under **Status**. See [How to find a receipt for a patient payment](https://help.canvasmedical.com/articles/3387737821-how-to-find-a-receipt-for-a-patient-payment).
+## Correct a card payment that has refunds
+**Make correction** is turned off on a card payment that has refunds. To record money returned another way, use **Create a posting** and post a negative check, cash, or other payment. See [Claim Management](https://help.canvasmedical.com/articles/9992348572-claim-management).
+## Permissions
+Button| Auth groups needed  
+---|---  
+**Refund to card** , and **Refund it to the card** in **Enter in error**| **Revenue access** and **Profile write**  
+**Check status** on a refund| **Revenue access** and **Profile write**  
+**Enter in error**| **Revenue access**  
+You also need access to the patient. See [Restricting Staff to Specific Patients](https://help.canvasmedical.com/articles/8412752412-restricting-staff-to-specific-patients). Without **Profile write** , **Refund to card** doesn't show and **Refund it to the card** is turned off. See [User Permissions](https://help.canvasmedical.com/articles/4709841955-user-permissions) for what each auth group allows.
+## FAQ
+**Q: Why is Refund to card turned off?**
+A: Hover over the button to see why. For example, a refund on the payment is still in progress, everything the card paid on this claim was already refunded, or the payment can't be refunded from Canvas. When the reason says to refund the payment in Stripe, do that, then select **Enter in error** and choose **Enter in error only**. When it says to give the money back by check or cash, record that with **Create a posting**.
+**Q: Why don't I see Refund to card on a payment?**
+A: The button shows only on card payments taken through Stripe, and only for staff with the auth groups under Permissions.
+**Q: What happens to the patient's balance?**
+A: The refund is posted on each claim it covers, so the patient's balance on the claim goes up by the refunded amount. The window shows the balance before and after, and asks you to confirm when the refund leaves the patient owing.
+**Q: How long does a refund take?**
+A: The money reaches the card in 5 to 10 business days. In Canvas, a refund can show as pending until Stripe confirms it.
+## Related articles
+  - [Claim Management](https://help.canvasmedical.com/articles/9992348572-claim-management)
+  - [Collect Patient Payments](https://help.canvasmedical.com/articles/4431910086-collect-patient-payments)
+  - [How to find a receipt for a patient payment](https://help.canvasmedical.com/articles/3387737821-how-to-find-a-receipt-for-a-patient-payment)
+  - [Revenue | Refund Copay](https://help.canvasmedical.com/articles/3492962528-refund-copay)
+  - [User Permissions](https://help.canvasmedical.com/articles/4709841955-user-permissions)
+----- END PAGE https://help.canvasmedical.com/articles/4323079565-refund-a-card-payment
+
+
 ----- BEGIN PAGE https://help.canvasmedical.com/articles/4323593351-enable-mailed-patient-statements-lob
 ## Overview
 Canvas can mail paper statements to patients who have an outstanding balance. Canvas prints and mails them through Lob, a HIPAA-compliant print and mail service. Once enabled, Canvas will creates a statement for patients with an outstanding balance and deliver it using Lob.
@@ -5470,6 +5604,12 @@ Snoozing is enabled by default.
     - Check to activate.
     - Uncheck to inactivate.
   - Save changes.
+## Remove Legacy Workflow Kit Banners and Protocol Cards
+Some older workflow-kit banners and protocol cards cannot be removed by plugin code alone. These legacy workflow-kit items do not include the keys required by the **RemoveBannerAlert** effect, so you must remove them from admin instead.
+If a legacy workflow-kit banner or card is still appearing, use one of the following admin actions:
+  - Delete the associated **protocolupload**.
+  - Set the **protocolcurrent** status to **not_applicable**.
+Either action removes the legacy item from the admin side when plugin logic cannot clear it.
 # Managing Protocols from the Patient Chart
   - Open the patient chart and click the **Protocol Icon** to open in the patient panel
 ![2024-12-27_14-27-22.png](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1735327667112-2024-12-27_14-27-22.png?Expires=253370764800&Signature=ERdVD8LIyHYUHe8fr7cfRaoYqVQtuBJBvvKEE5b0WYto3D4QpOf42oocU1K-WiKZ9Z1tyeWJbuJKCqt0Sj7GBOkoEamtoGp0~mVig50MHvW5D-AI9oPRT6nuWPjTzE6aYjvOMaSxoZ7wXAhQAEkHYaRsAcEEZ2jmNjWcNS6ImWiYmAc779z2JhwOLrmYA1WjsSCaQtQllnZbuH81mbhQ2dHb0BJ6yotZKtV8sa8sPdgYck2JCaC8Pjv-si6fGlAwNtX~x4WosfXs83TzQxKPDyxqa~vMjGz1xkoSFREgNsN7P~De-OqfZY8uG2-iCGXswzbRvBd2c5necsPyy5aaKg__&Key-Pair-Id=K3NV4LZ47N8M46)
@@ -5480,6 +5620,7 @@ Snoozing is enabled by default.
   - Review recommendations on each protocol card:
     - Exams, screening intervals, and required actions.
     - Actions may include ordering labs, reviewing reports, completing questionnaires, or providing instructions.
+    - On instances that record Diagnose as Assess Condition, a setting Canvas support turns on together with the Assess Condition command, a recommendation to diagnose adds an Assess Condition command to the note, and its button reads **Assess**. A card that names a condition fills it in. The built-in HCC protocol cards name none, so you pick the condition to assess.
   - Completing recommendations moves the protocol to the inactive list.
 ![2024-12-27_14-29-04.png](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1735327750459-2024-12-27_14-29-04.png?Expires=253370764800&Signature=W8mAQnbqhi7iFT66XomTJYvgB7sPcelEc6O-UPLS5HslndBuMbVZgcSO48pnCWoUcsP~OBIZDAe6MppIgFzR8Axp~kgwXauC2M78RNjEnKkvfWbyf1vjojFfa-fQbcRgZvkUtLMNAFhVmzvrPZEezqRX3hp~FM~OYKdQZBKvJJEODjobStk~wE33AmR57GZb2FG0z2M7-LnmDZp2FnKE6luXsC7VnVrLLCSSo3DeYjeFpVXbqTxS5z-hui~COrMYilYbFLHUxBFuLBeMJKZqzUz8KKPTtYqBok0oOX93fMQdhVPQV3NdacDiHopni43dPePJKTeFBjFy4pwIz1uv1Q__&Key-Pair-Id=K3NV4LZ47N8M46)
 ## Snooze a Protocol
@@ -5747,6 +5888,8 @@ To remove a guarantor, access the Registration View, select the **notepad icon**
 **Editing Guarantor Information**
 Demographic details for a guarantor must be updated in their patient profile, not the dependent patient's profile. Navigate to the guarantor's chart either by clicking their name in the dependent's profile or searching directly. Edit necessary guarantor information.
 # FAQ & Troubleshooting
+**Q: How do I refund a card payment?**
+A: Open the claim the payment was applied to, find the card payment in the **Activity Log** , and select **Refund to card**. Canvas sends the refund to the card through Stripe and posts it on the claim. See [Revenue | Refund a Card Payment](https://help.canvasmedical.com/articles/4323079565-refund-a-card-payment).
 **Q: When I enter a payment for a patient with multiple active claims, which claim is it applied to?**
 A: Payments are allocated to the oldest balances first. If you need to associate a payment to only one claim, use the create a posting functionality on that claim in the revenue module.
 **Q: How do I collect copays for multiple claims?**
@@ -5759,6 +5902,7 @@ _Canvas Support must manually disconnect the payment method before it can be rea
 _Business lines must be enabled in Constance Config. Your clinic administrator or Canvas Support can assist._
 # Related Resources
   - [Video: Collect a Payment](https://www.loom.com/share/6bc5f6a8210a48528515bb1f26c4cb27)
+  - [Revenue | Refund a Card Payment](https://help.canvasmedical.com/articles/4323079565-refund-a-card-payment)
   - [Managing the Patient Portal](/articles/7348270931)
   - [Extension: Stripe Payments](https://www.canvasmedical.com/extensions/stripe-payments-integration)
 # Keywords & Metadata
@@ -6800,6 +6944,123 @@ There is no specific configuration to enable note filters. Note filters must be 
   - **Keywords:** timeline, patient chart, filters, note type, date range, Canvas support, office visits
   - **Categories:** Charting, User Interface, Patient Timeline
 ----- END PAGE https://help.canvasmedical.com/articles/4791996458-filter-notes-in-patient-timeline
+
+
+----- BEGIN PAGE https://help.canvasmedical.com/articles/4871607970-hie-agent-beta
+HIE Agent brings outside patient records from health information exchanges (HIEs) directly into Canvas. It compares those records against the patient's chart, highlights what's new, and helps you review and import relevant information. HIE Agent only adds records you approve.
+**HIE Agent is currently in beta.** Canvas manages installation for participating practices. To share feedback, see How to Share Feedback.
+# Before You Start
+Canvas connects your practice to health information exchanges through **Metriport**. Canvas manages the setup on your behalf, so you won't need to sign a separate vendor contract or receive an invoice from Metriport.
+To enable this connection, your organization must confirm that it:
+  - Is a HIPAA-covered entity.
+  - Will use outside patient records for treatment purposes.
+Unsure whether your organization qualifies? Use this [CMS assessment tool](https://www.cms.gov/regulations-and-guidance/administrative-simplification/hipaa-aca/downloads/coveredentitieschart20160617.pdf) to check.
+# How Outside Records Reach the Chart
+HIE Agent retrieves outside records in the background, so they're ready when you open a patient's chart. Opening HIE Agent shows records already retrieved and doesn't start a new search.
+When this happens| HIE Agent automatically  
+---|---  
+An address is saved on a new patient's chart| Connects the patient to the health information exchanges.  
+The patient's name, birth date or sex changes| Sends the updated information to the exchanges.  
+A visit is booked| Connects the patient if they aren't connected yet. Otherwise retrieves records found so far, and searches again if pre-visit pulls are on and the visit is within the pre-visit window.  
+A visit is rescheduled| Requests updated records if the most recent records are more than 7 days old.  
+### Optional searches
+Your Canvas team turns these on, and sets how far in advance they run and which visit types they cover, when HIE Agent is installed. They can change them at any time.
+Option| What it does  
+---|---  
+**Pre-visit pulls**|  Searches for updated records before a scheduled visit, 24 hours in advance by default.  
+**Note-created pulls**|  When a clinician starts a visit, inpatient, or chart review note that isn't tied to a scheduled visit, searches for updated records if the patient has no visit coming up in the next 8 days and no search has been performed in the past 7 days.  
+# How to Review and Import Outside Records
+### 1\. Open HIE Agent
+Open the patient's chart, click the **Apps menu** (nine-dot icon) in the upper-right corner, and select **HIE Agent**.
+The HIE Agent pane opens alongside the patient's chart.
+### 2\. Check when records were last retrieved
+The **Outside records pulled** timestamp at the top of the pane shows when records were last retrieved. If you see **No outside records pulled yet** , see Frequently Asked Questions.
+### 3\. Select a note
+Under **Import into note** , select the note you want to import records into.
+### 4\. Review available records
+Outside records are organized into eight sections.
+  - Conditions
+  - Medications
+  - Allergies
+  - Immunizations
+  - Family history
+  - Surgical history
+  - Vitals
+  - Lab results
+Each record has a status that helps you determine what to do next.
+Label| What it means| What you do  
+---|---|---  
+**Ready**|  The record has an exact match to a Canvas code.| Click **\+ Add** , or **Add all [number] ready** for the whole section  
+**Needs review**|  The record is missing a code, has multiple possible matches, or requires further review.| Click **Review** to see the agent's recommendation.  
+**In chart**|  The record already exists in the patient's chart.| No action is needed.  
+Vitals taken on an earlier day, and lab results outside the import window, always show as **Needs review**.
+### 5\. Add records and commit your note
+How a record is added depends on the type of information you're importing.
+Record type| What happens when you add it  
+---|---  
+**Conditions**|  Added as past medical history by default. Select **\+ Add as active** to add a condition as an active diagnosis instead.  
+**Medications, allergies, immunizations, family history, surgical history, and vitals**|  Added to the selected note as uncommitted entries for you to review and commit.  
+**Lab results**|  Filed directly in the patient's lab results.  
+Review the imported entries and commit your note as you normally would.
+### 6\. Skip or restore records
+Click **Skip** to set aside a record you don't want to import. Skipped records appear under **Skipped** at the bottom of their respective sections. Click **Restore** to return a record to the review list.
+![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1798534791631-image.png?Expires=253370764800&Signature=CVeAgD4QIrpFa7EYbKoIJhU~VuiaJlEwWyFkinkqAPODAZY15a53WvaqHGGxqIONg9qe1OJDgOW7zkRpGjjKL~gYE5onci8WIUmh78n69kPk4ogBUTIarnW6doTmsQqsF9pZWSIF8oesn0qvt-iWMuo82HkpyuJsiU8kMU7nCIdARed6COJOM423nMUpGz00CPL1jkGkKyJFlVo1E49W8tL~m4PuPnVevLZ0FlIb-QDg5eySO85r1r4IDHfyTe7dJfHfdoUSAtsrseH5JWg8XkK8Vj-mft5jzwTRcX7siGhTAJEdrsQIV0xKRCj-QpBqXKCtD6fHFi5DMJtVBKhPzQ__&Key-Pair-Id=K3NV4LZ47N8M46)
+# Working with the Agent
+Use the chat at the bottom of the HIE Agent pane to work through records with the agent.
+Action| Steps  
+---|---  
+Go through every record| Click **Start reconciliation**  
+Focus on one section| Type a request, for example _"Import the conditions."_  
+Resolve a **Needs review** record| Click **Review**. The agent shows the matching codes and, for conditions, whether to add it as past medical history or active. It waits for your choice.  
+Change something the agent staged| Ask it to change or remove the entry, or to mark a condition resolved, a medication stopped, or an allergy removed  
+Each proposed change appears in a **Write to the chart?** card. Click **Approve** to stage it in the note, **Approve all [#]** to stage the whole group, or **Skip** to leave it out. Staged entries stay uncommitted until you commit the note. The agent never signs a note or changes an entry that's already committed.
+# What to Test During the Beta
+Your Canvas team installs HIE Agent on your test instance first, with test patients that already have outside records. Work through this list on those patients, then on real patients once HIE Agent is in production.
+  - [ ] Open HIE Agent from the apps menu and confirm the **Outside records pulled** date appears
+  - [ ] Find a record marked **In chart** and confirm the chart already has it
+  - [ ] Add one **Ready** condition with **\+ Add** , and one with **\+ Add as active**
+  - [ ] Use **Add all ready** on one section
+  - [ ] Click **Review** on a **Needs review** record and accept the agent's proposal
+  - [ ] Ask the agent to change or remove something it staged
+  - [ ] Add a lab result and find it in the patient's lab results
+  - [ ] **Skip** a record, then **Restore** it
+  - [ ] Click **Start reconciliation** and approve or skip each card
+  - [ ] Commit the note and confirm what landed in the chart
+  - [ ] Book a visit for a patient with a current address and check that records arrive
+Share feedback on each step in the shared beta Slack channel, or through the [secure form](https://canvas-medical.portal.usepylon.com/forms/agent-beta-help) if it involves patient information.
+# Pricing During the Beta
+**HIE Agent is free during the beta.** You can view your usage on the **Usage & Billing** page in Canvas Platform. Tentative post-beta pricing is available in the [Plugin Catalog](https://platform.canvasmedical.com/).
+### How usage is calculated
+HIE Agent counts one chart reconciliation per patient, per day, when a clinician adds or updates at least one item from the patient's outside records.
+Activity| Counts toward usage?  
+---|---  
+Opening HIE Agent| No  
+Clicking **Start reconciliation**|  No  
+Asking the agent questions| No  
+Adding or updating an outside record| Yes  
+Adding multiple records for the same patient on the same day| Yes; one reconciliation  
+Adding an item and then removing it| Yes  
+# How to Share Feedback
+Your feedback helps us improve HIE Agent throughout the beta.
+**For general feedback and questions**  
+Post in the shared HIE Agent beta Slack channel. Other practices participating in the beta also have access to this channel.
+**For feedback involving patient information**  
+Submit your feedback through the [secure form](https://canvas-medical.portal.usepylon.com/forms/agent-beta-help), also linked in the Slack channel. Never share patient information in the shared Slack Channel.
+# Frequently Asked Questions
+### Why does HIE Agent say "No outside records pulled yet"?
+  1. Confirm the patient has a current address on file.
+  2. Confirm the patient has a booked visit.
+  3. Wait a few minutes, then reopen HIE Agent.
+If the message persists, submit the patient information through the [secure form](https://canvas-medical.portal.usepylon.com/forms/agent-beta-help) so the Canvas team can investigate.
+### Does HIE Agent change the chart automatically?
+No. Nothing is added until you click **\+ Add** or **Approve** , and staged entries stay uncommitted until you commit the note. See Working with the Agent.
+### Does opening HIE Agent start a new search?
+No. It shows records already retrieved. See How Outside Records Reach the Chart for what starts a search.
+### Can I restore a record I skipped?
+Yes. Click **Restore** under **Skipped** at the bottom of the section. See How to Review and Import Outside Records.
+### Can HIE Agent change an entry that's already committed?
+No. It can only change or remove entries it staged. See Working with the Agent.
+----- END PAGE https://help.canvasmedical.com/articles/4871607970-hie-agent-beta
 
 
 ----- BEGIN PAGE https://help.canvasmedical.com/articles/4878300907-questionnaire-scoring-dashboard
@@ -8669,6 +8930,72 @@ The Questionnaire command is a micro-template command used to gather and documen
 # Resources
 ### [Video: Questionnaire Command ](https://www.loom.com/share/ed913ec49826486d91f354ee8544e2ba?sid=10c363cb-c6cd-47fc-9f71-f01fc1933581)
 ----- END PAGE https://help.canvasmedical.com/articles/5651999344-command-questionnaire
+
+
+----- BEGIN PAGE https://help.canvasmedical.com/articles/5657939863-prescription-status-cheat-sheet
+Use this page to check whether a prescription was sent and what to do next.
+**Green means the prescription was sent successfully.** For any other status, follow the steps under "What to do next."
+## Prescription Statuses
+### 🟢 Accepted
+**What it means:** Non-controlled medication: sent successfully.**What to do next:** N/A  
+---  
+### 🟢 Delivered
+**What it means:** Controlled medication: delivered to the pharmacy.**What to do next:** N/A  
+### ⚪ Open
+**What it means:** The prescription has not been sent. It's still a draft, or it was signed without being sent.**What to do next:**
+  1. Open the prescription in the note.
+  2. Fill in any missing fields.
+  3. Click **Review** , then **Sign & Send**.
+If it's already signed, click the three dots on the prescription, then **Send**. Skip this if you printed it or already sent a replacement.  
+### 🟠 Pending
+**What it means:** The prescription has not yet been sent. If controlled, the medication still needs a signature in DrFirst.**What to do next:** If the DrFirst window is still open, finish signing there. If the DrFirst window has been closed:
+  1. Add a new **Prescribe** command to the note.
+  2. Fill it out again.
+  3. Click **Review** , then **Sign & Send**.
+  4. Finish signing in DrFirst.
+### 🟠 Received
+**What it means:** The prescription has not yet been sent, the medication still needs a signature in DrFirst.**What to do next:** If the DrFirst window is still open, finish signing there. If the DrFirst window has been closed:
+  1. Add a new **Prescribe** command to the note.
+  2. Fill it out again.
+  3. Click **Review** , then **Sign & Send**.
+  4. Finish signing in DrFirst.
+### 🟠 Signed, In Queue or Transmitted
+**What it means:** You signed in DrFirst and the prescription is on its way to the pharmacy.**What to do next:**
+  1. Don't send it again.
+  2. Refresh the page and look for **Delivered**.
+  3. If the status doesn't change, contact Canvas Support.
+### 🔴 Error
+**What it means:** The prescription did not go through.**What to do next:**
+  1. Hover over the Error badge to see the reason.
+  2. Fix the problem. If no clear reason is shown, stop and contact Canvas Support.
+  3. Add a new **Prescribe** command to the note.
+  4. Fill it out again.
+  5. Click **Review** , then **Sign & Send**.
+## Cancellation Statuses
+### 🟠 Cancel Requested
+**What it means:** The pharmacy was asked to cancel the prescription and hasn't answered.**What to do next:** Wait for Canceled or Cancel Denied. Call the pharmacy if it's urgent.  
+---  
+### 🔴 Canceled
+**What it means:** The prescription was canceled.**What to do next:** If the patient still needs it, add a new **Prescribe** command, fill it out, and click **Review** , then **Sign & Send**.  
+### 🔴 Cancel Denied
+**What it means:** The pharmacy did not cancel the prescription.**What to do next:** Read the reason shown, then call the pharmacy.  
+## Before you add a new Prescribe command
+Check that the patient doesn't already have a green prescription for the same medication. If you already sent a replacement, don't click **Send** on the original, because the pharmacy could receive both.
+## If Send is missing or unavailable
+Check these first:
+  - A pharmacy is selected on the prescription.
+  - The prescriber is enrolled in ePrescribing, and in EPCS for controlled medications.
+  - For a controlled medication, the patient's **Sex at Birth** is Male or Female.
+## Signing a controlled medication in DrFirst
+  1. Click **Review** , then **Sign & Send**. The DrFirst signing window opens.
+  2. Enter your signing passphrase and the one-time code from your token.
+  3. Check the box beside the prescription.
+  4. Click **Sign and Send**. Don't press Enter, which can close the window before the prescription is sent.
+  5. Back in Canvas, look for **Delivered**.
+## Related articles
+  - [Managing Medications](https://help.canvasmedical.com/articles/5128727084-managing-medication-commands)
+  - [Troubleshooting Prescription Errors in Canvas Medical](https://help.canvasmedical.com/articles/4252387326-troubleshooting-prescription-errors)
+----- END PAGE https://help.canvasmedical.com/articles/5657939863-prescription-status-cheat-sheet
 
 
 ----- BEGIN PAGE https://help.canvasmedical.com/articles/5682206573-command-surgical-history
@@ -12674,7 +13001,7 @@ Complete the fields within the command
 ![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1795058660709-Screenshot2026-11-18at10.23.38PM.png?Expires=253370764800&Signature=TYghsB0XiIBmooatskrHQqGEJpnQJVDSls28DP253LVRGGfBoniB9hM4WSXRQqp-YTL5D9mK5ZZEhDFIP5nTffItoAMPpKrRFbnAYonaRcTqHSVuX-FdR7GLsXbvk9QiYa9Q0wEvfwQr3o6xHWle2LsNydhZ2j2N2E~sOsJBNPZPuCkJypVYYOeN3GeZNM~-DjIncgNPVpyatlD8pADBUhv1IVJWKLA1AbcCsxjtMtynyZxKERZ~tlGfGzsBGs6cVXImOPGRSGyeHqxKEhYlS9EfdSdDQkTQ5oIBuf8TYmdOiN-pzFYmIYQzLDYrlpyuoWV2puPOPY4~eyfn5-TTrg__&Key-Pair-Id=K3NV4LZ47N8M46)
 Click **Record** to update the patient's record.
 ### Selecting a Condition
-The condition search lists the patient's charted conditions first, active ones at the top, followed by resolved ones. Typing a name or ICD-10 code narrows the list and then shows matching codes from the full ICD-10 list beneath the patient's conditions. Each charted condition shows its ICD-10 code and its status.
+The condition search lists the patient's charted conditions first, active ones at the top, followed by resolved ones. Typing a name or ICD-10 code narrows the list and then shows matching codes from the full ICD-10 list beneath the patient's conditions, closest match first: an exact code or exact name leads, and among similar matches, the conditions chosen most often come first. Each charted condition shows its ICD-10 code and its status.
 What happens when the command is recorded depends on what was picked:
   - **A condition on the patient's chart** : The assessment is recorded against that condition.
   - **A resolved condition** : The condition becomes active again and appears on the Conditions list.
@@ -12749,7 +13076,7 @@ A: The original condition is resolved with a note indicating the change. What ha
 **Q: What happens if I enter a Change Diagnosis command in error?**
 A: The original condition becomes active again, unless it was resolved again after the change. If the command assessed a condition already on the chart, that assessment is removed and the condition goes back to its earlier onset date, categories, and status. A value someone has changed since, including through a later assessment, stays as it is.
 **Q: Should I use Assess Condition or Diagnose for a new condition?**
-A: Use Assess Condition. It records the new condition and checks the patient's chart first, so a condition that is already charted is reused. The **+** button on the Conditions section of the Patient Summary adds an Assess Condition command for this. The Diagnose command is planned for retirement in a future release. On instances that record Diagnose as Assess Condition, a setting Canvas support turns on together with the Assess Condition command, Diagnose no longer appears in the note's command menu, and a saved automation that includes a Diagnose command adds an Assess Condition command instead. Diagnose commands already in notes stay as they are, and HCC protocol buttons still add a Diagnose command.
+A: Use Assess Condition. It records the new condition and checks the patient's chart first, so a condition that is already charted is reused. The **+** button on the Conditions section of the Patient Summary adds an Assess Condition command for this. The Diagnose command is planned for retirement in a future release. On instances that record Diagnose as Assess Condition, a setting Canvas support turns on together with the Assess Condition command, Diagnose no longer appears in the note's command menu, and a saved automation that includes a Diagnose command adds an Assess Condition command instead. Diagnose commands already in notes stay as they are. On protocol cards, a recommendation to diagnose adds an Assess Condition command instead, and its button reads **Assess**. The built-in HCC protocol cards open the Assess Condition command with no condition picked, so you choose the condition to assess. C-CDA imports also add Add Condition and Assess Condition commands instead of Diagnose. See [Continuity of Care (CCD) and Referral Note Documents](https://help.canvasmedical.com/articles/3692514885-ccda).
 **Q: What happens if I enter an Assess Condition command in error?**
 A: The assessment is removed from the condition's history. If recording that command added the condition to the patient's chart, the condition is removed as well, unless another recorded assessment also uses it. A condition that was already on the chart stays on the Conditions list.
 **Q: I assessed a resolved condition by mistake and it became active. How do I resolve it again?**
@@ -13804,6 +14131,103 @@ Restrictions do not apply to anyone| Patient permissions are not turned on for y
   - [User Permissions](https://help.canvasmedical.com/articles/4709841955-user-permissions) \- Model permission groups and how object permissions affect users
   - [Managing Patient Care Teams](https://help.canvasmedical.com/articles/5628604712-manage-care-teams) \- Assign care team members to a patient
 ----- END PAGE https://help.canvasmedical.com/articles/8412752412-restricting-staff-to-specific-patients
+
+
+----- BEGIN PAGE https://help.canvasmedical.com/articles/8454524063-chart-assistant-beta
+Chart Assistant helps you find information, prepare for visits, and draft clinical documentation and patient messages directly from a patient's chart. Ask a question in plain language and get a concise answer with citations linking back to the original records. You remain in control of what gets committed to the chart or sent to a patient.
+Chart Assistant is currently in beta. Your feedback helps shape the experience before general release. To share feedback, see How to Share Feedback.
+# What Chart Assistant Can Do
+Feature| What it does  
+---|---  
+**Answer questions**|  Answers questions about the patient's chart and cites the records it used, including consult reports, outside records, and imaging reports already in the chart.  
+**Summarize the chart**|  Provides an overview of the patient's conditions, medications, allergies, labs, and vitals.  
+**Prepare for a visit**|  Creates a brief highlighting recent visits, lab results, medication changes, and open orders.  
+**Draft an after-visit summary**|  Creates a plain-language summary for you to review and copy.  
+**Visualize trends**|  Displays A1c, weight, and blood pressure trends over time.  
+**Draft clinical commands**|  Drafts prescriptions, lab and imaging orders, diagnoses, history, and vitals in an open note.  
+**Draft patient messages**|  Prepares messages for you to review and send.  
+**Propose additional actions**|  Suggests tasks, banner alerts, review notes, and changes to or removal of drafted commands for your approval.  
+# How to Use Chart Assistant
+### 1\. Open Chart Assistant
+Open the patient's chart and select **Chart Assistant** from the Apps menu. The Chart Assistant pane opens alongside the patient's chart. If you want Chart Assistant to draft clinical commands, open a note first.
+### 2\. Ask a question or select a suggested action
+Type a question directly into the chat. For example:
+  - When was the patient's last A1c?
+  - Did cardiology send their report?
+You can also select one of the following buttons to get started.
+Select| What you'll receive  
+---|---  
+**Summarize this chart**|  An overview of active conditions, medications, allergies, and labs and vitals from the past year, with numbered citations.  
+**Prep for the next visit**|  A brief covering the past six months of visits, labs, medication changes, and open orders, with citations.  
+**Draft an after-visit summary**|  A plain-language summary you can review and copy.  
+**Trend labs and vitals**|  A graph showing A1c, weight, and blood pressure over time.  
+After your first message, the same actions are available from the actions menu next to the message box.
+### 3\. Review the answer and verify the sources
+Chart Assistant includes citations so you can verify the information against the patient's chart. Click a citation to view the original record.
+### 4\. Rate the response
+Select **Helpful** or **Not helpful** below each response. If you select **Not helpful** , you can provide a reason to help us understand what could be improved.
+### 5\. Start a new conversation
+To start over with the same patient, open the actions menu next to the message box and select **New chat**.
+# Working with Drafts and Approvals
+Chart Assistant can help you take action based on the information in a patient's chart. What happens next depends on the type of request.
+Request| What Chart Assistant does| What you do  
+---|---|---  
+**Draft a clinical command**|  Adds a draft command to your open note.| Review and commit the command.  
+**Draft a patient message**|  Prepares a draft message.| Review and send the message.  
+**Create a task, banner alert, or review note**|  Displays a proposed action with **Approve** and **Deny** options.| Click **Approve** to create it or **Deny** to dismiss it.  
+**Edit or remove a drafted command**|  Displays the proposed change for your approval.| Click **Approve** or **Deny**.  
+**Generate a summary**|  Displays the summary in the chat.| Review and copy the summary as needed.  
+**Chart Assistant never signs, commits, or locks a note or command, and never sends a patient message.** Drafted commands remain uncommitted until you commit them. Summaries stay in the chat until you copy them.
+# What to Test During the Beta
+Start with test patients in your test environment. As you work through each scenario, compare Chart Assistant's responses and recommendations against the patient's chart.
+What to test| What to expect  
+---|---  
+Click **Summarize this chart**.| A summary of active conditions, medications, allergies, and labs and vitals from the past year. Each line includes numbered citations.  
+Click **Prep for the next visit**.| A brief covering the past six months of visits, labs, medication changes, and open orders, with citations.  
+Ask a question that can only be answered using an uploaded document, such as a consult report.| An answer that cites the uploaded document. Clicking the citation opens the document.  
+Click **Trend labs and vitals**.| A graph of A1c, weight, and blood pressure over time within the response.  
+Open a visit note and click **Draft an after-visit summary**.| A plain-language summary with a **Copy** button. Nothing is sent to the patient or saved to the chart.  
+With a note open, ask Chart Assistant to order a lab or add a diagnosis.| A draft command appears in the open note, ready for you to review and commit.  
+Ask Chart Assistant to create a task for a colleague.| A card with **Approve** and **Deny** options. The task is created only after you approve it.  
+Click **Summarize this chart** for a patient with no conditions, medications, labs, or visit notes.| A single sentence explaining that the chart doesn't contain enough information to generate a summary.  
+We're particularly interested in responses that:
+  - Contain incorrect information.
+  - Are missing a supporting citation.
+  - Reference the wrong record.
+Share feedback in the shared beta Slack channel, or use the [secure form](https://canvas-medical.portal.usepylon.com/forms/agent-beta-help) if it involves patient information.
+# Pricing During the Beta
+Canvas credits your Chart Assistant usage during the beta through a promo code. Your Canvas team provides the code and lets you know when the credit ends.
+### How to claim your beta credit
+  1. Open the [Plugin Catalog](https://platform.canvasmedical.com/) in Canvas Platform.
+  2. Select **Chart Assistant**.
+  3. Claim your promo code on the **Pricing** card.
+You can view your usage and applied credits on the **Usage & Billing** page in Canvas Platform.
+### Pricing after the beta
+The tentative price at general release is **$0.25 per message** , regardless of how simple or complex the question is. You can also find tentative pricing on Chart Assistant's **Pricing** card in the Plugin Catalog.
+# How to Share Feedback
+Your feedback helps us improve Chart Assistant throughout the beta.
+**For feedback on individual responses**  
+Select **Helpful** or **Not helpful** directly in the chat. If you select **Not helpful** , you can include a reason.
+**For general feedback and questions**  
+Post in **#beta-canvas-chart-assistant** , our shared beta Slack channel. Other practices participating in the beta also have access to this channel.
+**For feedback involving patient information**  
+Submit your feedback through the [secure form](https://canvas-medical.portal.usepylon.com/forms/agent-beta-help). Never share patient information in the shared Slack channel.
+# Frequently Asked Questions
+### Can Chart Assistant read uploaded documents?
+Yes. Chart Assistant can reference consult reports, outside records, and imaging reports already in the patient's chart. Click the citation in the response to open the original document.
+### Does Chart Assistant make changes to the chart automatically?
+Chart Assistant can add draft commands to an open note when you request them. These remain uncommitted until you commit them. It can also draft a patient message, which waits for you to send it. Tasks, banner alerts, review notes, and changes to drafted commands require your approval.
+### Do I need to open a note before using Chart Assistant?
+You can ask questions and review information directly from the patient's chart. To draft clinical commands, you'll need to open a note first.
+### Are after-visit summaries automatically saved or sent to the patient?
+No. After-visit summaries remain in the chat for you to review and copy. Chart Assistant doesn't save them to the chart or send them to the patient.
+### Why isn't my trend chart displaying?
+Your network may be blocking the external charting tool that Chart Assistant uses to display trends. When this happens, a message appears in place of the chart.
+### How do I start a new conversation for the same patient?
+Open the actions menu next to the message box and select **New chat**.
+# Watch the Demo
+[Watch the Chart Assistant demo](https://videos.canvasmedical.com/chart-assistant-demo/video.mp4)
+----- END PAGE https://help.canvasmedical.com/articles/8454524063-chart-assistant-beta
 
 
 ----- BEGIN PAGE https://help.canvasmedical.com/articles/8460447495-task-management
@@ -15342,7 +15766,7 @@ Understanding healthcare claims is essential for effective revenue cycle managem
 ### Claim Header
   - Displays key patient and visit details. Actions such as changing queues, snoozing claims, or editing information from the triple dot menu are possible through the header.
   - Click the patient's name to navigate to their profile or the note link to access the associated note.
-![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1730816847289-JessScreenshotfromGoogleChromeon2024-11-034%25402x.jpg?Expires=253370764800&Signature=sRl~-52EmhqNo~liu1OlFoqvANjHk7JlDfLs9Loz7vi3kEPYEZmEsnbuCJKciJ5JP9wfNaBVHY2-oZ3s-p-08sZ2nOPeTMDyOERBR3HGhYPF5v5bjvwQ4Z3N8mjo1Vmaw01bDcnSu5lw2jHuqtTjuNeqWMMSs4xTRa8-vF13xOtpkCV4hwZ5twmij6Gy7xV22vfXpB1XCwb4bHFxZfxqgEt5bRijxnM9e7CcALrPYemTF2zR2uV9Sp0Np7cEN0R~AW-L4AJapx7~uRJiEQ4l5DKe5RhngxfnPaj5UVPWIfP6mqZEJnrrABYbRg0oAhLh2JYtx-0TW6L3TLihMIvtmA__&Key-Pair-Id=K3NV4LZ47N8M46)
+![Claim header with the visit details, queue menu, Snooze button, and triple dot menu](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F5ca61335-7a40-476d-9aa0-9c9dd4c6f9fe-claim-01.png?Expires=253370764800&Signature=qZ-rQoVzSxF7s4Qtc6Du9u75IPzOzwuMFm4OOEzD2OUk1favMo2PSnha8oqI4SRazjT0CjP4d~qCMANBIILo1LJz-VjZ1H~lunHxub9zxFfRd3oSHvl6vVBNt4wU3yWzE3~92yiJIXD34itXQj5lX6P7K674mE5ZJ7ZHYbJ90n5e6Nb~X1iyLZjpsaFPn5xydfr0Hr-czB0FIpBrQFcgqqxDBUViBggPAE2OWiRVenR5RNDwPK3mLmurihdAe-OOuJTFidKKaUsgXNI~Xg8Bk7AEceQRRZ9UJkEtDTWdxvkLNSyDnrXVGbnn0tXKLIca3ecLFOlYPR1EHIDyWfZu6A__&Key-Pair-Id=K3NV4LZ47N8M46)
 ### Claim Ledger
 The claim ledger displays charges, payments adjustments and current balance for payers and patients. The ledger can be expanded by clicking on the **+** next to each payer or patient for a further breakdown by CPT
   - Shows charges, payments, adjustments, and balances for payers and patients.
@@ -15354,7 +15778,7 @@ As the claim continues through the claim lifecycle, the ledger is automatically 
 ### Charges & Diagnosis
 The charges and diagnoses module enables viewing, editing, adding, and removing charges and diagnoses from the claim.
 Selecting either the **Charges** or **Diagnosis** button will open the same modal, defaulted to the view that was selected.
-![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F04a643c3-ff5e-4022-a1d3-2fba8190139b-1730816991441-JessScreenshotfromGoogleChromeon2024-11-034%2525402x.jpg-91ee4ca0-873e-448a-bae3-b3a52749ad8d?Expires=253370764800&Signature=WoE5NeX4bSBHlLOy3iAub4LJeGpQL5Cbm-JpKwB7z-jR043bNPBluL6v2oBvJJQW0TM017qMJ4AKP0Ma51bsDHKBkBMsXMwOB~jxK3A~v27HtuyemvJnWNiC1JTIoWWcIEcXY4LanEww7MF4G8wucWOz5De~yzJiNyBwBVBjGfKOXv8fXoCw8kzItJTG5y~8JviJkUqKzMzVc2DGRZFcFdwDAQbOxsbBoIaAEhcTEoTrPVgZfTT3R0d~ick~08ym1edSLBz6HYxcD~Wl8JCKYmFVLLCyAKns9WwsZ7M63dxYwaW-SMwXHACgf2o1QtY7RjyUQgfB-3DtrQ0IIa39pw__&Key-Pair-Id=K3NV4LZ47N8M46)
+![Claim ledger with the Charges and Diagnosis buttons highlighted](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F642a063d-25fb-4f74-a036-78a0f9e4a01d-claim-04.png?Expires=253370764800&Signature=j8Y13shqBuhisn7Vu1DBxJV8xgZ5qM0nKv3cs1HbSnPSOcQLRWfVgHuMwAp9WDru7M12yqqJFXKcyWgVFV0AytKwNmpb4b2dDvrr0FcEjFbwWHOHe7aK-Io3vRE19w~xywiqcG4Q2g2bevPQ7AFxYTA7SHd2YS2e~a0T3LdNhHWBMZrtMuV2evcaVnebWippsfBx1OdeXFj7ZX4OQ7CV05NkYN77UlVslYUgiW-2PdbM44TfDZlyxCF33L3Wdu6kt09t3TJgGOe~DqvYZ4dffLxdgTJr8hsBRA~QBpfGKAlMGTmF14MtEyoVLqufPo-lvT1EWpb0Q5r93pVnngNy~Q__&Key-Pair-Id=K3NV4LZ47N8M46)
 ## Modifying a Claim
 Changes made on the claim in the charges & diagnosis modal will only impact the claim; changes will not be made to the note.
 ### Adding a CPT Code to a Claim
@@ -15379,9 +15803,9 @@ If a CPT code is deleted from the claim using the **Charges** modal, and the not
 ![2025-01-23_14-18-47.png](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1737660191681-2025-01-23_14-18-47.png?Expires=253370764800&Signature=HH6HFVeGS-H6wyRAX15jfKNYeabAp7wr-S2AyyHE9~WIj0WCagl0whY44DkBx4Z~q8od-BQF1UVglf1LvwEK-Zzs6dPJIN3E03D4zZ70rJsz-zldcidZlgSU~RnDG-Y8dwFm0X-X3jUgnDdG2-iGVbnx-7WB~Tonk4RW3MnUiJQmU5cbhu4rf633MmyOnNDKLE39at4-D9i8MYiuKT0IMC1XNJTINMq~DoA9oKDMEd3ZJ1OLu5A4QCHa7ZFaIhAQeDLkSCkrZozovlXuiZ0tDMv~r018mBlrW1pUjxlJ75~jxgY~GXrY~QklzJC0qA5yfiDoNUMrCkRoJEFbgCGSvg__&Key-Pair-Id=K3NV4LZ47N8M46)
 ### Documents
 Each claim has related documents including statements, receipts and remittances that can be viewed by selecting the paper icon under the claim ledger
-![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1730817015969-JessScreenshotfromGoogleChromeon2024-11-034%25402x.jpg?Expires=253370764800&Signature=luUIb3wYjpWtg9~Lc3blgZLKax5WxdYXD76E~WwDvl6X-TQdyu9k4BSZX2ChGGz8k-eBa75L9PcVoIzw0xY98e7vhOi9OF39j0rRxxOwdDoQRkxwY~enmqibUJoScp18SgM4GOiON7E2k7Oz8oNGAtBWEotDqkXArrVtbl~-7Fpew5mVdYb9IDk6jJsUNN68IwCS6weHN9O-MPq~X9Du4Jl1uJa8RpAM~ctRLv8ONZXqYwuUSGsDeL9M82YW8c0oUmXpP8m-B4U7g-fLX4aaisKUaUhLemVnm7LNBAdDYaOwzbW8n243Q1vMwiq70vU6e8MgG7Cr5mNcbSRCrQXMFg__&Key-Pair-Id=K3NV4LZ47N8M46)
+![Claim ledger with the document icon highlighted](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F949be91e-2ac7-4b9b-8d76-91f793e4cb6b-claim-08.png?Expires=253370764800&Signature=R7prSi~tr-ceNcfOSsJs3dFOGosmHzhY7zuonQt9Jo5MtdJfJCLj6bbKt3bgtKlky~wSNRH8RtEMTg4N~qp9fw0ogZqQs9BiWEBYd8lK81wnZhqyNbUqqQ6bRcfO0qkW1dlJ-~pUA~MkVlxY9K-qtIjBqyDaxEu1fgOOIUHNApxZDwZYJQsrZXYIhDy6bFDooJH4Ah5b0zrqwHvNN1HY4cJ7XUUr-I8PH6mopG3MjAr8GqP9aw1nm2TjiUJ~qVW~Cz1wjNlSD7mjEHSd8WskZoapKOzl1fN4sver-7eRO1zsn3ntTBoPVIqUlFj3FQbvvBu9iAB-wF3BnA9b0gUfWg__&Key-Pair-Id=K3NV4LZ47N8M46)
 **Document Menu**
-  - Receipts are generated for any patient payment activity, such as co-pays or balance payments.
+  - Receipts are generated for any patient payment activity, such as co-pays or balance payments, and for card refunds made from Canvas.
     - Click the document 📄 icon and select **Receipts** from the dropdown.
     - The receipts modal will open with the patient's payment history
     - Click the blue PDF button on the needed receipt
@@ -15454,6 +15878,7 @@ The **Activity Log** provides a chronological record of all actions related to a
     - Some activity log items are collapsed by default, select `see more..` to expand and see additional details
   - Use the **Post a Comment** feature to document decisions or provide context. Comments include the author's name and timestamp.
   - Clicking the table headings will filter the log to its specifications
+  - New card payments show the card's brand and last four digits. To refund a card payment to the card, select **Refund to card** on the payment. Refunds show in the log as **Patient refund** rows; select **Patient refund** in the **Types** filter to list only refunds. See [Revenue | Refund a Card Payment](https://help.canvasmedical.com/articles/4323079565-refund-a-card-payment).
 ![2025-01-23_15-32-00.png](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1737664329654-2025-01-23_15-32-00.png?Expires=253370764800&Signature=W2P8ba6hUbwZgGFCVVAQBJZieGW7hWsPXwzuGNfswEJpGQnLYCOpi501OtV2ihBK6oGAVevlovSgfolEFwo~-AuB4HSZWiL8g3vBPJwa8JWjEdHxfa0XxSNuDAh~fnFuOXJgc5SbPrLemV4Bn7~Rr7rRfm0ow5urOBS1Gs-Jt6GLwwi0yFBXFe8B6B~6zsj3-KGXzy~1D4ea3-8ZWe423~m9gx2pdVUcBhr6z4sxwqbNxYzT7JhqnJaL3qrauCQ-TcQW9WJqkC0gx0l8oJTXQqXrFfb8SnXa7gKzs7Y4Ru8C2-UQVIweMtvWmazxFhkWY4ZsnJaDUpOm0toc0qnpeA__&Key-Pair-Id=K3NV4LZ47N8M46)
 ### Snooze a Claim
 Allows users to temporarily hide a claim from the primary outstanding claims queue. This functionality is particularly useful for managing claims that require delayed follow-up or additional information before action can be taken.
@@ -15500,7 +15925,7 @@ When a provider is added into Canvas their staff profile must be populated with 
   - CLIA Number (if applicable)
 ## Modify a Claim
 Claims are populated with the information reviewed above from the note, staff, and organization/practice locations. However at times, changes will need to be made to a claim. Within the triple dot of the note header or the triple dot of the coverage details, users can modify the populated information to support the needs of the individual claim
-![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1730817507009-JessScreenshotfromGoogleChromeon2024-11-034%25402x.jpg?Expires=253370764800&Signature=GK4MNJfCx6bI3GjhNIZ0c8liud1Liv-DYky9CBua4qgq8aGdIpjH~ewl27hexiNbXLKLpl~WszP5C9ggfHZDHFGSYI8hd9sYlbtXA7n-87wVCbhJ3d-3vRSCf9yMAcpPdoQ6qNfbIn5EDEBGgukhTs4DqLaN781D7shvGxpl1lI4L1MNfvyPjeqoJwG7J3v95XHtHnTzJmwdarVb~CCY0Xr0ZXeB30tEl2vERuucJ-YDnslGY2eBc9E8lrrsFCNtsi0OonGav~qwa8pn8VOkhfVQf9Cm-UUNdSXiso5M3m7lDdaq-gRXy43A0osJafluPUqzGQ-LOx7PuZbP7BzrLA__&Key-Pair-Id=K3NV4LZ47N8M46)
+![Triple dot menus in the claim header and on the coverage](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F22dbc705-9404-4f65-bb64-55ea53f5efc7-claim-15.png?Expires=253370764800&Signature=QlBs8qDkcmy4HekTX3z4knl5C88UyscwLeGoeArvlSO1DTRN6rMS-YwxPsv9ZaalbllLlb2dwnKFIgXjccLgiF8h2M9IMqxy-EpQLXkrDtZPShQVwbbDbHMt2L8lIYA1suaC3S6K-TnjuHKDpejvE4wgnj2eoqwppcMbT3lvJw0Z2XY7U1-2vs7aNhAtfyD5hwj5dsdTe2QcB6LIyV7Ktuf15GTmI0XioeGTG6VsYUVrXBic~P5202BtBJPm285~obxOq1JKB9dsoaSsLK89KAmqO8NlaqymHvYD7Iqv5Xb1p3~3TC0or~2JBtDaRDaevV4gdoApUA26vSkB5~Uoug__&Key-Pair-Id=K3NV4LZ47N8M46)
 ### Edit Claim Details
 Select **Edit Claim Details** to update any accident-related information:
   - **Motor Vehicle Accidents** : Specify the state and date of injury.
@@ -15595,11 +16020,11 @@ NDC Codes| Charges with NDC codes are missing dosage or measurement info.| NDC c
   - Claims in the submission queue are submitted to Claim.MD either:
     - Automatically via a scheduled daily process (setting will need to be configured for this process)
     - Manually by selecting **Batch Actions** and submitting to the clearinghouse.
-![Jess Screenshot from Google Chrome on2024-11-07 10.jpg](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1730995629320-JessScreenshotfromGoogleChromeon2024-11-0710.jpg?Expires=253370764800&Signature=bvb5SWkbgQTMjnQxhxyPqSYxBny7afKwjmw9WucN1Iq7BveSULBREbWcNO-3ybh5exmaNkgXtAwztM2BaLz~X2IVs9QAOCwRZ448zNcA36JJCy7yVTNU0xzl2fotvMaNCoQ8sxocgBxnuQ6Jf6YS8uvlEgymJtXFryFdW6NSF1iWXl3D8YJEZYtX6TCycT6xUPWLhJZdv1-JKg0VNjxBPp0OpYcCHMxFlJ5lVnEqK112Ysn4UZZ1gqX-ZqDoeg2TvYYCrSD329s7T6ApkSmXZnaKLneO7apEnnq7~HPE1DBuOY8AW7TledpScrDTowO3Ug1Oy3Bwhr5mxz0BhWGvcg__&Key-Pair-Id=K3NV4LZ47N8M46)
+![Batch actions menu with Submit claims to clearinghouse highlighted](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F16d48b5d-598e-4f98-8f8d-2bec357f021d-claim-16.png?Expires=253370764800&Signature=Ho8uHPsyCQJQz~02-z3y2QwySaF2qd20lGNXMtmQj-aqsqDo7vcQSpILRdueRcLpeD74nAHm8cPd2rgHxOwgeyDllYogFNnRp7LX-XXliASNspXJgIN6EJhOjxEyEkgWXnwsxYPot9LNMObAepIh6ZK2hgFgtYsjEODbbnMZXj94p6TycOzU8QfugYhiaf1yDG0lf5q8VASF9ZmRfA~kfwtAV6-ncQnb1GoBj1x5WPiYiJ5sEnrTtAI9BXYY23oDSZ0wkc-O2B~sKNf5PI6DDfR--9HawJYEGuVwmTYnRHTinvbaCSWKIHU4smqGlG73hYN98hzePrtDEVSQ3sBuzg__&Key-Pair-Id=K3NV4LZ47N8M46)
 If the clearinghouse rejects the claim immediately:
   - The claim will move to the **Rejected Queue**.
   - An explanation for the rejection will appear in the **Activity Log** for review and correction.
-![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1730667089751-JessScreenshotfromGoogleChromeon2024-11-036%25402x.jpg?Expires=253370764800&Signature=VfZ2-ky8BlWyETQmM6j7zmnIK9WUgXlLKIY5WW2bmOCuAkJwNHja9coykL8ma2YBuFFkv4qFlAf9e7tlOz0wZ-8i1QsFgce78M~tkgWNy9TgEunL2epmNM08pC3oF3Vh~IhmHkytbqMVRUxtREQLXvx8M4pXBDbprCObCdvBp-xn1WQDBlVCi92HEHeATLYt~iGbwDsZ8ihuH9LicfCFKBKsWC3GSLTQfOnUNHD0hE5qSkEGTxqhNSdB2Rr~kFjsX0DZwX73PwJXUV-M7lBu8layMDETmQzQE84ooUwfpGuuqfxB7386yPp~~sYw8aOE9z-EriurgYkovImbim1mqw__&Key-Pair-Id=K3NV4LZ47N8M46)
+![Activity Log entry listing why the clearinghouse rejected the claim](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F52449f52-3820-437b-b4bf-395681e8a98e-claim-17.png?Expires=253370764800&Signature=EcxjPRmW6zA33ar7cViroVPPD4a3R~tfZkS9~~wvTSB24GFiZzZbtFSzQt00o43kmZCfMf7L-k64cufvxhXyCMlPcTtVtO5nNi9RU4fQoP~zeFthuvJ8bd4a4PRvrbcEMXFs~uYql3-ZQdnNmYMzwhnPpnoxum~NWGW3JGTyDLA4tmgzJ1sKLHlA7nB1~P2VNFbBINAMrIxgMYDwKzmvQaVeMpgsfI~-3MkCzvjNXIn7-4udR1OkYrn4F7kFPLSlHpwqr58sU170FgFFoUzaomNDnud9lA34HIemNvf5cSs6koBMsf34Ve~6C7mJxFHBCSvIarqE9-LLsv51PHMMhw__&Key-Pair-Id=K3NV4LZ47N8M46)
 Claims can be automatically submitted to ClaimMD each night by setting `nightlyERASubmission` under **Settings** > **Organizations** to `true`.
 When a claim is billed **incident-to** :
 \- **CMS-1500 (paper):** Box 24J shows the supervising provider's NPI. On non-incident-to claims that have a supervising provider (and no referring/ordering provider), Box 17 shows the supervising provider.
@@ -15644,7 +16069,7 @@ Resubmitting corrected claims ensures accurate reimbursement. To resubmit:
   - Make necessary corrections to the existing claim.
   - Click the triple dot menu on the coverage
   - Select **Edit Claim Details**
-![image.png](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1749769448148-image.png?Expires=253370764800&Signature=skn0fWXSNsNHCCkVM~zZPPqe3ldfa4QfvFeP2ssn2oYrid0CMEI0zz5vJfB61i5dMs-GiVvOp9sDY4zrmnYH9ZN-x4SPuWiyPnClmMK-Izzo5HRn8sDbfwy9iUk2VOindYF6bNMKVOpfq0b~h5PKpVzAGF3WrU87ZENpPWgnkScgJrx-aXSG5GMdupTaTJ1EI2nA4~6o12K5e8OeB4ESVn3jx~dY7uYotN0j4B9NveWsFTsXSnsKIFciUuHFG4eCv56~O7htKmTU4Sx5eYZMFGinoo901wpi7TQI2mFs7fPR0m2FnZuoS-th~fyv7jEIp8ks8wNIvf-QKiBLT6DSrg__&Key-Pair-Id=K3NV4LZ47N8M46)
+![Coverage triple dot menu with Edit details highlighted](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F689671c4-e159-4fe5-97e8-7dbf144d67b2-claim-19.png?Expires=253370764800&Signature=pPYa2YksZgpxZfM8sae4Ga7dT37cF7KOjuLYkaN~KCpZl7kfxLL7qorTT0-nuXPKUvPM42BREyHa1JCy~RKmfxx3NEqJrZyKD7yVqMBkVQEC4tqej1qmepZqSHh3d96~b3FEyE5nbXhtPGX2CRHm7PlAA1IeleEGQMGGLg3xwI9Aqrd45FJM-V0~SdzogykhCsHO6-dR4fDhqDa8~W2jA3zlvZLMgu4Xx4UsKhHnLY1HZeBfdFPYTAzkvX7~1My33vFZXcs0parFxBP-ofVB8fhtFIutYXkKTCz7Wo~bO~p9W1zigjZvdra3hwnQj9A7BIdAl0jkC-jG8TqZF0YJGA__&Key-Pair-Id=K3NV4LZ47N8M46)
   - Choose an appropriate **Resubmission Code** , such as:
     - **Corrected Claim**
     - **Replace Submitted Claim**
@@ -15701,6 +16126,7 @@ When an existing posting requires adjustments or corrections, the **Correct Post
   - **Confirmation and Activity Log Update:**
     - After submission, the corrected posting is saved and reflected in the claim ledger.
     - The **Activity Log** records the correction, including details of the changes, the user who made them, and the time of the update.
+**Make Correction** is turned off on a card payment that has refunds. To record money returned another way, use **Create a Posting** to post a negative check, cash, or other payment. To give a card payment back to the card, use **Refund to card**. See [Revenue | Refund a Card Payment](https://help.canvasmedical.com/articles/4323079565-refund-a-card-payment).
 ### Post a Remittance
 For claims that are not automatically processed via an Electronic Remittance Advice (ERA), the **Post a Remit** feature allows users to manually record payments and adjustments. This ensures the claim ledger remains accurate and up to date.
   - **Access the Post a Remit Form:**
@@ -15726,7 +16152,7 @@ For claims that are not automatically processed via an Electronic Remittance Adv
       - Review details, including claim ID, date of service, patient name, provider, charges, and current queue status.
         - If needed, click on the Claim ID to view more details in a new browser tab.
       - Click **Select** on the appropriate claim to link it to the remittance.
-![2025-01-24_12-03-21.png](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1737738207908-2025-01-24_12-03-21.png?Expires=253370764800&Signature=QqVGixJ9p6bmq8Ya8AAt-dCvfp9Qbizkft9oFg68mMb3Sq7Vm3dWt1abSYON~y-29ggmXXaPXt3nEH3~ptRazshCtz1~cU3xiC5JmUWZQ~DV4X2HxfQt80bKi93uT5TmdBYA7zF9YGTjCkCnQaRRqrPUwF9N~duUYW6x~nMqUbdQYaWKIH8Zz43h6D7uvxNCQFiWKw~Nbg9k18rO3nm9-DvK24crDA2bac7F-G3xpeWMNtxqhcI~vicO6u3-ooA5vcrjGrl0rlMtrX9GtYycwmjPgsmV9~NM2tPLDFG8u6xPhBDph~yV~ud5hVsO7BVyOaakGDE~D6TUckEn3stQaw__&Key-Pair-Id=K3NV4LZ47N8M46)
+![Find a claim window with a list of claims and Select buttons](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F02a19715-3b0b-4ff8-86f0-28eb8f4d10d8-claim-23.png?Expires=253370764800&Signature=pieXPmTjdMCA8p~-hmPNc-n3Ua33Qfsbq0rmz9aTyCC9kiYY-J5wsQVVqvkdkzLuSzJ-aL6DTooVItY~hcs5VeaPlT8BnD5iQyIcGw5oIfnOhVOVDnEx9OXDJNtNZVDJyjRWvzztWWCSjxd23ZYjfYlICrTmQa678eVY5BT8FgbozvD6i2Z9kWFmiZUiY~bf6MJ76B2Yb1J9QEBdr9UwsSm3nr~A~57VXGJ3zon4B1C~BNpJd~H-4Wy2fcvUAHkxwoIQBNl9G9v3xp65sUwrIFlp8rCNJxO6CDcdRhVKNLdhMEDEqioIlLKpeQCDoFzwoSZN~UFaOn6F6qLkwItgEw__&Key-Pair-Id=K3NV4LZ47N8M46)
   - **Allocate Payments and Adjustments**
     - Once the claim has been identified and selected the correct claim, the **Record Claim Payments and Adjustments** modal will appear.
       - Enter the payment description (optional).
