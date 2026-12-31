@@ -160,7 +160,7 @@ Resolve the deployment target.
    On "No", STOP and deploy nothing:
 
    - **The manifest named no publisher:** tell the user to ask that organization's Organization admin to add them with the Plugin developer and Deploy manager roles (or, where the organization's identity provider manages its members, to have it add them), then set `"publisher"` in `CANVAS_MANIFEST.json` to that organization's slug and re-run `/cpa:deploy-lite`.
-   - **The manifest already named one:** tell the user that a plugin already on Canvas Platform has to be moved to the right organization first, that they need the Plugin developer and Deploy manager roles there, and to change `"publisher"` and re-run `/cpa:deploy-lite` only after the move. Re-running before it registers a second plugin under the new organization, which Canvas Platform refuses to deploy to an instance that holds the first (`name_installed`).
+   - **The manifest already named one:** tell the user that they need the Plugin developer and Deploy manager roles in the right organization, and then: "If the plugin is not on Canvas Platform yet, change `"publisher"` and re-run `/cpa:deploy-lite` now. Otherwise, ask your Canvas team to move it, and change `"publisher"` and re-run only after the move." When the user works at Canvas, say "ask Platform engineering" in place of "ask your Canvas team". Re-running before the move registers a second plugin under the new organization, which Canvas Platform refuses to deploy to an instance that holds the first (`name_installed`).
 
 Save the resolved instance slug, the confirmed branch, and the plugin name (the inner package folder) for the deploy and log monitoring.
 
