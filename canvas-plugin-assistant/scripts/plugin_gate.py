@@ -62,7 +62,7 @@ UV_RUN_VALUE_OPTIONS = {"--directory", "--project", "--with", "--python", "--pac
 CANVAS_VALUE_OPTIONS = {"--host", "--secret", "--variable", "--instance", "--ref", "--branch", "--plugin"}
 # Words that run the command after them: `env git commit`, `if git commit; then`.
 COMMAND_PREFIXES = {
-    "env", "command", "builtin", "noglob", "time", "nohup", "exec", "sudo", "!", "{", "$",
+    "env", "command", "builtin", "noglob", "time", "nohup", "exec", "!", "{", "$",
     "then", "do", "else", "if", "while", "until",
 }
 # Words that run the command after their options, with the options that take a value.
@@ -71,6 +71,10 @@ WRAPPER_VALUE_OPTIONS = {
     "timeout": {"-k", "-s", "--kill-after", "--signal"},
     "nice": {"-n", "--adjustment"},
     "stdbuf": {"-i", "-o", "-e"},
+    "sudo": {
+        "-u", "-g", "-C", "-h", "-p", "-r", "-t", "-T", "-U", "-D", "-R", "--user", "--group", "--close-from",
+        "--host", "--prompt", "--role", "--type", "--command-timeout", "--other-user", "--chdir", "--chroot",
+    },
 }
 # git subcommands whose `--continue` commits whatever is staged.
 RECORDS_ON_CONTINUE = {"merge", "rebase", "cherry-pick", "am", "revert"}

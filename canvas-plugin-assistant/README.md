@@ -58,7 +58,7 @@ export CPA_RUNNING=1 && export CPA_WORKSPACE_DIR=$(pwd) && export CPA_PLUGIN_DIR
 
 ### Plugin Gate
 
-A PreToolUse hook runs `canvas validate` (manifest, static sandbox lint, sandbox handler load) before `git commit` and `canvas deploy` (bare, through `uv run`, or `.venv/bin/canvas`). It does nothing unless `CPA_PLUGIN_GATE` is set, and nothing for a call outside a plugin.
+A PreToolUse hook runs `canvas validate` (manifest, static sandbox lint, sandbox handler load) before `git commit` and `canvas deploy` (bare, through `uv run`, or `.venv/bin/canvas`). It does nothing unless `CPA_PLUGIN_GATE` is set. Outside a plugin it does nothing, except that `block` stops a command it cannot read (a heredoc or `$'...'` holding a quote, or `$((` inside double quotes).
 
 - Which plugin: for a commit, every plugin holding a file the commit can record; for a deploy, the plugin it names. A `cd`, `git -C` or `uv run --directory` earlier in the command is followed, so the workspace layout above (`my-plugin/my_plugin/`) is found from the workspace.
 
