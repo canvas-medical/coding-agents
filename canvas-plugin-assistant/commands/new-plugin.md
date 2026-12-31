@@ -253,8 +253,8 @@ Ask the second set only if the first answers need clarification:
       "question": "Should this chart summary section update in real time when the underlying data changes?",
       "header": "Real-time",
       "options": [
-        {"label": "Yes — push live updates", "description": "Re-render when relevant events fire (e.g. a new order, a webhook arrives). Requires WebSocketAPI + Broadcast."},
-        {"label": "No — render once per chart load", "description": "Section content is fetched only when Canvas first requests it; user must reload the chart to see changes."}
+        {"label": "Yes, push live updates", "description": "Re-render when relevant events fire (e.g. a new order, a webhook arrives). Requires WebSocketAPI + Broadcast."},
+        {"label": "No, render once per chart load", "description": "Section content is fetched only when Canvas first requests it; user must reload the chart to see changes."}
       ],
       "multiSelect": false
     }
