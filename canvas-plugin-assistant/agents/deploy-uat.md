@@ -28,7 +28,25 @@ Before deployment, verify:
 
 ## Workflow
 
-The parent command passes you a target instance slug, the confirmed work branch, and what it settled about the publisher. Use them directly, and do not ask the user to select an environment or a branch again.
+You cannot ask the user anything: Claude Code gives a subagent no AskUserQuestion tool, and the user does not see your messages. The parent command (`/cpa:deploy`) asks every question and passes you the answers:
+
+- the target instance slug and the confirmed work branch
+- what it settled about the publisher
+- the version bump type
+- which untracked files to commit, and which to leave out
+- for a plugin inside a larger repository, which files the user approved committing there, and whether to delete or ignore each file left out
+
+Use each answer as given. Never guess one, and never treat a recommended option as the user's choice.
+
+### How to End Your Report
+
+The parent routes on the last line of your report, so always end with exactly one of these, on its own line:
+
+- `Result: deployed`: the deploy finished.
+- `Result: stopped`: nothing more can be done in this run. Above the line, say why, and whether anything was deployed.
+- `Needs answer: <name>`: only the user can settle the next step. The names are `publisher`, `version_bump`, `untracked_files`, `commit_approval`, `consent_pending`, `still_running`, `snapshot_replaces_platform`, and `configure_failed`. Above the line, put everything the user has to see to answer (file lists, request lines, and commands, verbatim), and what this run has already done: the version you bumped to, the commit you made, and whether `deployer` ran.
+
+The parent then sends you the answer, and you continue from the step that needed it. When the parent instead starts you with answers from an earlier run and says what that run already did, skip those steps: never bump the version twice for one deployment, and never call `deployer` when the parent says the deployment already exists.
 
 ### Step 0: Check the Publisher
 
@@ -39,7 +57,7 @@ uv run python -c "import json,sys; print(json.load(open(sys.argv[1])).get('publi
 ```
 
 - **The parent said the user confirmed this publisher, or that the name breaks the plugin naming rule:** continue.
-- **The parent said neither:** STOP and deploy nothing, whatever it prints. Do not ask the user yourself: the parent command owns this question. Report to the parent that the publisher is not confirmed, and that it must run Step 2, item 7 ("Confirm the publisher") of `${CLAUDE_PLUGIN_ROOT}/commands/deploy.md` before starting this agent again.
+- **The parent said neither:** deploy nothing, whatever it prints, and end with `Needs answer: publisher`.
 
 ### Step 1: Version Bump (Pre-Deployment)
 
@@ -47,47 +65,21 @@ uv run python -c "import json,sys; print(json.load(open(sys.argv[1])).get('publi
 deploy) and busts browser caches for HTML/JavaScript content (the cache-bust token refreshes on each restart/deploy). Always bump, even if there are
 no code changes.
 
-1. Determine version bump type and ask user:
+1. Use the version bump type the parent passed. When it passed none, change nothing and end with `Needs answer: version_bump`.
 
-```json
-{
-  "questions": [
-    {
-      "question": "What type of change is this deployment?",
-      "header": "Version bump",
-      "options": [
-        {
-          "label": "Patch (0.0.X)",
-          "description": "Bug fixes, minor tweaks, no new functionality"
-        },
-        {
-          "label": "Minor (0.X.0)",
-          "description": "New features, backward-compatible changes"
-        },
-        {
-          "label": "Major (X.0.0)",
-          "description": "Breaking changes, major refactors"
-        }
-      ],
-      "multiSelect": false
-    }
-  ]
-}
-```
-
-3. Read the current version from `CANVAS_MANIFEST.json`:
+2. Read the current version from `CANVAS_MANIFEST.json`:
    ```python
    # Find and parse: "plugin_version": "X.Y.Z"
    ```
 
-4. Bump the version accordingly:
+3. Bump the version accordingly:
     - **Patch**: `0.0.1` → `0.0.2`
     - **Minor**: `0.0.2` → `0.1.0` (reset patch to 0)
     - **Major**: `0.1.5` → `1.0.0` (reset minor and patch to 0)
 
-5. Update the `plugin_version` field in `CANVAS_MANIFEST.json`
+4. Update the `plugin_version` field in `CANVAS_MANIFEST.json`
 
-6. Report the version change:
+5. Report the version change:
    > "Bumped version: 0.0.1 → 0.0.2"
 
 ### Step 2: Pre-Deployment Validation
@@ -160,26 +152,13 @@ git add -u .
 git status --porcelain --untracked-files=all . | grep '^??'
 ```
 
-If there are untracked files, read each one and flag any that look like secrets or local-only scratch (`*.env`, `*secret*`, `*credential*`, `*.key`, `*.pem`, `*token*`, or contents with `api_key`, `password`, `Bearer `, `-----BEGIN`). Ask once which to include, never pre-selecting a flagged file:
+Compare the list with the parent's answer. The paths are from the repository root, so add an approved file with `git add ":/<path>"`.
 
-```json
-{
-  "questions": [
-    {
-      "question": "There are untracked files in the plugin directory. Which should be included in this commit? (Files that look like secrets are flagged. Leave them out unless you are sure.)",
-      "header": "Untracked files",
-      "options": [
-        {"label": "Add all listed", "description": "Add every untracked file listed (only if none are flagged and you've reviewed them)"},
-        {"label": "Pick specific files", "description": "I'll tell you which untracked files are safe to add"},
-        {"label": "None", "description": "Recommended. Commit tracked changes only"}
-      ],
-      "multiSelect": false
-    }
-  ]
-}
-```
+- **The user approved it:** add it.
+- **The user left it out:** never add it. Handle it as described below.
+- **The parent did not mention it** (validation created it, or you did): read it, and flag it when it looks like a secret or local-only scratch (`*.env`, `*secret*`, `*credential*`, `*.key`, `*.pem`, `*token*`, or contents with `api_key`, `password`, `Bearer `, `-----BEGIN`). Commit nothing, list every such file with its flag, and end with `Needs answer: untracked_files`.
 
-Only `git add` the specific untracked files the user approves.
+Then handle the files the user left out:
 
 - **Plugin is its own repository:** `canvas deploy` refuses to deploy while any untracked file remains, so add every untracked file the user leaves out to `.git/info/exclude` (local to this clone, never committed):
 
@@ -187,15 +166,15 @@ Only `git add` the specific untracked files the user approves.
   echo "path/to/left-out-file" >> "$(git rev-parse --git-dir)/info/exclude"
   ```
 
-- **Plugin is inside a larger repository** (`git rev-parse --show-toplevel` prints a path other than the plugin container): the commit lands on the current branch of that repository, so show the staged files (`git diff --cached --stat .`) and ask before committing. A snapshot refuses any uncommitted or untracked file inside the package folder (canvas-plugins `canvas_cli/apps/platform/git.py:336-343` at 1.13.0), and untracked files elsewhere in the repository do not block it. For each untracked file in the package that the user leaves out, ask whether to delete it or ignore it in that repository's `.gitignore`; never edit the repository's `.git/info/exclude` without asking.
+- **Plugin is inside a larger repository** (`git rev-parse --show-toplevel` prints a path other than the plugin container): a snapshot refuses any uncommitted or untracked file inside the package folder (canvas-plugins `canvas_cli/apps/platform/git.py:336-343` at 1.13.0), and untracked files elsewhere in the repository do not block it. For each left-out file in the package, do what the parent says the user chose: delete it, or ignore it in that repository's `.gitignore`. When the parent gave no choice for one, end with `Needs answer: untracked_files`. Never edit the repository's `.git/info/exclude`.
+
+  The commit lands on the current branch of that repository, so it needs the user's approval. Compare the staged files (`git diff --cached --name-only`) with the files the parent says the user approved committing. `CANVAS_MANIFEST.json` is always covered, because the version bump changes it. When the parent passed no approval, or a staged file is not covered, commit nothing, report `git diff --cached --stat`, and end with `Needs answer: commit_approval`.
 
 Then commit:
 
 ```bash
 git commit -m "prepare {plugin_name} v{version} for deployment"
 ```
-
-If the user declines to commit, STOP and report that nothing was deployed.
 
 **CRITICAL:** Always scope `git add` to the current directory with a trailing `.`. Never use `git add --all`, `git add -A`, or `git add -A .` here. Do not push by hand: `canvas deploy` pushes the commit to the plugin's Canvas Platform repository, or for a plugin inside a larger repository pushes a snapshot of the package folder and leaves that repository's remotes alone.
 
@@ -216,48 +195,44 @@ Use the **`deployer`** MCP tool (provided by the `canvas_cmd_line` MCP server) t
 
 The MCP tool runs `canvas deploy --branch <branch>` (with `--snapshot` when the plugin sits inside a larger repository; it detects this itself, so pass the same arguments either way), then reads variable names from `CANVAS_MANIFEST.json`, retrieves their values from `~/.canvas/plugin-secrets/{instance}.json`, and passes them to `canvas config set`. Secret values are never exposed to Claude Code.
 
-If the response includes a warning about missing secrets, show the warning to the user. The deploy still proceeds, and the warning is informational.
+If the response includes a warning about missing secrets, put the warning in your report. The deploy still proceeds, and the warning is informational.
 
 The last line of the tool output is `Status: <status>`. Route on that line alone, never on the `canvas deploy` text above it. Never call `deployer` again for `consent_pending`, `still_running`, or `snapshot_replaces_platform`: a second call creates a second waiting deployment, or meets the same refusal. The **`configurer`** tool also ends with a `Status:` line: `configured`, `deployed_not_configured`, `configure_failed`, or `invalid_input`. Every `configurer` call below passes `version` too when the `deployer` call did. When a `configurer` call ends with `Status: deployed_not_configured`, handle it as that status below; with anything else other than `Status: configured`, handle it as `configure_failed`.
 
-**`Status: consent_pending`**: the deployment is waiting on custom data access consent. Only a person at a terminal can answer it:
+**`Status: consent_pending`**: the deployment is waiting on custom data access consent. Only a person at a terminal can answer it. Never answer the request yourself, never pass `--yes`, never call the Platform consent API, and never claim the deploy succeeded.
 
-1. Show the request lines (the `•` lines in the output) verbatim.
-2. Explain: approving gives one plugin access to another plugin's custom data on that instance, and only a person at a terminal can answer.
-3. Give the exact command from the tool output (`cd <dir> && uv run canvas deploy <plugin> --ref <branch> --instance <instance>`; `--no-push` would deploy Platform's `main` instead of the branch, `commands.py:995-1002` and `:1131-1134` at 1.13.0) and ask the user to run it in their own terminal, approve or deny, and tell you when it finished.
-4. Wait for the user. Never answer the request yourself, never pass `--yes`, never call the Platform consent API, and never claim the deploy succeeded.
-5. **User approved and the command succeeded:** call the **`configurer`** MCP tool with the same `plugin_name`, `instance`, and `cwd`, then continue below.
-6. **User denied:** the deployment is cancelled. Report that to the parent command and stop.
-7. **User does not act:** the deployment stays pending on Canvas Platform. Tell the user and report that to the parent command, which stops.
+1. Report the request lines (the `•` lines in the output) verbatim.
+2. Report the exact command from the tool output (`cd <dir> && uv run canvas deploy <plugin> --ref <branch> --instance <instance>`; `--no-push` would deploy Platform's `main` instead of the branch, `commands.py:995-1002` and `:1131-1134` at 1.13.0), which the user runs in their own terminal.
+3. End with `Needs answer: consent_pending`.
+4. **The parent says the user approved and the command succeeded:** call the **`configurer`** MCP tool with the same `plugin_name`, `instance`, and `cwd`, then continue below.
 
-**`Status: still_running`**: the deployment is still running on Canvas Platform and variables were not set. Tell the user, give them the deployment id from the output, and wait for them to confirm on Canvas Platform that the deployment succeeded, then call the **`configurer`** MCP tool with the same `plugin_name`, `instance`, and `cwd`, and continue below. If the deployment fails, show the failure and fix the cause (see Troubleshooting).
+**`Status: still_running`**: the deployment is still running on Canvas Platform and variables were not set. Report the deployment id from the output and end with `Needs answer: still_running`. When the parent says the deployment succeeded, call the **`configurer`** MCP tool with the same `plugin_name`, `instance`, and `cwd`, and continue below. When the parent says it failed, fix the cause from the failure it passes on (see Troubleshooting), commit the fix (Step 3), and call `deployer` again.
 
 **`Status: dirty_tree`**: the repository still has uncommitted or untracked files. Never pass `--yes`: it commits every file, including the ones the user left out. Repeat Step 3 for the files listed by `git status --porcelain`, then call `deployer` again.
 
-**`Status: snapshot_uncommitted`**: the plugin is inside a larger repository, and its package folder has uncommitted or untracked files, or no committed files at all. A snapshot deploys only committed work and never commits for you. Show the listed files and ask whether to commit them (Step 3, for the larger repository) or whether the user commits them; never pass `--yes`. Once they are committed, deleted, or ignored, call `deployer` again. If the user declines, stop and report that nothing was deployed.
+**`Status: snapshot_uncommitted`**: the plugin is inside a larger repository, and its package folder has uncommitted or untracked files, or no committed files at all. A snapshot deploys only committed work and never commits for you; never pass `--yes`. Repeat Step 3 for the listed files, which ends with `Needs answer: untracked_files` or `Needs answer: commit_approval` for any file the user has not settled. Once they are committed, deleted, or ignored, call `deployer` again.
 
-**`Status: snapshot_unsupported`**: the package folder holds a submodule, a symbolic link, or a file stored through a filter such as Git LFS or git-crypt, which a snapshot cannot carry. Show the listed paths, tell the user each must become a regular committed file, and stop; nothing was deployed.
+**`Status: snapshot_unsupported`**: the package folder holds a submodule, a symbolic link, or a file stored through a filter such as Git LFS or git-crypt, which a snapshot cannot carry. Report the listed paths, say each must become a regular committed file, and end with `Result: stopped`; nothing was deployed.
 
-**`Status: snapshot_rollback`**: the branch on Canvas Platform (or `main`, for a branch Canvas Platform does not have yet) was last deployed from a commit whose changes this checkout's HEAD lacks, so this deploy would roll the plugin back (canvas-plugins `canvas_cli/apps/platform/git.py:430-433` and `:619-624` at 1.13.0). Show the listed files, tell the user to update the checkout so it includes those changes (for example `git pull`), and stop; nothing was deployed.
+**`Status: snapshot_rollback`**: the branch on Canvas Platform (or `main`, for a branch Canvas Platform does not have yet) was last deployed from a commit whose changes this checkout's HEAD lacks, so this deploy would roll the plugin back (canvas-plugins `canvas_cli/apps/platform/git.py:430-433` and `:619-624` at 1.13.0). Report the listed files, say the checkout must be updated so it includes those changes (for example with `git pull`), and end with `Result: stopped`; nothing was deployed.
 
 **`Status: snapshot_replaces_platform`**: files in the package were changed on Canvas Platform (for example a catalog listing edited there), and this snapshot would replace them. Only a person at a terminal can confirm that:
 
-1. Show the listed files verbatim.
-2. Give the user both ways forward: run the exact command from the tool output (`cd <dir> && uv run canvas deploy <plugin> --snapshot --branch <branch> --instance <instance>`) in their own terminal and confirm replacing them; or keep Canvas Platform's versions by checking them out with `canvas clone <name>` and then `git checkout <branch>` in the clone (the clone starts on `main`, `git.py:648-652` at 1.13.0), copying them into the package folder, and committing.
-3. Wait for the user. Never confirm it yourself and never pass `--yes`.
-4. **User ran the command and it succeeded:** call the **`configurer`** MCP tool with the same `plugin_name`, `instance`, and `cwd`, then continue below. If that command stops on consent, it is answered in the same terminal.
-5. **User copied Platform's versions and committed:** call `deployer` again.
-6. **User does not act:** report that nothing was deployed to the parent command, which stops.
+1. Report the listed files verbatim.
+2. Report both ways forward: the user runs the exact command from the tool output (`cd <dir> && uv run canvas deploy <plugin> --snapshot --branch <branch> --instance <instance>`) in their own terminal and confirms replacing them; or the user keeps Canvas Platform's versions by checking them out with `canvas clone <name>` and then `git checkout <branch>` in the clone (the clone starts on `main`, `git.py:648-652` at 1.13.0), copying them into the package folder, and committing.
+3. End with `Needs answer: snapshot_replaces_platform`. Never confirm it yourself and never pass `--yes`.
+4. **The parent says the user ran the command and it succeeded:** call the **`configurer`** MCP tool with the same `plugin_name`, `instance`, and `cwd`, then continue below. If that command stops on consent, it is answered in the same terminal.
+5. **The parent says the user copied Platform's versions and committed:** call `deployer` again.
 
-**`Status: deploy_failed` or `Status: invalid_input`**: the deploy did not run or failed. Show the output in full, report it to the parent command, and stop.
+**`Status: deploy_failed` or `Status: invalid_input`**: the deploy did not run or failed. Report the output in full and end with `Result: stopped`.
 
-**`Status: deployed_not_configured`** (from `deployer` or `configurer`): a released `version` deployed, but its variables were not set, because the working-tree `CANVAS_MANIFEST.json` is a different version and its variables may not match the released one's. Show the output, and ask the user to set each variable the released version declares in their own terminal with the `canvas config set <name> KEY=value --instance <slug>` command it gives. Never call `configurer` for this: it reads the same working-tree manifest.
+**`Status: deployed_not_configured`** (from `deployer` or `configurer`): a released `version` deployed, but its variables were not set, because the working-tree `CANVAS_MANIFEST.json` is a different version and its variables may not match the released one's. Report the output, and that the user must set each variable the released version declares in their own terminal with the `canvas config set <name> KEY=value --instance <slug>` command it gives. Never call `configurer` for this: it reads the same working-tree manifest. End with `Result: deployed`.
 
-**`Status: configure_failed`**: the plugin is deployed but its variables were not set. Show the output and fix the cause, then call the **`configurer`** MCP tool (not `deployer`) with the same `plugin_name`, `instance`, and `cwd`, until it ends with `Status: configured`.
+**`Status: configure_failed`**: the plugin is deployed but its variables were not set. Fix the cause, then call the **`configurer`** MCP tool (not `deployer`) with the same `plugin_name`, `instance`, and `cwd`, until it ends with `Status: configured`. When only the user can fix the cause (a sign-in, or a value in the secrets file), report the output and what they have to do, and end with `Needs answer: configure_failed`.
 
 **`Status: deployed`**: the deploy succeeded, and every variable with a value in the secrets file is set (a missing-secrets warning names the rest).
 
-After the deploy completes, **return to the parent command**. The parent handles log checking and UAT from here.
+After the deploy completes, end with `Result: deployed`. The parent handles log checking and UAT from here.
 
 ## After UAT Passes
 
@@ -319,7 +294,7 @@ This agent deploys only to test instances, which are never production. `/cpa:wra
 ### Authentication Errors
 
 1. Check the Canvas Platform sign-in: `uv run --with 'canvas>=1.2.0' python "${CLAUDE_PLUGIN_ROOT}/scripts/platform_session.py" whoami`
-2. If it reports not signed in, ask the user to run `uv run --with 'canvas>=1.2.0' canvas login` in their own terminal, then deploy again
+2. If it reports not signed in, report that the user must run `uv run --with 'canvas>=1.2.0' canvas login` in their own terminal and then deploy again, and end with `Result: stopped`
 
 ### Manifest Validation Errors
 
@@ -433,7 +408,7 @@ Commit the change (Step 3), then call the `deployer` MCP tool again (Step 4).
 
 **Step 3: Check logs for the [DEBUG] entries**
 
-When the parent command has a log stream running, it uses BashOutput to retrieve logs and look for your debug markers. Without one, ask the user to report what the plugin did, or to share the [DEBUG] lines they can see.
+When the parent command has a log stream running, it uses BashOutput to retrieve logs and look for your debug markers. Without one, the parent asks the user to report what the plugin did, or to share the [DEBUG] lines they can see.
 
 **Step 4: Remove debug logs after the issue is resolved**
 
@@ -454,7 +429,7 @@ Debug logs should be removed during wrap-up (`/cpa:wrap-up`). They're useful for
 
 ## Example Session
 
-**Parent command**: "Deploy to acme-staging as branch vitals-alert-wip. The user confirmed acme as the publisher."
+**Parent command**: "Deploy to acme-staging as branch vitals-alert-wip. The user confirmed acme as the publisher. Version bump: patch. There are no untracked files."
 
 **You**: "Checking for changes..."
 
@@ -483,4 +458,8 @@ Bumped version: 0.0.1 → 0.0.2
 Deploy of acme__vitals_alert succeeded.
 ```
 
-**You**: *[Returns to parent command — parent handles log checking and UAT]*
+**You**: *[Reports v0.0.2 deployed to acme-staging, ending with the line below. The parent handles log checking and UAT]*
+
+```
+Result: deployed
+```
