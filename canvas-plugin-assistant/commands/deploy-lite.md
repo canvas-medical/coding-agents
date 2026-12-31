@@ -67,10 +67,11 @@ Resolve the deployment target.
 5. **Handle the target instance argument** (among the test instances only):
    - If `$1` is provided and listed: use `$1` as the target instance
    - If `$1` is on a line of the instance list above with `test_instance=false`: tell the user that work in progress deploys only to test instances, and that a release to `$1` goes through `/cpa:wrap-up`. Then continue as if `$1` were not provided.
-   - If `$1` is provided but not listed: use AskUserQuestion with the listed slugs as options so the user can choose or correct the name
+   - If `$1` is provided but not listed: use AskUserQuestion with the listed slugs as options so the user can choose or correct the name (with more than 4, print the list and ask the user to type one)
    - If `$1` is not provided:
      - **If exactly one instance is listed:** use it automatically without asking
-     - **If several are listed:** use AskUserQuestion with one option per slug:
+     - **If more than 4 are listed:** print the list and ask the user to type the slug, since AskUserQuestion takes at most 4 options. Accept only a listed slug
+     - **If 2 to 4 are listed:** use AskUserQuestion with one option per slug:
 
 ```json
 {
