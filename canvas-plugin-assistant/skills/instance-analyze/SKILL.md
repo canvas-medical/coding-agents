@@ -58,7 +58,7 @@ It prints one slug per line: every instance the person can view, including ones 
 
 ### Step 3: Get Instance Information
 
-Ask the user which instance to analyze using AskUserQuestion, dynamically populating the options with instances discovered in Step 2:
+Ask the user which instance to analyze using AskUserQuestion, dynamically populating the options with instances discovered in Step 2. With more than 4, print the list and ask the user to type the slug, since AskUserQuestion takes at most 4 options. With up to 4:
 
 ```json
 {

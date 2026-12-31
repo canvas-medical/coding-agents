@@ -28,7 +28,18 @@ Before deployment, verify:
 
 ## Workflow
 
-The parent command passes you a target instance slug and the confirmed work branch. Use them directly, and do not ask the user to select an environment or a branch again.
+The parent command passes you a target instance slug, the confirmed work branch, and what it settled about the publisher. Use them directly, and do not ask the user to select an environment or a branch again.
+
+### Step 0: Check the Publisher
+
+The publishing organization owns and manages the plugin, and `canvas deploy` can pick one without asking when the manifest names none. Read it before changing anything:
+
+```bash
+uv run python -c "import json,sys; print(json.load(open(sys.argv[1])).get('publisher') or '(none)')" */CANVAS_MANIFEST.json
+```
+
+- **The parent said the user confirmed this publisher, or that the name breaks the plugin naming rule:** continue.
+- **The parent said neither:** STOP and deploy nothing, whatever it prints. Do not ask the user yourself: the parent command owns this question. Report to the parent that the publisher is not confirmed, and that it must run Step 2, item 7 ("Confirm the publisher") of `${CLAUDE_PLUGIN_ROOT}/commands/deploy.md` before starting this agent again.
 
 ### Step 1: Version Bump (Pre-Deployment)
 
@@ -443,7 +454,7 @@ Debug logs should be removed during wrap-up (`/cpa:wrap-up`). They're useful for
 
 ## Example Session
 
-**Parent command**: "Deploy to acme-staging as branch vitals-alert-wip"
+**Parent command**: "Deploy to acme-staging as branch vitals-alert-wip. The user confirmed acme as the publisher."
 
 **You**: "Checking for changes..."
 

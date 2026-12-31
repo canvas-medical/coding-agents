@@ -51,7 +51,7 @@ INNER=$(dirname */CANVAS_MANIFEST.json)
 |-------|-----|
 | CANVAS_MANIFEST.json at container level | `mv CANVAS_MANIFEST.json <prefix>__<name>/` |
 | tests/ inside inner folder | `mv $INNER/tests ./` (run the `INNER=` line above first) |
-| No inner folder | Re-run `canvas init` or restructure manually |
+| No inner folder | Ask the user which organization publishes this plugin and re-run `canvas init --org <slug>` with the slug they confirm, or restructure manually |
 
 ---
 
@@ -520,7 +520,7 @@ Only `git add` the specific untracked files the user explicitly approves. If a f
 git diff --cached --stat
 ```
 
-If there is nothing staged, report "no changes to commit" and skip to Step 14. Otherwise commit (replace `{plugin_name}` with the actual name):
+If there is nothing staged, report "no changes to commit" and continue to Step 13e. Otherwise commit (replace `{plugin_name}` with the actual name):
 
 ```bash
 git commit -m "complete {plugin_name} wrap-up
@@ -533,7 +533,17 @@ Co-Authored-By: Claude <noreply@anthropic.com>"
 Releasing publishes this version to `main` on Canvas Platform, where every instance can install it. It is outward-facing and irreversible, so confirm first, and run it through the **`deployer`** MCP tool (provided by the `canvas_cmd_line` MCP server), never a Bash `canvas deploy`.
 
 1. **Check the `deployer` tool is available.** When it is not in this session, or a call to it is refused (Studio denies it), skip this step: say Studio publishes through its Publish button, and nothing is merged or pushed.
-2. Ask:
+2. **Confirm the publisher.** Run the check in `${CLAUDE_PLUGIN_ROOT}/commands/deploy.md` Step 2, item 7 ("Confirm the publisher"), from `$CPA_PLUGIN_DIR`, with these differences:
+   - When it writes `publisher` to the manifest, commit that file on its own before going on, since the release publishes only committed work:
+
+     ```bash
+     git add -- */CANVAS_MANIFEST.json && git commit -m "record the publishing organization" -- */CANVAS_MANIFEST.json
+     ```
+
+     If the commit fails, show its output and STOP. Release nothing until the manifest with `publisher` is committed.
+
+   - On "No", STOP with the message that item gives and release nothing; the command to re-run is `/cpa:wrap-up`.
+3. Ask:
 
    ```json
    {
@@ -552,7 +562,7 @@ Releasing publishes this version to `main` on Canvas Platform, where every insta
    ```
 
    On "Don't release", skip to Step 14.
-3. Check where the plugin sits with `git rev-parse --show-toplevel`:
+4. Check where the plugin sits with `git rev-parse --show-toplevel`:
    - **Prints `$CPA_PLUGIN_DIR` (the plugin is its own repository):** the release deploys `main`. When `git branch --show-current` is not `main`, ask:
 
      ```json
@@ -573,10 +583,10 @@ Releasing publishes this version to `main` on Canvas Platform, where every insta
 
      On "Fast-forward main", run the commands. When the repository has no local `main` (`git rev-parse --verify --quiet refs/heads/main` prints nothing, as after a `git init` that named the first branch `master`), run `git switch -c main` instead, which starts `main` at the work branch. When `main` cannot fast-forward, stop and say so; nothing is pushed.
    - **Prints another path (the plugin is inside a larger repository):** no merge happens. The `deployer` tool pushes a snapshot of the package folder as committed at HEAD to `main`, and it refuses an uncommitted or untracked file in the package (`Status: snapshot_uncommitted`).
-4. List the instances with `uv run --with 'canvas>=1.2.0' python "${CLAUDE_PLUGIN_ROOT}/scripts/platform_session.py" instances`. Each line is `<slug> test_instance=<true|false> production=<true|false> logs=<true|false>`. Ask which instance to deploy the release to, offering every line (a release is not limited to test instances, and a work branch deploy is). When the line says `production=true`, confirm first with the production block in `agents/deploy-uat.md` (the "Environment Promotion" JSON block); on "No, cancel", stop.
-5. Call `deployer` with `plugin_name`, `instance`, `cwd`, and `branch` left empty. An empty `branch` pushes to `main` and deploys it (canvas-plugins `canvas_cli/apps/platform/commands.py:1050-1051` at 1.13.0). Route on the `Status:` line exactly as `agents/deploy-uat.md` Step 4 does, including `snapshot_uncommitted` (offer to commit the package files in the larger repository; never pass `--yes`).
+5. List the instances with `uv run --with 'canvas>=1.2.0' python "${CLAUDE_PLUGIN_ROOT}/scripts/platform_session.py" instances`. Each line is `<slug> test_instance=<true|false> production=<true|false> logs=<true|false>`. Ask which instance to deploy the release to, offering every line (a release is not limited to test instances, and a work branch deploy is). With more than 4, print the list and ask the user to type the slug, since AskUserQuestion takes at most 4 options. Accept only a listed slug. When the line says `production=true`, confirm first with the production block in `agents/deploy-uat.md` (the "Environment Promotion" JSON block); on "No, cancel", stop.
+6. Call `deployer` with `plugin_name`, `instance`, `cwd`, and `branch` left empty. An empty `branch` pushes to `main` and deploys it (canvas-plugins `canvas_cli/apps/platform/commands.py:1050-1051` at 1.13.0). Route on the `Status:` line exactly as `agents/deploy-uat.md` Step 4 does, including `snapshot_uncommitted` (offer to commit the package files in the larger repository; never pass `--yes`).
 
-To install the released version on more instances later, list the instances as in step 4 and ask which one to install it on. When the chosen line says `production=true`, confirm first with the production block in `agents/deploy-uat.md` (the "Environment Promotion" JSON block); on "No, cancel", stop. Then call `deployer` with `plugin_name`, `instance`, `cwd`, `version` set to the released version (for example `1.4.0`), and `branch` empty. That runs `canvas deploy --plugin <name>@<version>`, which takes no folder and pushes nothing (`commands.py:985-993`, `1098-1117` at 1.13.0). Route on the `Status:` line exactly as `agents/deploy-uat.md` Step 4 does.
+To install the released version on more instances later, list the instances as in step 5 and ask which one to install it on. When the chosen line says `production=true`, confirm first with the production block in `agents/deploy-uat.md` (the "Environment Promotion" JSON block); on "No, cancel", stop. Then call `deployer` with `plugin_name`, `instance`, `cwd`, `version` set to the released version (for example `1.4.0`), and `branch` empty. That runs `canvas deploy --plugin <name>@<version>`, which takes no folder and pushes nothing (`commands.py:985-993`, `1098-1117` at 1.13.0). Route on the `Status:` line exactly as `agents/deploy-uat.md` Step 4 does.
 
 ### 14. Wrap-Up Complete
 

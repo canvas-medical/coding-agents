@@ -67,10 +67,11 @@ Resolve the deployment target.
 5. **Handle the target instance argument** (among the test instances only):
    - If `$1` is provided and listed: use `$1` as the target instance
    - If `$1` is on a line of the instance list above with `test_instance=false`: tell the user that work in progress deploys only to test instances, and that a release to `$1` goes through `/cpa:wrap-up`. Then continue as if `$1` were not provided.
-   - If `$1` is provided but not listed: use AskUserQuestion with the listed slugs as options so the user can choose or correct the name
+   - If `$1` is provided but not listed: use AskUserQuestion with the listed slugs as options so the user can choose or correct the name (with more than 4, print the list and ask the user to type one)
    - If `$1` is not provided:
      - **If exactly one instance is listed:** use it automatically without asking
-     - **If several are listed:** use AskUserQuestion with one option per slug:
+     - **If more than 4 are listed:** print the list and ask the user to type the slug, since AskUserQuestion takes at most 4 options. Accept only a listed slug
+     - **If 2 to 4 are listed:** use AskUserQuestion with one option per slug:
 
 ```json
 {
@@ -116,6 +117,50 @@ Resolve the deployment target.
    - **Prints `main`, or nothing (detached HEAD):** ask the user for a work branch name, suggesting `<plugin short name>-wip`. Never offer `main` as the default. Do not deploy until the user gives a name.
 
    A typed name is used as given. If the CLI refuses it, the `deployer` tool reports `Status: deploy_failed` with the CLI's reason; ask for another name.
+
+7. **Confirm the publisher.** The publishing organization owns and manages the plugin from then on. When the manifest names none, `canvas deploy` can take the only organization the person can publish in without asking (canvas-plugins `canvas_cli/apps/platform/commands.py:410-413` at 1.37.0), and a Canvas staff member's only organization is often `canvas`. Read the manifest's name and publisher:
+
+   ```bash
+   uv run python -c "import json,sys; m = json.load(open(sys.argv[1])); print('name:', m['name']); print('publisher:', m.get('publisher') or '(none)')" */CANVAS_MANIFEST.json
+   ```
+
+   - **The name breaks the plugin naming rule** (a lowercase letter, then only lowercase letters, digits, and underscores), such as `lab-orders`: ask nothing and leave `publisher` as it is. With no `publisher`, the CLI publishes such a name only as the organization that already holds it on Canvas Platform, and refuses it when none does (`commands.py:1238-1244` and `:372-375` at 1.37.0). A name like `intake`, with no `<prefix>__`, follows the rule and goes through the checks below.
+   - **`publisher:` names a slug:** ask the question below with it, unless the user already confirmed it for this plugin in this conversation.
+   - **`publisher: (none)`:** list the organizations the person can publish in, one `<slug> <plugin_prefix>__` per line:
+
+     ```bash
+     uv run --with 'canvas>=1.2.0' python "${CLAUDE_PLUGIN_ROOT}/scripts/platform_session.py" publishers
+     ```
+
+     - **Non-zero exit:** STOP and show the output.
+     - **One line:** ask the question below with its slug.
+     - **2 to 4 lines:** ask with AskUserQuestion which one publishes `<plugin name>`, one option per line labeled `slug (prefix__)`.
+     - **More than 4 lines** (AskUserQuestion takes at most 4 options): print the list and ask the user to type the slug that publishes `<plugin name>`.
+
+     Accept only a slug on the list. Treat any other organization as a "No" below.
+
+```json
+{
+  "questions": [
+    {
+      "question": "<plugin name> will be published by <slug>, which then owns and manages it. Is that the right organization?",
+      "header": "Organization",
+      "options": [
+        {"label": "Yes, publish as <slug>", "description": "Use <slug> as the publishing organization"},
+        {"label": "No, it is for another organization", "description": "Stop, and say what has to happen before it can publish there"}
+      ],
+      "multiSelect": false
+    }
+  ]
+}
+```
+
+   On "Yes", or once an organization is chosen, set `"publisher": "<slug>"` in `CANVAS_MANIFEST.json`, right after `name`, when it is not already there; Step 5 commits it before deploying.
+
+   On "No", STOP and deploy nothing:
+
+   - **The manifest named no publisher:** tell the user to ask that organization's Organization admin to add them with the Plugin developer and Deploy manager roles (or, where the organization's identity provider manages its members, to have it add them), then set `"publisher"` in `CANVAS_MANIFEST.json` to that organization's slug and re-run `/cpa:deploy-lite`.
+   - **The manifest already named one:** tell the user that they need the Plugin developer and Deploy manager roles in the right organization, and then: "If the plugin is not on Canvas Platform yet, change `"publisher"` and re-run `/cpa:deploy-lite` now. Otherwise, ask your Canvas team to move it, and change `"publisher"` and re-run only after the move." When the user works at Canvas, say "ask Platform engineering" in place of "ask your Canvas team". Re-running before the move registers a second plugin under the new organization, which Canvas Platform refuses to deploy to an instance that holds the first (`name_installed`).
 
 Save the resolved instance slug, the confirmed branch, and the plugin name (the inner package folder) for the deploy and log monitoring.
 

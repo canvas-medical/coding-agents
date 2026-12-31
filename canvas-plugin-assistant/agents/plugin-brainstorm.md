@@ -233,16 +233,7 @@ When user says "approved", "looks good", "let's build it", or similar:
 
 **⚠️ CRITICAL: You MUST run `canvas init` IMMEDIATELY after approval. Do NOT create any files or directories manually. The scaffold command creates the correct project structure.**
 
-First choose the publishing organization:
-
-```bash
-uv run --with 'canvas>=1.2.0' python "${CLAUDE_PLUGIN_ROOT}/scripts/platform_session.py" publishers
-```
-
-Each output line is `<slug> <plugin_prefix>__`.
-
-- **Non-zero exit:** STOP and show the output. If signed out, ask the user to run `uv run --with 'canvas>=1.2.0' canvas login` in their own terminal (it opens a browser), then continue; do NOT run `canvas login` yourself. If no organization can publish, an organization admin must grant the user the Plugin developer role.
-- **One line:** use its slug. **Several lines:** ask which one publishes this plugin with AskUserQuestion, one option per organization labeled `slug (prefix__)`.
+Use the publishing organization the parent command passed ("Publish under `<org_slug>`") as `org_slug`; the user already confirmed it there. **When none was passed, STOP before `canvas init`** and return to the parent command: report that no publishing organization was passed, and that it must run the "Choose the publishing organization" gate in `/cpa:new-plugin` and start this agent again with the slug and the approved spec. Do not ask the user yourself: that gate owns the question.
 
 Then scaffold:
 
