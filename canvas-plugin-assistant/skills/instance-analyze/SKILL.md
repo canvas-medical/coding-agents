@@ -19,6 +19,8 @@ Use this skill when:
 
 ## Workflow
 
+Steps 1 to 3 ask the user, so they run in the main conversation. `/cpa:analyze-instance` runs them, then hands Steps 4 to 6 to the **instance-analyzer** agent.
+
 ### Step 1: Understand Plugin Intent
 
 First, ask the user about the plugin they intend to build. This helps identify if there's already a related plugin and tailors the analysis to their specific needs.

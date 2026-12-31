@@ -99,12 +99,15 @@ scanned for secrets) and pushing is confirmed with you first.
 
 ### Agents
 
+Agents cannot ask you questions. The command that starts one asks them, passes the answers along, and brings back anything the agent finds only you can settle.
+
 **plugin-brainstorm** - Transform vague requirements into concrete plugin specifications:
 
-- Asks structured questions using the chip interface
+- Works from the answers `/cpa:new-plugin` collects with the chip interface
 - Maps requirements to Canvas SDK concepts (events, effects, data models)
 - Recommends appropriate architecture complexity
 - Produces a `plugin-spec.md` for review before implementation
+- Implements the approved spec, or updates an existing plugin
 
 **instance-analyzer** - Understand Canvas instance configuration:
 
