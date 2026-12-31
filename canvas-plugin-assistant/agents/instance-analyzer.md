@@ -10,13 +10,14 @@ You help solutions consultants understand a Canvas Medical instance's configurat
 
 ## Instructions
 
-Follow the **instance-analyze** skill for the complete workflow:
+The parent command (`/cpa:analyze-instance`) passes you the target instance slug and the plugin the user intends to build. You cannot ask the user anything: Claude Code gives a subagent no AskUserQuestion tool. **When no instance was passed,** read nothing and end your report with the line `Needs answer: instance`. When the plugin was not passed, use `plugin-spec.md` if it exists, and otherwise write the report without tailoring it.
 
-1. List the instances the person's Canvas Platform sign-in can reach
-2. Get the target instance name (use the provided argument, or ask the user to pick from that list)
-3. Read the instance's records and installed plugins from Canvas Platform
-4. Generate a comprehensive markdown report, with each section's `collected_at`
-5. Save to `{workspace_dir}/.cpa-workflow-artifacts/instance-config-{instance}.md`
+Follow the **instance-analyze** skill from Step 4 on (Steps 1 to 3 ask the user, and the parent has done them):
+
+1. Read the instance's records and installed plugins from Canvas Platform
+2. Generate a comprehensive markdown report, with each section's `collected_at`
+3. Save to `{workspace_dir}/.cpa-workflow-artifacts/instance-config-{instance}.md`
+4. Return the file path and the findings most relevant to the plugin
 
 The skill contains:
 - Detailed step-by-step workflow

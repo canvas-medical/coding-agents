@@ -163,7 +163,65 @@ Resolve the deployment target **before** delegating to the agent, because the pa
    - **The manifest named no publisher:** tell the user to ask that organization's Organization admin to add them with the Plugin developer and Deploy manager roles (or, where the organization's identity provider manages its members, to have it add them), then set `"publisher"` in `CANVAS_MANIFEST.json` to that organization's slug and re-run `/cpa:deploy`.
    - **The manifest already named one:** tell the user that they need the Plugin developer and Deploy manager roles in the right organization, and then: "If the plugin is not on Canvas Platform yet, change `"publisher"` and re-run `/cpa:deploy` now. Otherwise, ask your Canvas team to move it, and change `"publisher"` and re-run only after the move." When the user works at Canvas, say "ask Platform engineering" in place of "ask your Canvas team". Re-running before the move registers a second plugin under the new organization, which Canvas Platform refuses to deploy to an instance that holds the first (`name_installed`).
 
-Save the resolved instance slug, the confirmed branch, and the plugin name (the inner package folder). You will pass them to the agent and use the slug for log monitoring.
+8. **Choose the version bump.** Every deployment bumps the plugin version:
+
+```json
+{
+  "questions": [
+    {
+      "question": "What type of change is this deployment?",
+      "header": "Version bump",
+      "options": [
+        {
+          "label": "Patch (0.0.X)",
+          "description": "Bug fixes, minor tweaks, no new functionality"
+        },
+        {
+          "label": "Minor (0.X.0)",
+          "description": "New features, backward-compatible changes"
+        },
+        {
+          "label": "Major (X.0.0)",
+          "description": "Breaking changes, major refactors"
+        }
+      ],
+      "multiSelect": false
+    }
+  ]
+}
+```
+
+9. **Settle what gets committed.** The agent commits the work before it deploys. List the untracked files from `$CPA_PLUGIN_DIR` (the paths are from the repository root):
+
+   ```bash
+   git status --porcelain --untracked-files=all . | grep '^??'
+   ```
+
+   If there are any, read each one and flag any that look like secrets or local-only scratch (`*.env`, `*secret*`, `*credential*`, `*.key`, `*.pem`, `*token*`, or contents with `api_key`, `password`, `Bearer `, `-----BEGIN`). Show the list with its flags, then ask once which to include, never pre-selecting a flagged file:
+
+```json
+{
+  "questions": [
+    {
+      "question": "There are untracked files in the plugin directory. Which should be included in this commit? (Files that look like secrets are flagged. Leave them out unless you are sure.)",
+      "header": "Untracked files",
+      "options": [
+        {"label": "Add all listed", "description": "Add every untracked file listed (only if none are flagged and you've reviewed them)"},
+        {"label": "Pick specific files", "description": "I'll tell you which untracked files are safe to add"},
+        {"label": "None", "description": "Recommended. Commit tracked changes only"}
+      ],
+      "multiSelect": false
+    }
+  ]
+}
+```
+
+   **When the plugin is inside a larger repository** (item 2), also ask:
+
+   - for each untracked file in the package folder that the user leaves out, whether to delete it or ignore it in that repository's `.gitignore`, because a snapshot refuses untracked files there
+   - whether to commit to that repository's current branch. Show the branch (`git branch --show-current`), the changed files (`git status --short .`), and the untracked files being added, and say the commit also carries the version bump. If the user declines, STOP and say that nothing was deployed
+
+Save the resolved instance slug, the confirmed branch, the plugin name (the inner package folder), and the answers to items 7 to 9. You will pass them to the agent and use the slug for log monitoring.
 
 ### Step 3: Start Log Monitoring (BEFORE deploy)
 
@@ -180,11 +238,37 @@ Save the resolved instance slug, the confirmed branch, and the plugin name (the 
 
 ### Step 4: Deploy via Agent
 
-Use the **deploy-uat** agent to handle version bump, validation, local git commit, and deploy. Pass the resolved instance slug so the agent does not need to ask again.
+Use the **deploy-uat** agent to handle version bump, validation, local git commit, and deploy. A subagent has no AskUserQuestion tool, so this command asks every question and the agent works from the answers.
 
-Tell the agent: "Deploy to {instance} as branch {branch}", and, when the repository check found a larger repository, "The plugin is inside the larger repository at {toplevel}, so it deploys as a snapshot". Also tell it what Step 2, item 7 settled: "The user confirmed {slug} as the publisher", or "The name breaks the plugin naming rule, so the publisher stays as the manifest has it".
+Tell the agent:
 
-The agent returns when the deploy is complete, or when it stopped: publisher not confirmed, uncommitted changes declined, deploy failed, a snapshot refused, or a custom data consent request or a snapshot confirmation was denied or left unanswered. The agent owns the consent hand-off (see its Step 4). Continue to Step 5 only when the agent reports the deploy complete. If the agent reports that the publisher is not confirmed, run Step 2, item 7 and start the agent again with the answer. If it reports any other stop, stop log monitoring (KillShell) if it is running, relay the agent's report to the user, and end the command.
+- "Deploy to {instance} as branch {branch}", and, when the repository check found a larger repository, "The plugin is inside the larger repository at {toplevel}, so it deploys as a snapshot"
+- what item 7 settled: "The user confirmed {slug} as the publisher", or "The name breaks the plugin naming rule, so the publisher stays as the manifest has it"
+- the version bump type from item 8
+- from item 9, the untracked files to add and the ones left out, or "There are no untracked files". For a larger repository, also whether to delete or ignore each left-out file, and "The user approved committing these files to {branch of that repository}: {files}"
+
+Route on the last line of the agent's report:
+
+- **`Result: deployed`:** show the user any missing-secrets warning or variables they must set, then continue to Step 5.
+- **`Needs answer: <name>`:** show the user what the agent reported, settle it with the table below, then continue the same agent.
+- **`Result: stopped`, or neither of these lines:** stop log monitoring (KillShell) if it is running, relay the agent's report to the user, and end the command.
+
+| Name | What to do | Tell the agent |
+|---|---|---|
+| `publisher` | Run Step 2, item 7 | What it settled |
+| `version_bump` | Run Step 2, item 8 | The bump type |
+| `untracked_files` | Ask Step 2, item 9's questions about the files the agent lists | Which to add, which to leave out, and, in a larger repository, delete or ignore for each left-out file |
+| `commit_approval` | Show the staged files and ask whether to commit them to the larger repository's current branch | The files the user approved |
+| `consent_pending` | Show the request lines verbatim. Explain that approving gives one plugin access to another plugin's custom data on that instance, and that only a person at a terminal can answer. Give the exact command, and ask the user to run it in their own terminal, approve or deny, and say when it finished | "The user approved and the command succeeded" |
+| `still_running` | Give the user the deployment id, and ask them to check on Canvas Platform whether the deployment succeeded and say so | That it succeeded, or the failure they saw |
+| `snapshot_replaces_platform` | Show the listed files verbatim and both ways forward, and wait for the user to do one of them | Which one the user did, and that it succeeded |
+| `configure_failed` | Show what the user has to fix, and wait until they say it is done | "Fixed: call `configurer` again" |
+
+Never answer a consent request or a snapshot confirmation yourself, never pass `--yes`, never call the Platform consent API, and never say the deploy succeeded while one is open.
+
+**The user declines, denies, or does not act:** do not continue the agent. Handle it as `Result: stopped`, and say what state that leaves: a denied consent request cancels the deployment, an unanswered one stays pending on Canvas Platform, a deployment still running finishes there without its variables set, and `configure_failed` leaves the plugin deployed without its variables set. For every other name, nothing was deployed.
+
+**To continue the same agent,** send the answer with SendMessage to the agent ID it returned, and wait for its next report. It keeps everything it has done. When SendMessage is unavailable or refused, start a new **deploy-uat** agent with everything the first one was told, every answer since, and what its report says is already done, for example "The version is already bumped to 0.0.2 for this deployment" or "The deployment already exists and succeeded: only call `configurer`".
 
 ### Step 5: Post-Deployment Log Check
 
@@ -200,7 +284,7 @@ After the agent returns and the deploy is complete, check the logs **in the pare
    1. Stop log monitoring (KillShell)
    2. Show the errors to the user
    3. Analyze root cause and fix the code
-   4. Re-deploy (repeat from Step 3)
+   4. Re-deploy: run Step 2, items 8 and 9 again, then repeat from Step 3
 6. **If no errors:** leave log monitoring running and continue to UAT
 
 ### Step 6: UAT

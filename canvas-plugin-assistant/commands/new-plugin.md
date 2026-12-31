@@ -61,7 +61,28 @@ This command handles three scenarios:
 
 ---
 
-Use the **plugin-brainstorm** agent for the full workflow from spec to deployment, or in **update mode** for modifying existing plugins.
+Use the **plugin-brainstorm** agent to write the spec and implement it, or in **update mode** for modifying existing plugins. A subagent has no AskUserQuestion tool, so this command asks every question and the agent works from the answers.
+
+### Working with the plugin-brainstorm Agent
+
+Route on the last line of the agent's report:
+
+- **`Result: ready_to_deploy`:** tell the user what was built or changed and that the next step is to deploy it for user acceptance testing, then run `/cpa:deploy`. Do not stop and wait first.
+- **`Needs answer: <name>`:** show the user what the agent reported, settle it with the table below, then continue the same agent.
+- **`Result: stopped`, or neither of these lines:** relay the agent's report to the user and stop.
+
+| Name | What to do | Tell the agent |
+|---|---|---|
+| `requirements` | Run the Requirements steps in Phase 1 for what is missing | The answers |
+| `spec_approval` | Run "Spec approval" in Phase 1 | The changes the user asked for. Once the user approves, go to Phase 2 instead of continuing the agent, or, when `CPA_PLUGIN_DIR` is set, tell it "The user approved the spec, and the plugin is already scaffolded" |
+| `publisher` | Run "Gate: Choose the publishing organization" in Phase 1 | "Publish under `<org_slug>`" |
+| `real_time` | Ask the real-time question in Phase 1 | The choice |
+| `update_details` | Ask Step 4b's questions about what is missing | The change type(s) and the description |
+| `version_bump` | Ask Step 4b's version bump question, with the agent's suggestion first | The bump type |
+
+If the user does not answer, or says to stop, do not continue the agent: say what it has done so far, and end the command.
+
+**To continue the same agent,** send the answer with SendMessage to the agent ID it returned, and wait for its next report. It keeps everything it has done. When SendMessage is unavailable or refused, start a new **plugin-brainstorm** agent with everything the first one was told, every answer since, and what its report says is already done.
 
 ### Phase 1: Gather Requirements
 
@@ -117,24 +138,144 @@ Fill in the slug and prefix from the script output's one line. On "Yes", use tha
 
 Build one option per line of script output, labeled `slug (prefix__)`. With more than 4 lines (AskUserQuestion takes at most 4 options), print the list and ask the user to type the slug. Accept only a slug on the list; when the user names another organization, STOP with the "No" message above.
 
-When you start the **plugin-brainstorm** agent, tell it "Publish under `<org_slug>`". This gate owns the question, so the agent does not ask it. If it returns saying no publishing organization was passed, run this gate and start it again with the slug and the approved spec.
+When you start the **plugin-brainstorm** agent, tell it "Publish under `<org_slug>`".
 
 #### Requirements steps
 
-1. Invoke the canvas-sdk skill to have SDK documentation available
-2. Ask the user to describe the problem they're trying to solve
-3. Check native coverage with the canvas-platform skill to determine if the ask is fully, partially, or not at all covered by native Canvas functionality
-4. Use AskUserQuestion to gather structured requirements, scoped to what isn't natively covered:
-   - Who experiences the problem?
-   - What should trigger the plugin?
-   - What should the plugin create or do?
-5. Map answers to Canvas SDK concepts (events, effects)
-6. Write a `$CPA_WORKSPACE_DIR/.cpa-workflow-artifacts/plugin-spec.md` file with the specification
-7. Wait for user approval before any implementation
-
 If `$CPA_WORKSPACE_DIR/.cpa-workflow-artifacts/plugin-spec.md` already exists, ask if they want to:
 - Start fresh (replace it)
-- Continue refining the existing spec
+- Continue refining the existing spec: pass the agent the changes they want
+
+1. Invoke the canvas-sdk skill to have SDK documentation available
+2. Ask the user to describe the problem they're trying to solve
+3. Check native coverage, as below
+4. Ask the structured questions, as below, scoped to what isn't natively covered
+5. Start the **plugin-brainstorm** agent to map the answers to Canvas SDK concepts and write `$CPA_WORKSPACE_DIR/.cpa-workflow-artifacts/plugin-spec.md`. Tell it to write the spec, and pass the problem in the user's words, what Canvas covers natively, every answer, and "Publish under `<org_slug>`"
+6. Get the user's approval of the spec, as below, before any implementation
+
+##### Check native coverage
+
+As soon as the user has described the problem, and **before** the first AskUserQuestion call, invoke the **canvas-platform** skill and look up whether Canvas already ships a feature, setting, or admin workflow covering any part of the ask.
+
+This runs first because it changes what is worth asking. The goal is to see if there is a gap between what Canvas already does and what the user wants. Questions probe the gap; if it doesn't exist the user can use the native feature, if it does the goal of the plugin is to successfully fill that gap.
+
+Use what you find to shape the question set:
+
+- **Fully covered**: say so, with the article link, and ask whether the native behavior meets their need before asking anything about a build. If it does, there is no spec to write.
+- **Partly covered**: name the covered part and aim your questions at the uncovered part. If native appointment reminders send one org-wide reminder and the user wants per-provider timing, skip "what should trigger this?" and ask about the per-provider dimension directly.
+- **Not covered**: proceed to the standard question set unchanged.
+
+Surface a match as a pointer, never a verdict: "Canvas may already cover this, see `[Article Title](url)`; does that behavior meet your need?" A wrong "Canvas already handles this" steers the user away from something they need, so let them confirm against their real requirement.
+
+##### Ask the structured questions
+
+Use at most 2 AskUserQuestion calls. The answers are final: never repeat a question in text after the tool returned its answer.
+
+Ask these together in ONE call:
+
+```json
+{
+  "questions": [
+    {
+      "question": "Who experiences this problem?",
+      "header": "User",
+      "options": [
+        {"label": "Clinicians", "description": "Providers during patient visits"},
+        {"label": "Staff", "description": "Admin, scheduling, or care coordination"},
+        {"label": "Patients", "description": "Patient-facing functionality"},
+        {"label": "Multiple", "description": "More than one user type"}
+      ],
+      "multiSelect": false
+    },
+    {
+      "question": "What should trigger this plugin?",
+      "header": "Trigger",
+      "options": [
+        {"label": "Clinical event", "description": "Vitals, orders, diagnoses, notes"},
+        {"label": "Manual action", "description": "User clicks button or launches app"},
+        {"label": "Scheduled", "description": "Runs on a schedule (daily, weekly)"},
+        {"label": "External", "description": "Webhook from external system"}
+      ],
+      "multiSelect": false
+    },
+    {
+      "question": "What should the plugin create or do?",
+      "header": "Output",
+      "options": [
+        {"label": "Alert/Banner", "description": "Show alert in patient chart"},
+        {"label": "Task", "description": "Create task for staff"},
+        {"label": "Update record", "description": "Modify patient data"},
+        {"label": "Custom UI", "description": "Interactive panel or modal"}
+      ],
+      "multiSelect": true
+    }
+  ]
+}
+```
+
+Ask the second set only if the first answers need clarification:
+
+```json
+{
+  "questions": [
+    {
+      "question": "Does this need external system integration?",
+      "header": "Integration",
+      "options": [
+        {"label": "None", "description": "Canvas data only"},
+        {"label": "Read external", "description": "Fetch data from external API"},
+        {"label": "Write external", "description": "Send data to external system"},
+        {"label": "Bidirectional", "description": "Both read and write"}
+      ],
+      "multiSelect": false
+    },
+    {
+      "question": "How complex should the UI be?",
+      "header": "UI complexity",
+      "options": [
+        {"label": "No UI", "description": "Runs automatically, no user interaction"},
+        {"label": "Simple alert", "description": "Banner or notification only"},
+        {"label": "Panel", "description": "Sidebar panel with information"},
+        {"label": "Full app", "description": "Interactive application"}
+      ],
+      "multiSelect": false
+    }
+  ]
+}
+```
+
+**Only when the plugin adds a custom chart summary section,** also ask whether it refreshes while the chart is open. Add it to the second call when there is one:
+
+```json
+{
+  "questions": [
+    {
+      "question": "Should this chart summary section update in real time when the underlying data changes?",
+      "header": "Real-time",
+      "options": [
+        {"label": "Yes, push live updates", "description": "Re-render when relevant events fire (e.g. a new order, a webhook arrives). Requires WebSocketAPI + Broadcast."},
+        {"label": "No, render once per chart load", "description": "Section content is fetched only when Canvas first requests it; user must reload the chart to see changes."}
+      ],
+      "multiSelect": false
+    }
+  ]
+}
+```
+
+##### Spec approval
+
+When the agent returns the spec, show the user its path and the agent's summary, and ask:
+
+> "I've written the plugin specification to `$CPA_WORKSPACE_DIR/.cpa-workflow-artifacts/plugin-spec.md`.
+>
+> Please review it and let me know:
+> - Does the problem statement match your understanding?
+> - Are the trigger and effects correct?
+> - Is the complexity level appropriate?
+>
+> Reply 'approved' or 'looks good' to proceed, or tell me what to change."
+
+**DO NOT proceed until the user explicitly approves.** Pass changes back to the agent, and ask again when it returns the updated spec.
 
 ### Phase 2: Scaffold Plugin (after user approves spec)
 
@@ -421,26 +562,86 @@ fi
 
 #### Step 4a: Continue Implementation
 
-This is the standard resume flow. The **plugin-brainstorm** agent will handle implementation.
+This is the standard resume flow. The **plugin-brainstorm** agent handles implementation.
 
-The agent will:
+Before starting it, read `.cpa-workflow-artifacts/plugin-spec.md`:
+
+- **There is no spec:** run the Requirements steps in Phase 1 first, with the spec in `$CPA_PLUGIN_DIR/.cpa-workflow-artifacts/`.
+- **The spec describes a custom chart summary section and has no `Real-time updates` answer:** ask the real-time question in Phase 1.
+
+Tell the agent: "Implement the approved spec. The plugin is already scaffolded in $CPA_PLUGIN_DIR", and the real-time choice if you asked for it. The agent will:
 - Edit the generated protocol handler
 - Create Application class if needed
 - Generate icon for Applications (mandatory)
 - Write tests following the testing skill guidelines
-- Deploy for UAT
+- Return for deployment, which this command starts with `/cpa:deploy`
 
 #### Step 4b: Update Existing Plugin
 
-This flow handles modifying a completed plugin. The **plugin-brainstorm** agent will run in **update mode**.
+This flow handles modifying a completed plugin. The **plugin-brainstorm** agent runs in **update mode**, after this command has asked what to change.
 
-Tell the agent to run in **update mode**. The agent will:
-1. Read and summarize the existing plugin code and CANVAS_MANIFEST.json
-2. Ask the user what changes they want
-3. Implement the changes using the canvas-sdk skill for reference
-4. Run security checks and tests
-5. Bump the version in CANVAS_MANIFEST.json with user confirmation
-6. Proceed to deployment
+1. Read `CANVAS_MANIFEST.json` and the handler files (handlers/, applications/, api/), and summarize to the user:
+
+   > "**Current plugin: {name} v{version}**
+   > - Handlers: {list of class paths from manifest}
+   > - Effects: {list of effects used in handlers}
+   > - Secrets: {list or 'None'}
+   > - Description: {description from manifest}"
+
+2. Ask what kind of update this is:
+
+```json
+{
+  "questions": [
+    {
+      "question": "What kind of changes are you making?",
+      "header": "Change type",
+      "options": [
+        {"label": "Bug fix", "description": "Fix an issue in existing behavior"},
+        {"label": "New feature", "description": "Add new functionality to the plugin"},
+        {"label": "Modify behavior", "description": "Change how existing features work"},
+        {"label": "Refactor", "description": "Restructure code without changing behavior"}
+      ],
+      "multiSelect": true
+    }
+  ]
+}
+```
+
+3. Ask the user to describe the specific changes they want in their own words.
+
+4. Suggest a version bump from the change type(s), and ask the user to confirm it:
+   - **Bug fix** or **Refactor** → suggest **Patch** (0.0.X)
+   - **New feature** or **Modify behavior** → suggest **Minor** (0.X.0)
+   - If the user mentioned breaking changes → suggest **Major** (X.0.0)
+   - With several types, suggest the largest
+
+```json
+{
+  "questions": [
+    {
+      "question": "Current version is {current_version}. What type of version bump?",
+      "header": "Version bump",
+      "options": [
+        {"label": "{suggested} (Recommended)", "description": "{description for suggested type}"},
+        {"label": "Patch (0.0.X)", "description": "Bug fixes, minor tweaks, no new functionality"},
+        {"label": "Minor (0.X.0)", "description": "New features, backward-compatible changes"},
+        {"label": "Major (X.0.0)", "description": "Breaking changes, major refactors"}
+      ],
+      "multiSelect": false
+    }
+  ]
+}
+```
+
+   Adjust the options so the recommended one comes first and the remaining options fill the other slots (no duplicates).
+
+5. Tell the agent to run in **update mode**, and pass the change type(s), the user's description, and the bump type. The agent will:
+   - Read the existing plugin code and CANVAS_MANIFEST.json
+   - Implement the changes using the canvas-sdk skill for reference
+   - Run security checks and tests
+   - Bump the version in CANVAS_MANIFEST.json
+   - Return for deployment, which this command starts with `/cpa:deploy`
 
 ## Git Commit Style
 
