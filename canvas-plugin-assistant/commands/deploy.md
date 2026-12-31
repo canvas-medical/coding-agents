@@ -134,8 +134,8 @@ Resolve the deployment target **before** delegating to the agent, because the pa
 
      - **Non-zero exit:** STOP and show the output.
      - **One line:** ask the question below with its slug.
-     - **2 to 4 lines:** ask with AskUserQuestion which one publishes `<name>`, one option per line labeled `slug (prefix__)`.
-     - **More than 4 lines** (AskUserQuestion takes at most 4 options): print the list and ask the user to type the slug that publishes `<name>`.
+     - **2 to 4 lines:** ask with AskUserQuestion which one publishes `<plugin name>`, one option per line labeled `slug (prefix__)`.
+     - **More than 4 lines** (AskUserQuestion takes at most 4 options): print the list and ask the user to type the slug that publishes `<plugin name>`.
 
      Accept only a slug on the list. Treat any other organization as a "No" below.
 
@@ -143,7 +143,7 @@ Resolve the deployment target **before** delegating to the agent, because the pa
 {
   "questions": [
     {
-      "question": "<name> will be published by <slug>, which then owns and manages it. Is that the right organization?",
+      "question": "<plugin name> will be published by <slug>, which then owns and manages it. Is that the right organization?",
       "header": "Organization",
       "options": [
         {"label": "Yes, publish as <slug>", "description": "Use <slug> as the publishing organization"},
@@ -160,7 +160,7 @@ Resolve the deployment target **before** delegating to the agent, because the pa
    On "No", STOP and deploy nothing:
 
    - **The manifest named no publisher:** tell the user to ask that organization's Organization admin to add them with the Plugin developer and Deploy manager roles (or, where the organization's identity provider manages its members, to have it add them), then set `"publisher"` in `CANVAS_MANIFEST.json` to that organization's slug and re-run `/cpa:deploy`.
-   - **The manifest already named one:** tell the user that a plugin already on Canvas Platform has to be moved to the right organization first, and to change `"publisher"` and re-run `/cpa:deploy` only after the move. Re-running before it registers a second plugin under the new organization, which Canvas Platform refuses to deploy to an instance that holds the first (`name_installed`).
+   - **The manifest already named one:** tell the user that a plugin already on Canvas Platform has to be moved to the right organization first, that they need the Plugin developer and Deploy manager roles there, and to change `"publisher"` and re-run `/cpa:deploy` only after the move. Re-running before it registers a second plugin under the new organization, which Canvas Platform refuses to deploy to an instance that holds the first (`name_installed`).
 
 Save the resolved instance slug, the confirmed branch, and the plugin name (the inner package folder). You will pass them to the agent and use the slug for log monitoring.
 
@@ -183,7 +183,7 @@ Use the **deploy-uat** agent to handle version bump, validation, local git commi
 
 Tell the agent: "Deploy to {instance} as branch {branch}", and, when the repository check found a larger repository, "The plugin is inside the larger repository at {toplevel}, so it deploys as a snapshot". Also tell it what Step 2, item 7 settled: "The user confirmed {slug} as the publisher", or "The name breaks the plugin naming rule, so the publisher stays as the manifest has it".
 
-The agent returns when the deploy is complete, or when it stopped: publisher not confirmed, uncommitted changes declined, deploy failed, a snapshot refused, or a custom data consent request or a snapshot confirmation was denied or left unanswered. The agent owns the consent hand-off (see its Step 4). Continue to Step 5 only when the agent reports the deploy complete. If the agent reports a stop, stop log monitoring (KillShell) if it is running, relay the agent's report to the user, and end the command.
+The agent returns when the deploy is complete, or when it stopped: publisher not confirmed, uncommitted changes declined, deploy failed, a snapshot refused, or a custom data consent request or a snapshot confirmation was denied or left unanswered. The agent owns the consent hand-off (see its Step 4). Continue to Step 5 only when the agent reports the deploy complete. If the agent reports that the publisher is not confirmed, run Step 2, item 7 and start the agent again with the answer. If it reports any other stop, stop log monitoring (KillShell) if it is running, relay the agent's report to the user, and end the command.
 
 ### Step 5: Post-Deployment Log Check
 

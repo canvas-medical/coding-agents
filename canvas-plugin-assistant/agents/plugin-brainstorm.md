@@ -233,7 +233,7 @@ When user says "approved", "looks good", "let's build it", or similar:
 
 **⚠️ CRITICAL: You MUST run `canvas init` IMMEDIATELY after approval. Do NOT create any files or directories manually. The scaffold command creates the correct project structure.**
 
-Use the publishing organization the parent command passed ("Publish under `<org_slug>`") as `org_slug`; the user already confirmed it there. **When none was passed, STOP before `canvas init`** and return to the parent command: report that no publishing organization was passed, and that it must run the "Choose the publishing organization" gate in `/cpa:new-plugin` and start this agent again with the slug and the approved spec. You cannot ask yourself, because a subagent has no AskUserQuestion.
+Use the publishing organization the parent command passed ("Publish under `<org_slug>`") as `org_slug`; the user already confirmed it there. **When none was passed, STOP before `canvas init`** and return to the parent command: report that no publishing organization was passed, and that it must run the "Choose the publishing organization" gate in `/cpa:new-plugin` and start this agent again with the slug and the approved spec. Do not ask the user yourself: that gate owns the question.
 
 Then scaffold:
 

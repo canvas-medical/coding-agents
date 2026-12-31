@@ -133,8 +133,8 @@ Resolve the deployment target.
 
      - **Non-zero exit:** STOP and show the output.
      - **One line:** ask the question below with its slug.
-     - **2 to 4 lines:** ask with AskUserQuestion which one publishes `<name>`, one option per line labeled `slug (prefix__)`.
-     - **More than 4 lines** (AskUserQuestion takes at most 4 options): print the list and ask the user to type the slug that publishes `<name>`.
+     - **2 to 4 lines:** ask with AskUserQuestion which one publishes `<plugin name>`, one option per line labeled `slug (prefix__)`.
+     - **More than 4 lines** (AskUserQuestion takes at most 4 options): print the list and ask the user to type the slug that publishes `<plugin name>`.
 
      Accept only a slug on the list. Treat any other organization as a "No" below.
 
@@ -142,7 +142,7 @@ Resolve the deployment target.
 {
   "questions": [
     {
-      "question": "<name> will be published by <slug>, which then owns and manages it. Is that the right organization?",
+      "question": "<plugin name> will be published by <slug>, which then owns and manages it. Is that the right organization?",
       "header": "Organization",
       "options": [
         {"label": "Yes, publish as <slug>", "description": "Use <slug> as the publishing organization"},
@@ -159,7 +159,7 @@ Resolve the deployment target.
    On "No", STOP and deploy nothing:
 
    - **The manifest named no publisher:** tell the user to ask that organization's Organization admin to add them with the Plugin developer and Deploy manager roles (or, where the organization's identity provider manages its members, to have it add them), then set `"publisher"` in `CANVAS_MANIFEST.json` to that organization's slug and re-run `/cpa:deploy-lite`.
-   - **The manifest already named one:** tell the user that a plugin already on Canvas Platform has to be moved to the right organization first, and to change `"publisher"` and re-run `/cpa:deploy-lite` only after the move. Re-running before it registers a second plugin under the new organization, which Canvas Platform refuses to deploy to an instance that holds the first (`name_installed`).
+   - **The manifest already named one:** tell the user that a plugin already on Canvas Platform has to be moved to the right organization first, that they need the Plugin developer and Deploy manager roles there, and to change `"publisher"` and re-run `/cpa:deploy-lite` only after the move. Re-running before it registers a second plugin under the new organization, which Canvas Platform refuses to deploy to an instance that holds the first (`name_installed`).
 
 Save the resolved instance slug, the confirmed branch, and the plugin name (the inner package folder) for the deploy and log monitoring.
 

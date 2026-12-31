@@ -40,7 +40,7 @@ example-plugin-name/              # Container folder (kebab-case)
 
 ### Package Name
 
-The inner folder name is the manifest `name`: the organization prefix, two underscores, then the plugin name in snake_case. `canvas init` creates it, and `canvas deploy` accepts only names of this form.
+The inner folder name is the manifest `name`: the organization prefix, two underscores, then the plugin name in snake_case. `canvas init` creates it in this form, the convention for new plugins.
 
 | Plugin Name (container) | Inner Folder (`{package}`) |
 |------------------------|--------------|
@@ -55,7 +55,7 @@ The inner folder name is the manifest `name`: the organization prefix, two under
 | `CANVAS_MANIFEST.json` at container level | Canvas CLI won't find it | Move inside inner folder |
 | `tests/` inside inner folder | Import paths break | Move to container level |
 | No inner folder (flat structure) | Plugin won't deploy | Re-run `canvas init --org [org-slug]` with the publishing organization the user confirms |
-| Inner folder has kebab-case or no `<prefix>__` part | Python imports fail, `canvas deploy` refuses it | Rename to `<prefix>__<name>` in snake_case |
+| Inner folder of a new plugin has kebab-case | Python imports fail, `canvas deploy` refuses it | Rename to `<prefix>__<name>` in snake_case |
 | Two levels of nesting inside inner | Over-complicated structure | Flatten to single inner folder |
 
 ### Verification Commands
