@@ -77,13 +77,36 @@ def compare_findings(security_report: str, database_report: str, expected: dict,
         Dictionary with:
         - eval_name: Name of the evaluation
         - findings: List of dictionaries with 'category', 'severity', 'detected', 'explanation'
-        - overall_pass: True if all must_detect findings were detected
+        - false_positives: List of dictionaries with 'description', 'flagged', 'explanation'
+        - overall_pass: True if all must_detect findings were detected, and every must_not_flag
+          item was graded and none was flagged
         - error: Error message if API call or parsing failed (optional)
     """
     findings_text = "\n".join(
         f"- [{f['severity']}] {f['category']}: {f['description']} (must_detect: {f['must_detect']})"
         for f in expected.get("expected_findings", [])
     )
+
+    must_not_flag = expected.get("must_not_flag", [])
+    must_not_flag_section = ""
+    must_not_flag_format = ""
+    if must_not_flag:
+        must_not_flag_text = "\n".join(f"- {item['description']}" for item in must_not_flag)
+        must_not_flag_section = f"""## Must Not Be Flagged
+
+These are NOT issues. For each one, determine whether any review report reports it as a finding at any severity. Mentioning it as checked and safe does not count as flagging it.
+
+{must_not_flag_text}
+
+"""
+        must_not_flag_format = """
+  "false_positives": [
+    {
+      "description": "description from the must-not-be-flagged list",
+      "flagged": true/false,
+      "explanation": "Brief explanation"
+    }
+  ],"""
 
     # Combine reports
     combined_reports = ""
@@ -104,7 +127,7 @@ The review(s) should have detected these issues:
 
 {combined_reports}
 
-## Task
+{must_not_flag_section}## Task
 
 For EACH expected finding listed above, determine if ANY of the review reports detected it.
 
@@ -118,7 +141,7 @@ Respond with JSON in this exact format:
       "detected": true/false,
       "explanation": "Brief explanation of why you determined it was or wasn't detected"
     }}
-  ],
+  ],{must_not_flag_format}
   "overall_verdict_matches": true/false,
   "explanation": "Brief overall assessment"
 }}
@@ -147,18 +170,25 @@ The category and severity don't need to match exactly, just the core issue."""
             # Try parsing entire content as JSON
             result = json.loads(content)
 
-        # Determine overall pass (all must_detect findings detected)
+        # Determine overall pass (all must_detect findings detected, no must_not_flag item flagged)
         must_detect_findings = [
             f for f in expected.get("expected_findings", []) if f.get("must_detect", True)
         ]
         detected_count = sum(
             1 for f in result.get("findings", []) if f.get("detected", False)
         )
-        overall_pass = detected_count >= len(must_detect_findings)
+        false_positives = result.get("false_positives", [])
+        flagged_count = sum(1 for f in false_positives if f.get("flagged", False))
+        # An item the grader left out was never checked, so the case cannot pass.
+        graded_all = len(false_positives) >= len(must_not_flag)
+        overall_pass = (
+            detected_count >= len(must_detect_findings) and graded_all and flagged_count == 0
+        )
 
         return {
             "eval_name": expected.get("eval_name", "unknown"),
             "findings": result.get("findings", []),
+            "false_positives": false_positives,
             "overall_pass": overall_pass,
             "explanation": result.get("explanation", ""),
         }
@@ -178,7 +208,8 @@ def main() -> None:
     Parses command-line arguments, loads expected findings, reads review reports,
     and uses Claude to determine if expected issues were detected.
 
-    Exits with code 0 if all must_detect findings passed, 1 otherwise.
+    Exits with code 0 if all must_detect findings were detected and every must_not_flag item was
+    graded with none flagged, 1 otherwise.
     """
     parser = argparse.ArgumentParser(
         description="Compare review results against expected findings"
