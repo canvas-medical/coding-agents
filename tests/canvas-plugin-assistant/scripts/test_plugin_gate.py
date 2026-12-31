@@ -440,7 +440,9 @@ class TestBashAction:
             pytest.param("sudo git commit -m change", "commit", id="sudo_wrapper"),
             pytest.param("sudo -u me git commit -am x", "commit", id="sudo_with_a_user"),
             pytest.param("sudo -n --user=me git commit -am x", "commit", id="sudo_flag_without_value"),
-            pytest.param("sudo --chdir work GIT_DIR=.git git commit -am x", "commit", id="sudo_then_a_variable"),
+            pytest.param("sudo -u me -- GIT_DIR=.git git commit -am x", "commit", id="sudo_then_a_variable"),
+            pytest.param("sudo -l", None, id="sudo_without_a_command"),
+            pytest.param("sudo -nu me ls", None, id="sudo_cluster_without_a_gated_command"),
             pytest.param("if true; then git commit -m change; fi", "commit", id="inside_if"),
             pytest.param("echo $(git commit -m change)", "commit", id="command_substitution"),
             pytest.param("echo `git commit -m change`", "commit", id="backticks"),
@@ -920,6 +922,25 @@ class TestCommandsTheGateMustNotMiss:
         """A subshell's `cd` ends with it, but a `)` can also end a `case` pattern, so a commit or
         deploy after a `)` that may close a `cd` is refused rather than placed.
         """
+        with pytest.raises(plugin_gate.UnclearTarget):
+            plugin_gate.bash_actions(command)
+
+    @pytest.mark.parametrize(
+        "command",
+        [
+            pytest.param("sudo -nu me git commit -am x", id="cluster_ending_in_a_value_option"),
+            pytest.param("sudo --us me git commit -am x", id="shortened_long_option"),
+            pytest.param("sudo -D work git commit -am x", id="directory"),
+            pytest.param("sudo --chdir=work canvas deploy acme_x", id="directory_with_equals"),
+            pytest.param("sudo -Dwork /usr/bin/git commit -am x", id="directory_joined_to_its_option"),
+            pytest.param("sudo --chroot /srv git commit -am x", id="root_directory"),
+            pytest.param("sudo -i git commit -am x", id="login_shell"),
+            pytest.param('sudo -nu me "$TOOL" commit -am x', id="program_the_shell_expands"),
+        ],
+    )
+    def test_a_sudo_option_the_gate_cannot_place_is_unclear(self, command: str) -> None:
+        """An option that may take the next word, or moves the command elsewhere, hides which
+        command runs or which plugin it acts on, so it is refused ahead of git or canvas."""
         with pytest.raises(plugin_gate.UnclearTarget):
             plugin_gate.bash_actions(command)
 
