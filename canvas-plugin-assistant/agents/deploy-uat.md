@@ -30,6 +30,18 @@ Before deployment, verify:
 
 The parent command passes you a target instance slug and the confirmed work branch. Use them directly, and do not ask the user to select an environment or a branch again.
 
+### Step 0: Check the Publisher
+
+The publishing organization owns and manages the plugin, and `canvas deploy` can pick one without asking when the manifest names none. Read it before changing anything:
+
+```bash
+uv run python -c "import json,sys; print(json.load(open(sys.argv[1])).get('publisher') or '(none)')" */CANVAS_MANIFEST.json
+```
+
+- **The parent said the user confirmed this publisher, or that the name breaks the plugin naming rule:** continue.
+- **Prints `(none)`, or prints `canvas`, and the parent said neither:** STOP and deploy nothing. You cannot ask the user, because a subagent has no AskUserQuestion. Report to the parent that the publisher is not confirmed, and that it must run Step 2, item 7 ("Confirm the publisher") of `${CLAUDE_PLUGIN_ROOT}/commands/deploy.md` before starting this agent again.
+- **Prints any other slug:** continue.
+
 ### Step 1: Version Bump (Pre-Deployment)
 
 **Every deployment MUST bump the plugin version** — this ensures the deployment is visible in the Canvas instance (same version won't show as a new

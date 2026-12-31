@@ -520,7 +520,7 @@ Only `git add` the specific untracked files the user explicitly approves. If a f
 git diff --cached --stat
 ```
 
-If there is nothing staged, report "no changes to commit" and skip to Step 14. Otherwise commit (replace `{plugin_name}` with the actual name):
+If there is nothing staged, report "no changes to commit" and continue to Step 13e. Otherwise commit (replace `{plugin_name}` with the actual name):
 
 ```bash
 git commit -m "complete {plugin_name} wrap-up
@@ -537,10 +537,12 @@ Releasing publishes this version to `main` on Canvas Platform, where every insta
    - When it writes `publisher` to the manifest, commit that file on its own before going on, since the release publishes only committed work:
 
      ```bash
-     git commit -m "record the publishing organization" -- */CANVAS_MANIFEST.json
+     git add -- */CANVAS_MANIFEST.json && git commit -m "record the publishing organization" -- */CANVAS_MANIFEST.json
      ```
 
-   - On "No", STOP with the same roles message and release nothing; the command to re-run is `/cpa:wrap-up`.
+     If the commit fails, show its output and STOP. Release nothing until the manifest with `publisher` is committed.
+
+   - On "No", STOP with the message that item gives and release nothing; the command to re-run is `/cpa:wrap-up`.
 3. Ask:
 
    ```json

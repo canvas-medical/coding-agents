@@ -118,15 +118,15 @@ Resolve the deployment target **before** delegating to the agent, because the pa
 
    A typed name is used as given. If the CLI refuses it, the `deployer` tool reports `Status: deploy_failed` with the CLI's reason, the agent stops, and the user re-runs `/cpa:deploy` with another name.
 
-7. **Confirm the publisher.** The publishing organization owns and manages the plugin from then on. When the manifest names none, `canvas deploy` can take the only organization the person can publish in without asking (canvas-plugins `canvas_cli/apps/platform/commands.py:410-413` at 1.37.0), and a Canvas staff member's only organization is often `canvas`. Read the manifest's publisher:
+7. **Confirm the publisher.** The publishing organization owns and manages the plugin from then on. When the manifest names none, `canvas deploy` can take the only organization the person can publish in without asking (canvas-plugins `canvas_cli/apps/platform/commands.py:410-413` at 1.37.0), and a Canvas staff member's only organization is often `canvas`. Read the manifest's name and publisher:
 
    ```bash
-   uv run python -c "import json,sys; print(json.load(open(sys.argv[1])).get('publisher') or '')" */CANVAS_MANIFEST.json
+   uv run python -c "import json,sys; m = json.load(open(sys.argv[1])); print('name:', m['name']); print('publisher:', m.get('publisher') or '(none)')" */CANVAS_MANIFEST.json
    ```
 
-   - **Prints a slug other than `canvas`:** the publisher is set. Continue.
-   - **Prints `canvas`:** ask the question below with `canvas` as `<slug>`, unless the user already confirmed it for this plugin in this conversation.
-   - **Prints nothing:** list the organizations the person can publish in, one `<slug> <plugin_prefix>__` per line:
+   - **The name breaks the plugin naming rule** (a lowercase letter, then only lowercase letters, digits, and underscores), such as `lab-orders`: ask nothing and leave `publisher` as it is. With no `publisher`, the CLI publishes such a name only as the organization that already holds it on Canvas Platform, and refuses it when none does (`commands.py:1238-1244` and `:372-375` at 1.37.0). A name like `intake`, with no `<prefix>__`, follows the rule and goes through the checks below.
+   - **`publisher:` names a slug:** ask the question below with it, unless the user already confirmed it for this plugin in this conversation.
+   - **`publisher: (none)`:** list the organizations the person can publish in, one `<slug> <plugin_prefix>__` per line:
 
      ```bash
      uv run --with 'canvas>=1.2.0' python "${CLAUDE_PLUGIN_ROOT}/scripts/platform_session.py" publishers
@@ -134,17 +134,20 @@ Resolve the deployment target **before** delegating to the agent, because the pa
 
      - **Non-zero exit:** STOP and show the output.
      - **One line:** ask the question below with its slug.
-     - **Several lines:** ask with AskUserQuestion which one publishes this plugin, one option per line labeled `slug (prefix__)`. When the user types an organization that is not on a line, treat it as a "No" below.
+     - **2 to 4 lines:** ask with AskUserQuestion which one publishes `<name>`, one option per line labeled `slug (prefix__)`.
+     - **More than 4 lines** (AskUserQuestion takes at most 4 options): print the list and ask the user to type the slug that publishes `<name>`.
+
+     Accept only a slug on the list. Treat any other organization as a "No" below.
 
 ```json
 {
   "questions": [
     {
-      "question": "This plugin will be published by <slug>, which then owns and manages it. Is that the right organization?",
+      "question": "<name> will be published by <slug>, which then owns and manages it. Is that the right organization?",
       "header": "Organization",
       "options": [
         {"label": "Yes, publish as <slug>", "description": "Use <slug> as the publishing organization"},
-        {"label": "No, it is for another organization", "description": "Stop: get the Plugin developer and Deploy manager roles in that organization first"}
+        {"label": "No, it is for another organization", "description": "Stop, and say what has to happen before it can publish there"}
       ],
       "multiSelect": false
     }
@@ -152,7 +155,12 @@ Resolve the deployment target **before** delegating to the agent, because the pa
 }
 ```
 
-   On "Yes", or once an organization is chosen, set `"publisher": "<slug>"` in `CANVAS_MANIFEST.json`, right after `name`, when it is not already there; the agent commits it before deploying (its Step 3). On "No", STOP and deploy nothing: tell the user to ask that organization's Organization admin to add them with the Plugin developer and Deploy manager roles (or, where the organization's identity provider manages its members, to have it add them), then set `"publisher"` in `CANVAS_MANIFEST.json` to that organization's slug and re-run `/cpa:deploy`.
+   On "Yes", or once an organization is chosen, set `"publisher": "<slug>"` in `CANVAS_MANIFEST.json`, right after `name`, when it is not already there; the agent commits it before deploying (its Step 3).
+
+   On "No", STOP and deploy nothing:
+
+   - **The manifest named no publisher:** tell the user to ask that organization's Organization admin to add them with the Plugin developer and Deploy manager roles (or, where the organization's identity provider manages its members, to have it add them), then set `"publisher"` in `CANVAS_MANIFEST.json` to that organization's slug and re-run `/cpa:deploy`.
+   - **The manifest already named one:** tell the user that a plugin already on Canvas Platform has to be moved to the right organization first, and to change `"publisher"` and re-run `/cpa:deploy` only after the move. Re-running before it registers a second plugin under the new organization, which Canvas Platform refuses to deploy to an instance that holds the first (`name_installed`).
 
 Save the resolved instance slug, the confirmed branch, and the plugin name (the inner package folder). You will pass them to the agent and use the slug for log monitoring.
 
@@ -173,9 +181,9 @@ Save the resolved instance slug, the confirmed branch, and the plugin name (the 
 
 Use the **deploy-uat** agent to handle version bump, validation, local git commit, and deploy. Pass the resolved instance slug so the agent does not need to ask again.
 
-Tell the agent: "Deploy to {instance} as branch {branch}", and, when the repository check found a larger repository, "The plugin is inside the larger repository at {toplevel}, so it deploys as a snapshot".
+Tell the agent: "Deploy to {instance} as branch {branch}", and, when the repository check found a larger repository, "The plugin is inside the larger repository at {toplevel}, so it deploys as a snapshot". Also tell it what Step 2, item 7 settled: "The user confirmed {slug} as the publisher", or "The name breaks the plugin naming rule, so the publisher stays as the manifest has it".
 
-The agent returns when the deploy is complete, or when it stopped: uncommitted changes declined, deploy failed, a snapshot refused, or a custom data consent request or a snapshot confirmation was denied or left unanswered. The agent owns the consent hand-off (see its Step 4). Continue to Step 5 only when the agent reports the deploy complete. If the agent reports a stop, stop log monitoring (KillShell) if it is running, relay the agent's report to the user, and end the command.
+The agent returns when the deploy is complete, or when it stopped: publisher not confirmed, uncommitted changes declined, deploy failed, a snapshot refused, or a custom data consent request or a snapshot confirmation was denied or left unanswered. The agent owns the consent hand-off (see its Step 4). Continue to Step 5 only when the agent reports the deploy complete. If the agent reports a stop, stop log monitoring (KillShell) if it is running, relay the agent's report to the user, and end the command.
 
 ### Step 5: Post-Deployment Log Check
 

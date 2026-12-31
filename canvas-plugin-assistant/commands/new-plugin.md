@@ -115,7 +115,9 @@ Fill in the slug and prefix from the script output's one line. On "Yes", use tha
 }
 ```
 
-Build one option per line of script output, labeled `slug (prefix__)`.
+Build one option per line of script output, labeled `slug (prefix__)`. With more than 4 lines (AskUserQuestion takes at most 4 options), print the list and ask the user to type the slug. Accept only a slug on the list; when the user names another organization, STOP with the "No" message above.
+
+When you start the **plugin-brainstorm** agent, tell it "Publish under `<org_slug>`". It cannot ask, because a subagent has no AskUserQuestion. If it returns saying no publishing organization was passed, run this gate and start it again with the slug and the approved spec.
 
 #### Requirements steps
 

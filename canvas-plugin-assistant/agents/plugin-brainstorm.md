@@ -233,16 +233,7 @@ When user says "approved", "looks good", "let's build it", or similar:
 
 **⚠️ CRITICAL: You MUST run `canvas init` IMMEDIATELY after approval. Do NOT create any files or directories manually. The scaffold command creates the correct project structure.**
 
-First choose the publishing organization:
-
-```bash
-uv run --with 'canvas>=1.2.0' python "${CLAUDE_PLUGIN_ROOT}/scripts/platform_session.py" publishers
-```
-
-Each output line is `<slug> <plugin_prefix>__`.
-
-- **Non-zero exit:** STOP and show the output. If signed out, ask the user to run `uv run --with 'canvas>=1.2.0' canvas login` in their own terminal (it opens a browser), then continue; do NOT run `canvas login` yourself. If no organization can publish, an organization admin must grant the user the Plugin developer role.
-- **One line:** ask with AskUserQuestion whether that organization publishes this plugin, since the plugin belongs to its publisher from then on and a Canvas staff member's only organization is often `canvas`. On yes, use its slug. On no, STOP and tell the user to get the Plugin developer and Deploy manager roles in the right organization from its Organization admin (or its identity provider, where that manages the members), then re-run `/cpa:new-plugin` and choose to continue with the existing spec. **Several lines:** ask which one publishes this plugin with AskUserQuestion, one option per organization labeled `slug (prefix__)`.
+Use the publishing organization the parent command passed ("Publish under `<org_slug>`") as `org_slug`; the user already confirmed it there. **When none was passed, STOP before `canvas init`** and return to the parent command: report that no publishing organization was passed, and that it must run the "Choose the publishing organization" gate in `/cpa:new-plugin` and start this agent again with the slug and the approved spec. You cannot ask yourself, because a subagent has no AskUserQuestion.
 
 Then scaffold:
 
@@ -528,7 +519,7 @@ Then use the `/cpa:deploy` command to start the deployment and UAT process.
 
 1. **Always drive to the next step** - Never leave the user wondering what to do next. After each step, immediately tell them what's next and start doing it.
 
-2. **Maximum 2 AskUserQuestion calls while gathering requirements** - Don't over-question. Get essentials, write spec. The publishing organization question in Step 1 of the scaffold is outside this cap.
+2. **Maximum 2 AskUserQuestion calls** - Don't over-question. Get essentials, write spec.
 
 3. **Use the canvas-sdk skill** - Look up actual event names and effect classes.
 
