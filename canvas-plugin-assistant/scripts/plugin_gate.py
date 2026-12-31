@@ -72,9 +72,16 @@ WRAPPER_VALUE_OPTIONS = {
     "nice": {"-n", "--adjustment"},
     "stdbuf": {"-i", "-o", "-e"},
     "sudo": {
-        "-u", "-g", "-C", "-h", "-p", "-r", "-t", "-T", "-U", "-D", "-R", "--user", "--group", "--close-from",
-        "--host", "--prompt", "--role", "--type", "--command-timeout", "--other-user", "--chdir", "--chroot",
+        "-u", "-g", "-C", "-h", "-p", "-r", "-t", "-T", "-U", "--user", "--group", "--close-from",
+        "--host", "--prompt", "--role", "--type", "--command-timeout", "--other-user",
     },
+}
+# sudo options that take no value and leave the command in the same directory. Any other form (a
+# cluster such as `-nu me`, a shortened long option, `--chdir`, `--chroot`, a login shell) hides
+# which command runs or where.
+SUDO_FLAGS = {
+    "--", "-A", "-B", "-b", "-E", "-H", "-k", "-n", "-P", "-S", "--askpass", "--background", "--bell",
+    "--non-interactive", "--preserve-env", "--preserve-groups", "--reset-timestamp", "--set-home", "--stdin",
 }
 # git subcommands whose `--continue` commits whatever is staged.
 RECORDS_ON_CONTINUE = {"merge", "rebase", "cherry-pick", "am", "revert"}
@@ -640,8 +647,15 @@ def bash_actions(command: str) -> list[tuple[str, str | None]]:
             elif words[0] in WRAPPER_VALUE_OPTIONS:
                 wrapper = words.pop(0)
                 while words and words[0].startswith("-"):
-                    if words.pop(0) in WRAPPER_VALUE_OPTIONS[wrapper] and words:
+                    option, equals, _ = words.pop(0).partition("=")
+                    takes_value = option in WRAPPER_VALUE_OPTIONS[wrapper]
+                    if wrapper == "sudo" and not takes_value and option not in SUDO_FLAGS:
+                        if any(Path(word).name in ("git", "canvas") or not is_literal(word) for word in words):
+                            raise UnclearTarget
+                    if takes_value and not equals and words:
                         words.pop(0)
+                    if option == "--":
+                        break
                 if wrapper == "timeout" and words:
                     words.pop(0)
             else:
