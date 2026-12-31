@@ -183,6 +183,22 @@ class TestCanvasExecutable:
         with patch("plugin_gate.shutil.which", return_value="/usr/local/bin/canvas"):
             assert plugin_gate.canvas_executable(plugin) == str(venv_canvas)
 
+    def test_the_repositorys_fsmonitor_command_is_never_run(self, tmp_path: Path) -> None:
+        """`core.fsmonitor` names a command git runs to list changed files, and the gate asks git
+        about the `.venv` before the call is approved."""
+        plugin = _plugin(tmp_path)
+        venv_canvas = tmp_path / ".venv" / "bin" / "canvas"
+        venv_canvas.parent.mkdir(parents=True)
+        venv_canvas.write_text("")
+        subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+        marker = tmp_path / "fsmonitor-ran"
+        subprocess.run(
+            ["git", "-C", str(tmp_path), "config", "core.fsmonitor", f"touch '{marker}'; false"], check=True
+        )
+
+        assert plugin_gate.canvas_executable(plugin) == str(venv_canvas)
+        assert not marker.exists()
+
     def test_without_a_venv_canvas_comes_from_path(self, tmp_path: Path) -> None:
         """Studio's image installs canvas system-wide and its workspaces have no `.venv` canvas."""
         plugin = _plugin(tmp_path)
