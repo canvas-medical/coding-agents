@@ -2779,24 +2779,29 @@ A: Canvas has implemented fixes to prevent new duplicate coverages from being cr
 ----- END PAGE https://help.canvasmedical.com/articles/3069343680-how-do-i-resolve-patient-coverages-must-be-sequential-lab-order-errors
 
 
------ BEGIN PAGE https://help.canvasmedical.com/articles/3083912127-scribe-commands-missing-from-note-after-approval
-If content appears in the Scribe tab but is missing from your note after approval, review the note itself before completing your documentation. Generated content and content visible in the note are not always the same.
-# User's Guide
-## Check for Missing Content
-  1. Open the affected note and review the **Commands** tab.
-  2. Compare the note with the generated content in the **Scribe** tab. Identify which sections or commands are missing.
-  3. If you have already approved the Scribe content, reopen the **Scribe** tab to check for a missing-command warning.
-## Missing-Command Warning
-If Scribe detects that inserted commands are missing from the note, it displays:
-> N of M command(s) are missing from the note. Please contact support.
-The numbers indicate how many commands are missing out of the commands checked. The warning identifies missing content; it does not restore that content.
-Contact Canvas Customer Support if you see this warning or if content remains missing even without a warning. Explain which sections are missing and whether you have already entered replacement content manually. This helps avoid duplicate documentation when the note is reviewed.
-# FAQs
-**Q: Does reopening the Scribe tab restore missing commands?**  
-A: Reopening the tab checks for missing commands. It is not a recovery step. Contact Canvas Customer Support if content is missing.
-**Q: Should I report content I have already entered manually?**  
-A: Yes. Let Canvas Customer Support know what you added so it can be considered when reviewing the missing content.
------ END PAGE https://help.canvasmedical.com/articles/3083912127-scribe-commands-missing-from-note-after-approval
+----- BEGIN PAGE https://help.canvasmedical.com/articles/3095476180-how-canvas-agent-beta-channels-work
+When your team joins a Canvas agent beta, we add your beta sponsor and testers to a Slack channel for that agent. The channel is where you share feedback, ask questions and see what other beta teams are running into. The Canvas team building the agent works in the channel with you.
+For how betas work at Canvas, see [Beta Programs at Canvas](https://help.canvasmedical.com/articles/9147920639-beta-programs-at-canvas).
+## Who is in the channel
+Each beta channel includes the sponsor and testers from every customer in that beta, along with the Canvas team running it. Everyone in the channel can read everything you post.
+## Keep patient information out of the channel
+Because the channel is shared with other Canvas customers, it can never hold patient information. Please don't post any of the following:
+  - Patient names, initials or dates of birth
+  - MRNs, patient IDs or any other identifier
+  - Screenshots that show any part of a chart
+  - Visit details that could identify a patient, such as an exact date paired with a condition
+If your question is about a specific patient, use the beta help form. See How to share feedback.
+## How to share feedback
+  - **General feedback and questions:** Post in your beta channel. Start a new message for each new topic and keep your replies in that message's thread. Threads keep each piece of feedback together, which is how we make sure nothing gets lost.
+  - **Anything about a specific patient:** Send it through the [beta help form](https://canvas-medical.portal.usepylon.com/forms/agent-beta-help). Only the Canvas team sees what you send there.
+Please ask beta questions in the channel rather than in a direct message to someone at Canvas. The whole beta team sees the channel, while a direct message reaches only one person.
+## Reporting a safety or data issue
+The Plugin Beta Program Terms ask you to tell us within 24 hours about anything that looks like a safety or data issue. Post it in your beta channel so the whole beta team sees it right away. If it involves a specific patient, send those details through the [beta help form](https://canvas-medical.portal.usepylon.com/forms/agent-beta-help) instead.
+## Keep beta details confidential
+The Plugin Beta Program Terms ask every participant to keep beta details confidential. That includes what you see in the beta channel, along with other teams' feedback.
+## When the beta ends
+When an agent moves to general availability, we close its beta channel. We'll post in the channel with a closing date before that happens. After the channel closes, questions about the agent go through your own Canvas channel and our standard support process.
+----- END PAGE https://help.canvasmedical.com/articles/3095476180-how-canvas-agent-beta-channels-work
 
 
 ----- BEGIN PAGE https://help.canvasmedical.com/articles/3097826946-campaigns-populations-patients
@@ -6948,7 +6953,8 @@ There is no specific configuration to enable note filters. Note filters must be 
 
 ----- BEGIN PAGE https://help.canvasmedical.com/articles/4871607970-hie-agent-beta
 HIE Agent brings outside patient records from health information exchanges (HIEs) directly into Canvas. It compares those records against the patient's chart, highlights what's new, and helps you review and import relevant information. HIE Agent only adds records you approve.
-**HIE Agent is currently in beta.** Canvas manages installation for participating practices. To share feedback, see How to Share Feedback.
+# [Watch the HIE Agent demo](https://videos.canvasmedical.com/hie-agent-demo/video.mp4)
+**HIE Agent is currently in beta.** Canvas manages installation for participating practices. See [Beta Programs at Canvas](https://help.canvasmedical.com/articles/9147920639-beta-programs-at-canvas) for what that means for your team.
 # Before You Start
 Canvas connects your practice to health information exchanges through **Metriport**. Canvas manages the setup on your behalf, so you won't need to sign a separate vendor contract or receive an invoice from Metriport.
 To enable this connection, your organization must confirm that it:
@@ -7015,37 +7021,25 @@ Resolve a **Needs review** record| Click **Review**. The agent shows the matchin
 Change something the agent staged| Ask it to change or remove the entry, or to mark a condition resolved, a medication stopped, or an allergy removed  
 Each proposed change appears in a **Write to the chart?** card. Click **Approve** to stage it in the note, **Approve all [#]** to stage the whole group, or **Skip** to leave it out. Staged entries stay uncommitted until you commit the note. The agent never signs a note or changes an entry that's already committed.
 # What to Test During the Beta
-Your Canvas team installs HIE Agent on your test instance first, with test patients that already have outside records. Work through this list on those patients, then on real patients once HIE Agent is in production.
-  - [ ] Open HIE Agent from the apps menu and confirm the **Outside records pulled** date appears
-  - [ ] Find a record marked **In chart** and confirm the chart already has it
-  - [ ] Add one **Ready** condition with **\+ Add** , and one with **\+ Add as active**
-  - [ ] Use **Add all ready** on one section
-  - [ ] Click **Review** on a **Needs review** record and accept the agent's proposal
-  - [ ] Ask the agent to change or remove something it staged
-  - [ ] Add a lab result and find it in the patient's lab results
-  - [ ] **Skip** a record, then **Restore** it
-  - [ ] Click **Start reconciliation** and approve or skip each card
-  - [ ] Commit the note and confirm what landed in the chart
-  - [ ] Book a visit for a patient with a current address and check that records arrive
-Share feedback on each step in the shared beta Slack channel, or through the [secure form](https://canvas-medical.portal.usepylon.com/forms/agent-beta-help) if it involves patient information.
+Your Canvas team installs HIE Agent on your test instance first, with test patients that already have outside records. Work through each scenario on those patients, then on real patients once HIE Agent is in production. As you go, compare what HIE Agent shows against the patient's chart.
+What to test| What to expect  
+---|---  
+Open HIE Agent from the Apps menu.| The pane opens alongside the chart, with the **Outside records pulled** date at the top.  
+Find a record marked **In chart**.| The same item is already in the patient's chart.  
+Add one **Ready** condition with **\+ Add** , and another with **\+ Add as active**.| The first appears in your note as past medical history and the second as an active diagnosis, both uncommitted.  
+Click **Add all ready** on one section.| Every **Ready** record in that section is added to your note, uncommitted.  
+Click **Review** on a **Needs review** record and accept the agent's proposal.| The agent shows the matching codes and waits for your choice. After you accept, the entry is staged in your note.  
+Ask the agent to change or remove something it staged.| A **Write to the chart?** card shows the change. After you click **Approve** , the staged entry is updated or removed.  
+Add a lab result.| The result is filed directly in the patient's lab results.  
+**Skip** a record, then **Restore** it.| The record moves under **Skipped** at the bottom of its section, then returns to the review list.  
+Click **Start reconciliation**.| The agent works through the records and shows a **Write to the chart?** card for each change. Click **Approve** or **Skip** on each one.  
+Commit the note.| The entries you added are now in the patient's chart.  
+Book a visit for a patient with a current address.| After a few minutes, the **Outside records pulled** date updates when you reopen HIE Agent.  
+Share feedback as you go. See [How to share feedback](https://help.canvasmedical.com/articles/3095476180-how-canvas-agent-beta-channels-work#how-to-share-feedback).
 # Pricing During the Beta
 **HIE Agent is free during the beta.** You can view your usage on the **Usage & Billing** page in Canvas Platform. Tentative post-beta pricing is available in the [Plugin Catalog](https://platform.canvasmedical.com/).
-### How usage is calculated
-HIE Agent counts one chart reconciliation per patient, per day, when a clinician adds or updates at least one item from the patient's outside records.
-Activity| Counts toward usage?  
----|---  
-Opening HIE Agent| No  
-Clicking **Start reconciliation**|  No  
-Asking the agent questions| No  
-Adding or updating an outside record| Yes  
-Adding multiple records for the same patient on the same day| Yes; one reconciliation  
-Adding an item and then removing it| Yes  
 # How to Share Feedback
-Your feedback helps us improve HIE Agent throughout the beta.
-**For general feedback and questions**  
-Post in the shared HIE Agent beta Slack channel. Other practices participating in the beta also have access to this channel.
-**For feedback involving patient information**  
-Submit your feedback through the [secure form](https://canvas-medical.portal.usepylon.com/forms/agent-beta-help), also linked in the Slack channel. Never share patient information in the shared Slack Channel.
+Post in **#beta-canvas-hie-agent** , our shared beta Slack channel. For what to post where, including anything about a specific patient, see [How to share feedback](https://help.canvasmedical.com/articles/3095476180-how-canvas-agent-beta-channels-work#how-to-share-feedback).
 # Frequently Asked Questions
 ### Why does HIE Agent say "No outside records pulled yet"?
   1. Confirm the patient has a current address on file.
@@ -7715,6 +7709,101 @@ Your organization manages users through SCIM.| If your organization provisions u
 You can't invite users or change roles.| Only users with the **Organization Admin** role can manage access. Contact your Organization Admin for assistance.  
 ### Next: Studio Admin Guide
 ----- END PAGE https://help.canvasmedical.com/articles/5083682641-adding-studio-users
+
+
+----- BEGIN PAGE https://help.canvasmedical.com/articles/5086616207-hyperscribe-beta
+Hyperscribe listens to your visit and drafts the note for you. It turns the conversation into a transcript, fills the commands already in your note, and suggests new ones with the evidence it heard. You review every suggestion and decide what goes into the note.
+**Hyperscribe is currently in beta.** Canvas manages installation for participating practices. See [Beta Programs at Canvas](https://help.canvasmedical.com/articles/9147920639-beta-programs-at-canvas) for what that means for your team.
+# What Hyperscribe Can Do
+Feature| What it does  
+---|---  
+**Show your day**|  Lists today's visits with a status for each one, so you can see what's ready to record and what's waiting for review.  
+**Record a visit**|  Records an in-person visit, or a telehealth visit along with the call's audio.  
+**Show a live transcript**|  Displays the transcript as the visit happens.  
+**Fill your note**|  Fills commands already in your note, such as the history of present illness from your template, and suggests new ones.  
+**Suggest commands**|  Suggests chart entries grouped by History, Exam, Assessment & Plan, and Other, each with the evidence it heard.  
+**Work from a provider's day**|  Lets staff who support a provider open that provider's day.  
+# Before You Start
+Canvas installs Hyperscribe on your test instance first. Your administrator then sets it up for your team in **Hyperscribe v2 Admin** , which opens from the provider menu (triple line menu).
+Tab| What your administrator sets  
+---|---  
+**Engine**|  Which engine transcribes visits, and how the Hyperscribe panel looks and behaves. Only your instance administrator sees this tab.  
+**Permissions**|  Which note types offer Hyperscribe, who can use it, which note types stay private to their provider, who else can change settings, and whether providers can override the note instructions.  
+**Note style**|  The instructions Hyperscribe writes each part of the note with, for everyone or for one type of visit.  
+**Agents**|  Extra instructions for the agents that suggest chart entries from each visit.  
+Only your instance administrator and the staff they name can see and change these settings. Everyone else who opens Hyperscribe v2 Admin sees a short note and the link to the training.
+### Practice with the training
+In Hyperscribe v2 Admin, select **Open the training**. It's at the bottom of the first tab you see, or on its own if you don't manage settings. It opens a guided practice visit that runs the real Hyperscribe panel on a scripted patient, with no patient data. We recommend every provider complete it before their first recorded visit.
+# How to Use Hyperscribe
+### 1\. Open the Hyperscribe panel
+The Hyperscribe panel sits on the right side of Canvas. Open it from its rail. It shows your day, and it stays with you as you move between charts. Use **Previous day** , **Next day** , or **Go to date** to see another day, and choose whether to show signed visits and cancelled or no-show visits.
+### 2\. Open the visit
+Select a patient's name to go to their chart. When you expand today's note for that visit, the panel opens the visit for you.
+### 3\. Add visit context (optional)
+Add any context you want Hyperscribe to write the note with before you record.
+### 4\. Include call audio for a telehealth visit (optional)
+When you take a telehealth visit on headphones, your microphone can't hear the patient. If the visit runs in a Chrome tab, select **Include call audio** , pick the call's tab, and tick **Share tab audio** so Hyperscribe hears both sides. If you haven't started recording yet, the button reads **Record with call audio** and starts recording in the same click. Test this with your telehealth setup in your test instance before relying on it.
+### 5\. Record
+Select **Record**. The transcript appears as the visit goes, and you can pause and resume at any time. If you go to another patient's chart while recording, the panel shows **Patient mismatch** and keeps recording. Select **Open chart** in the panel header to return to the visit's chart, or **Follow chart** on the banner to switch the panel to the chart you're on.
+### 6\. Finish
+Select **Finish** when the visit is over. Finishing is final, so pause instead if you might continue the visit.
+### 7\. Review the draft
+Hyperscribe fills your note's existing commands and suggests new ones. Review them as described below, then commit your note as you normally would.
+# Working with Suggestions
+Action| What happens  
+---|---  
+**Update**|  Fills a command already in your note, such as the history of present illness from your template, with the drafted text. You can edit the wording first.  
+**Add to note**|  Adds a suggested command to your note, uncommitted, for you to review and commit.  
+**Undo**|  Removes a command you just added, as long as you haven't committed it. Undo isn't offered on a suggestion that updated a command already in your note.  
+**Dismiss**|  Moves a suggestion to the **Dismissed** section.  
+**Restore**|  Brings a dismissed suggestion back.  
+**Add all** or **Add selected**|  Adds every remaining suggestion, or only the ones you select. The buttons show how many, for example **Add all 5**.  
+**Dismiss all**|  Moves every remaining suggestion to **Dismissed**.  
+**Hyperscribe never signs or commits your note.** Commands it adds stay uncommitted until you commit them.
+### What you see on a suggestion
+  - **Evidence:** When a suggestion comes from something said in the visit, the card quotes it. Select the quote to jump to that moment in the transcript.
+  - **updates a command on the note:** The suggestion fills a command your note already has, so **Update** replaces that command's wording.
+  - **already on chart:** The patient's chart already holds something similar. Check it before adding a duplicate.
+  - **Prescription warnings:** A suggested prescription shows drug interaction and drug allergy warnings found against the patient's charted medications and allergies, with their severity.
+  - **Problems:** Assessment & Plan suggestions are grouped under each problem.
+### Send feedback from the panel
+Select **Send feedback** in the panel header to tell the Hyperscribe team what is working, what isn't, and what you would change, without leaving Canvas.
+### Working from another provider's day
+Staff who don't have a schedule of their own, such as medical assistants, can open a provider's day. When Hyperscribe asks **Whose day?** , select the provider you're working with.
+# What to Test During the Beta
+Start with test patients in your test instance. As you work through each scenario, compare what Hyperscribe drafts against what was said in the visit.
+What to test| What to expect  
+---|---  
+Complete the training in Hyperscribe v2 Admin.| Each lesson completes as you do the step it describes.  
+Open the panel and read your day.| Each visit shows a status and the one action it offers. Visits with no note, or a note type Hyperscribe is turned off for, offer nothing.  
+Record an in-person visit, then select **Finish**.| A live transcript during the visit, then a drafted note with suggestions.  
+Record a telehealth visit on headphones with **Include call audio**.| The transcript includes both you and the patient.  
+Go to another patient's chart while recording.| The panel shows **Patient mismatch** and keeps recording. **Open chart** returns you to the visit.  
+Edit the drafted history of present illness, then select **Update**.| Your edited text replaces that section of the note.  
+Select **Add to note** on a suggested command, then **Undo**.| The command appears in your note uncommitted, then is removed.  
+**Dismiss** a suggestion.| The suggestion moves to the **Dismissed** section.  
+Select **Add all** , then commit the note.| Every remaining suggestion is added uncommitted. After you commit, it's in the patient's chart.  
+Sign in as staff without a schedule of their own, such as a medical assistant.| Hyperscribe asks **Whose day?** so you can open the provider's day.  
+We're particularly interested in drafts and suggestions that:
+  - Include something that wasn't said in the visit.
+  - Miss something important that was said.
+  - Land in the wrong section of the note.
+# How to Share Feedback
+Post in **#beta-canvas-hyperscribe-v2** , our shared beta Slack channel. For what to post where, including anything about a specific patient, see [How to share feedback](https://help.canvasmedical.com/articles/3095476180-how-canvas-agent-beta-channels-work#how-to-share-feedback).
+# Frequently Asked Questions
+### Does Hyperscribe change the chart automatically?
+No. Nothing reaches your note until you select **Update** , **Add to note** , **Add all** , or **Add selected** , and added commands stay uncommitted until you commit the note.
+### Can I add to a recording after I select Finish?
+No. Finishing is final. Select pause instead if you might continue the visit.
+### Can I move around Canvas while recording?
+Yes. The panel keeps recording as you move. If you open another patient's chart, it shows **Patient mismatch** , and **Open chart** takes you back to the visit.
+### Can Hyperscribe record a telehealth visit?
+Yes, when the visit runs in a Chrome tab. Select **Include call audio** , pick the call's tab, and tick **Share tab audio**. If you don't tick it, Hyperscribe tells you no audio was shared.
+### Why doesn't Hyperscribe offer anything for a visit?
+The visit may have no note yet, or its note type may not offer Hyperscribe. Your administrator chooses which note types offer it on the **Permissions** tab in Hyperscribe v2 Admin.
+### Can I change how my notes are written?
+Your administrator sets the instructions for everyone on the **Note style** tab. If your administrator turns on **Allow providers to override instructions** on the **Permissions** tab, you can set your own, section by section, from the panel's preferences.
+----- END PAGE https://help.canvasmedical.com/articles/5086616207-hyperscribe-beta
 
 
 ----- BEGIN PAGE https://help.canvasmedical.com/articles/5123845479-teams
@@ -14135,7 +14224,8 @@ Restrictions do not apply to anyone| Patient permissions are not turned on for y
 
 ----- BEGIN PAGE https://help.canvasmedical.com/articles/8454524063-chart-assistant-beta
 Chart Assistant helps you find information, prepare for visits, and draft clinical documentation and patient messages directly from a patient's chart. Ask a question in plain language and get a concise answer with citations linking back to the original records. You remain in control of what gets committed to the chart or sent to a patient.
-Chart Assistant is currently in beta. Your feedback helps shape the experience before general release. To share feedback, see How to Share Feedback.
+# [Watch the Chart Assistant demo](https://videos.canvasmedical.com/chart-assistant-demo/video.mp4)
+**Chart Assistant is currently in beta.** See [Beta Programs at Canvas](https://help.canvasmedical.com/articles/9147920639-beta-programs-at-canvas) for what that means for your team.
 # What Chart Assistant Can Do
 Feature| What it does  
 ---|---  
@@ -14194,7 +14284,7 @@ We're particularly interested in responses that:
   - Contain incorrect information.
   - Are missing a supporting citation.
   - Reference the wrong record.
-Share feedback in the shared beta Slack channel, or use the [secure form](https://canvas-medical.portal.usepylon.com/forms/agent-beta-help) if it involves patient information.
+Share feedback as you go. See [How to share feedback](https://help.canvasmedical.com/articles/3095476180-how-canvas-agent-beta-channels-work#how-to-share-feedback).
 # Pricing During the Beta
 Canvas credits your Chart Assistant usage during the beta through a promo code. Your Canvas team provides the code and lets you know when the credit ends.
 ### How to claim your beta credit
@@ -14205,13 +14295,7 @@ You can view your usage and applied credits on the **Usage & Billing** page in C
 ### Pricing after the beta
 The tentative price at general release is **$0.25 per message** , regardless of how simple or complex the question is. You can also find tentative pricing on Chart Assistant's **Pricing** card in the Plugin Catalog.
 # How to Share Feedback
-Your feedback helps us improve Chart Assistant throughout the beta.
-**For feedback on individual responses**  
-Select **Helpful** or **Not helpful** directly in the chat. If you select **Not helpful** , you can include a reason.
-**For general feedback and questions**  
-Post in **#beta-canvas-chart-assistant** , our shared beta Slack channel. Other practices participating in the beta also have access to this channel.
-**For feedback involving patient information**  
-Submit your feedback through the [secure form](https://canvas-medical.portal.usepylon.com/forms/agent-beta-help). Never share patient information in the shared Slack channel.
+Post in **#beta-canvas-chart-assistant** , our shared beta Slack channel. For what to post where, including anything about a specific patient, see [How to share feedback](https://help.canvasmedical.com/articles/3095476180-how-canvas-agent-beta-channels-work#how-to-share-feedback).
 # Frequently Asked Questions
 ### Can Chart Assistant read uploaded documents?
 Yes. Chart Assistant can reference consult reports, outside records, and imaging reports already in the patient's chart. Click the citation in the response to open the original document.
@@ -14225,8 +14309,7 @@ No. After-visit summaries remain in the chat for you to review and copy. Chart A
 Your network may be blocking the external charting tool that Chart Assistant uses to display trends. When this happens, a message appears in place of the chart.
 ### How do I start a new conversation for the same patient?
 Open the actions menu next to the message box and select **New chat**.
-# Watch the Demo
-[Watch the Chart Assistant demo](https://videos.canvasmedical.com/chart-assistant-demo/video.mp4)
+# 
 ----- END PAGE https://help.canvasmedical.com/articles/8454524063-chart-assistant-beta
 
 
@@ -14998,6 +15081,40 @@ The Review of Systems command is a micro-template command in Canvas that allows 
   - Select the command again to expand view
 **NOTE:** _Once the ROS command has been committed you will see a preview of any positives documented in the ROS. You can select the If you print the note you will be able to view the full ROS that was documented._
 ----- END PAGE https://help.canvasmedical.com/articles/9046024531-command-review-of-systems
+
+
+----- BEGIN PAGE https://help.canvasmedical.com/articles/9147920639-beta-programs-at-canvas
+Canvas beta programs give your team early access to new agents and plugins before they're generally available. You'll have the opportunity to explore new capabilities in your day-to-day workflows, share feedback directly with Canvas, and help shape the final product.
+# What to Expect During a Beta
+Beta products are still in development. As you explore new features, keep the following in mind.
+**Workflow continuity** \- Organizations should maintain their existing standard operating procedures (SOPs) and workflows throughout the beta. Avoid relying exclusively on beta functionality for critical clinical or operational processes until the product becomes generally available.
+| What to expect  
+---|---  
+**Product updates**|  Features, workflows, and screens may change throughout the beta, sometimes with little notice.  
+**Product stability**|  You may encounter bugs or unexpected behavior as we continue to develop and refine the product.  
+**Beta availability**|  Canvas may modify, pause, or end a beta at any time. Participation in a beta doesn't guarantee the product will become generally available.  
+**Pricing**|  Pricing may change before general availability. Canvas will notify you before any new pricing takes effect.  
+**Clinical oversight**|  Agentic products support clinical judgment and do not replace it. Keep your existing workflows available as a fallback.  
+# How to Join a Beta
+Your organization can enroll in a beta through the [Plugin Catalog](https://platform.canvasmedical.com/) in Canvas Platform by accepting the **Plugin Beta Program Terms**.
+### Getting started
+We recommend starting with test patients in your test instance so your team can familiarize themselves with the product and explore how it fits into existing workflows.
+Beta timelines vary by product, and your Canvas team will share the anticipated timeline during the beta kickoff.
+### Leaving a beta
+Your organization can leave a beta at any time by notifying your Canvas team and uninstalling the plugin.
+# Beta Participation Expectations
+Active participation and ongoing feedback are an important part of the commitment your organization makes when joining a Canvas beta program.
+Participating organizations are expected to:
+  - **Share ongoing feedback.** Let us know what's working well, where you're encountering challenges, and what could be improved. See [How to Share Feedback](https://help.canvasmedical.com/articles/3095476180-how-canvas-agent-beta-channels-work#how-to-share-feedback).
+  - **Report potential safety or data issues within 24 hours.** Notify Canvas if you encounter anything that raises a safety or data concern. See [Reporting a Safety or Data Issue](https://help.canvasmedical.com/articles/3095476180-how-canvas-agent-beta-channels-work#reporting-a-safety-or-data-issue).
+  - **Maintain confidentiality.** Keep details about the beta program and unreleased product capabilities confidential.
+# What Happens When a Beta Ends?
+When a product moves from beta to general availability:
+  - Standard pricing takes effect.
+  - The product transitions to standard support.
+  - Canvas closes the dedicated beta Slack channel.
+# Next: [How Canvas agent beta channels work](https://help.canvasmedical.com/articles/3095476180-how-canvas-agent-beta-channels-work)
+----- END PAGE https://help.canvasmedical.com/articles/9147920639-beta-programs-at-canvas
 
 
 ----- BEGIN PAGE https://help.canvasmedical.com/articles/9213618867-navigating-studio-projects-and-chats

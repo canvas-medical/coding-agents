@@ -1318,11 +1318,6 @@
         - Assigning requests
         - Responses prepared by a plugin
 
-### Hyperscribe
-- [Troubleshoot Scribe commands missing from your note after approval](https://help.canvasmedical.com/articles/3083912127-scribe-commands-missing-from-note-after-approval)
-    - Check for Missing Content
-    - Missing-Command Warning
-
 ## Revenue & Billing
 - [Posting Ruleset](https://help.canvasmedical.com/articles/5196278579-posting-ruleset)
     - Introduction
@@ -2008,6 +2003,16 @@
         - Next:Plugin Catalog
 
 ## Beta Agents
+- [Beta Programs at Canvas](https://help.canvasmedical.com/articles/9147920639-beta-programs-at-canvas)
+        - Getting started
+        - Leaving a beta
+- [How Canvas agent beta channels work](https://help.canvasmedical.com/articles/3095476180-how-canvas-agent-beta-channels-work)
+    - Who is in the channel
+    - Keep patient information out of the channel
+    - How to share feedback
+    - Reporting a safety or data issue
+    - Keep beta details confidential
+    - When the beta ends
 - [Chart Assistant (Beta)](https://help.canvasmedical.com/articles/8454524063-chart-assistant-beta)
         - 1. Open Chart Assistant
         - 2. Ask a question or select a suggested action
@@ -2030,12 +2035,29 @@
         - 4. Review available records
         - 5. Add records and commit your note
         - 6. Skip or restore records
-        - How usage is calculated
         - Why does HIE Agent say “No outside records pulled yet”?
         - Does HIE Agent change the chart automatically?
         - Does opening HIE Agent start a new search?
         - Can I restore a record I skipped?
         - Can HIE Agent change an entry that's already committed?
+- [Hyperscribe (Beta)](https://help.canvasmedical.com/articles/5086616207-hyperscribe-beta)
+        - Practice with the training
+        - 1. Open the Hyperscribe panel
+        - 2. Open the visit
+        - 3. Add visit context (optional)
+        - 4. Include call audio for a telehealth visit (optional)
+        - 5. Record
+        - 6. Finish
+        - 7. Review the draft
+        - What you see on a suggestion
+        - Send feedback from the panel
+        - Working from another provider's day
+        - Does Hyperscribe change the chart automatically?
+        - Can I add to a recording after I select Finish?
+        - Can I move around Canvas while recording?
+        - Can Hyperscribe record a telehealth visit?
+        - Why doesn't Hyperscribe offer anything for a visit?
+        - Can I change how my notes are written?
 - [Canvas Patient Safety Scale](https://help.canvasmedical.com/articles/7194215286-canvas-patient-safety-scale)
     - Introduction
     - Scale
