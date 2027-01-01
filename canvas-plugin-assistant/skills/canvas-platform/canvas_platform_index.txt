@@ -193,13 +193,14 @@
         - Identity proofing
     - Related Articles
 - [PersonaTrust Identity Proofing](https://help.canvasmedical.com/articles/3191674897-personatrust-identity-proofing)
+    - Verify with ID.me First
     - Why You Need Identity Proofing
-    - How the Process Works
+    - How PersonaTrust Proofing Works
         - Step 1: Book a Time Slot
         - Step 2: Receive and Complete the Application
         - Step 3: Verification Phone Call
         - Step 4: Receive Your Certificate
-    - Summary of the Process
+    - Summary of the PersonaTrust Process
     - After Identity Proofing
     - Frequently Asked Questions
 - [Using the Provider Enrollment Dashboard](https://help.canvasmedical.com/articles/3654117054-using-the-provider-enrollment-dashboard)
@@ -602,6 +603,7 @@
 - [Admin | Carry Forward Questionnaire](https://help.canvasmedical.com/articles/9729293586-carry-forward-questionnaire-responses-physical-exam-review-of-systems-structured-assessment)
         - Turn on this feature for a questionnaire
         - Use this feature in charting (example)
+        - Which answer carries forward
     - Questionnaire Requirements
     - Common errors
     - FAQ
@@ -778,6 +780,7 @@
     - Managing Insurers
         - Adding a New Insurer
         - Modifying or Inactivating an Insurer
+        - Payer Addresses and Phone Numbers
         - Configuring Alternate Payers for Submissions and ERA Retrieval
         - Required Payer Address and Phone
         - Image Upload Settings
@@ -1097,10 +1100,10 @@
     - Reassigning, Sending for Signature, and History
 - [Command | Educational Material](https://help.canvasmedical.com/articles/4966226408-educational-material-command)
     - Step by Step
-        - Enable Educational Material Feature
+        - Turn the command on or off
         - Use the Educational Material command
         - Print the Educational Material command
-        - Video: Education Material Command
+        - Video: record and print an Educational Material command
 - [Ordering Labs](https://help.canvasmedical.com/articles/3065191197-placing-a-lab-order)
     - Using the Lab Order Command
     - Creating Lab Orders
@@ -1117,12 +1120,14 @@
 - [Troubleshooting Prescription Errors in Canvas Medical](https://help.canvasmedical.com/articles/4252387326-troubleshooting-prescription-errors)
     - Before you begin
     - Frequently Asked Questions
+        - What if the pharmacy cannot find a non-controlled prescription?
         - Why did my prescription fail to send?
         - Does the patient need a full address to send a prescription?
         - What does Error Code 100 mean when sending a controlled substance?
         - What does a 500 error mean?
         - Why did a controlled prescription fail with a generic 500 after opening the DrFirst signing window?
         - What does a 900 error mean?
+        - Why does Canvas say the pharmacy does not accept electronic prescriptions for controlled substances?
         - What if a controlled prescription is rejected because the pharmacy does not dispense its controlled-substance class?
         - What if the prescription is stuck in Pending?
         - Why does clicking SEND appear to fail even though a controlled prescription shows Delivered?
@@ -1849,6 +1854,15 @@
     - From the patient's profile
     - From a claim
     - Refund receipts
+    - Related articles
+- [Sending a Payment Receipt to the Patient Portal](https://help.canvasmedical.com/articles/9527629578-sending-a-payment-receipt-to-the-patient-portal)
+    - Overview
+    - Before you start
+    - Send a receipt
+        - When Send is grayed out
+    - What the patient and family members receive
+    - Change the message and notice text
+    - Permissions
     - Related articles
 
 ## Data Migration

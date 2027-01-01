@@ -598,7 +598,7 @@ Area| Portal pages| View| Full
 **Appointments**|  Appointments| Upcoming and past appointments, and joining a telehealth visit| Also book, reschedule, and cancel appointments  
 **Messaging**|  Messaging| The patient's messages with the care team| Also send messages to the care team  
 **Clinical**|  My Health, Labs, Health Records| Conditions, medications, allergies, lab results, and health records to view and download| Also generate and transmit health records, and upload records when document uploads are on  
-**Billing**|  Payments| Balance, installment plan, and statements| Also pay with a card and manage saved cards  
+**Billing**|  Payments| Balance, installment plan, statements, and receipts| Also pay with a card and manage saved cards  
 With **None** , the area's pages don't appear in the family member's menu. With **View** , the pages show the patient's information with a note that the access is view-only, and their action buttons are turned off.
 A few things the form tells you as you go:
   - **When the contact isn't your patient** , the note says their email and phone number aren't verified contact points. The first time they open the patient's records, they confirm the patient's date of birth (see Step 4).
@@ -640,7 +640,7 @@ When a family member clicks **I don't know this person** , Canvas pauses their a
 To resolve it, either correct the contact's email, phone number, or linked patient in **Contacts** , and the access moves to the corrected person, or remove the access. Either one completes the task.
 ## Notifications family members receive
 When family portal access is on, family members are told when there's something new on a patient's chart that their access lets them see:
-  - a new message from the care team (with Messaging access)
+  - a new message from the care team, including a payment receipt staff send to the portal (with Messaging access). See [Sending a Payment Receipt to the Patient Portal](https://help.canvasmedical.com/articles/9527629578-sending-a-payment-receipt-to-the-patient-portal).
   - lab results released to the patient (with Clinical access)
   - a new statement, when the portal shows statements (with Billing access)
   - an appointment reminder (with Appointments access)
@@ -774,7 +774,7 @@ Before starting enrollment, make sure these fields are complete in **Settings > 
   - **Work Address** : Complete street address, city, state, and ZIP code. Set the **Use** field to **Work** and keep the **Type** set to **Both**.
 ## Required Documents for Surescripts
 You'll need to gather these documents before submitting the provider enrollment form.
-  - **PersonaTrust Certificate** : The provider receives this via email after completing identity proofing. Save the PDF for enrollment submission.
+  - **Identity proofing** : The provider verifies their identity in Canvas with ID.me, and there's no certificate to attach. See [Verifying Your Identity with ID.me](https://help.canvasmedical.com/articles/2418476962-verifying-your-identity-with-id-me). If the provider used [PersonaTrust](https://help.canvasmedical.com/articles/3191674897-personatrust-identity-proofing) instead, attach the certificate PDF they received by email.
   - **State License** : A clear copy of at least one state medical license
   - **DEA License** : Only required for controlled substance prescribing
 ## Licensing Requirements
@@ -819,7 +819,7 @@ A: External systems like Surescripts and Health Gorilla expect pure digit string
 A: For State and DEA licenses, the first entered license will appear on external documents like prescriptions. If you want a different one to display, mark it as primary.
 ### Identity proofing
 **Q: How long does identity proofing take?**
-A: Appointments are about 30 minutes. The provider needs a government-issued ID and should have their Experian credit report handy to help answer verification questions.
+A: About five minutes with ID.me. The provider needs a driver's license, state ID, passport, or passport card, and a smartphone with a camera. See [Verifying Your Identity with ID.me](https://help.canvasmedical.com/articles/2418476962-verifying-your-identity-with-id-me).
 ## Related Articles
   - [Using the Provider Enrollment Dashboard](https://help.canvasmedical.com/articles/3654117054-using-the-provider-enrollment-dashboard)
   - [Managing Staff Profiles](https://canvas-medical.help.usepylon.com/articles/4283873790-add-a-new-staff-member)
@@ -827,7 +827,7 @@ A: Appointments are about 30 minutes. The provider needs a government-issued ID 
   - [Electronic Prescribing of Controlled Substances (EPCS) Enrollment](https://help.canvasmedical.com/articles/8630998726-electronic-prescribing-of-controlled-substances-epcs-enrollment)
   - [Lab Ordering Enrollment](https://help.canvasmedical.com/articles/1295159245-lab-ordering-enrollment)
 * * *
-**Keywords** : provider profile, staff profile, NPI, licenses, DEA number, identity proofing, PersonaTrust, prerequisites, enrollment requirements, medical license, state license
+**Keywords** : provider profile, staff profile, NPI, licenses, DEA number, identity proofing, ID.me, PersonaTrust, prerequisites, enrollment requirements, medical license, state license
 **Categories** : Provider Enrollment, Staff Management, Getting Started
 **Roles** : Practice Manager, Administrator, Clinical Staff
 ----- END PAGE https://help.canvasmedical.com/articles/1422399386-preparing-provider-profiles-for-enrollment
@@ -1732,8 +1732,7 @@ If you already have an ID.me account, you may only need to sign in and give perm
 ## Step 1: Open Identity verification
   1. In Canvas, click the **menu** icon in the top left corner.
   2. Click **Identity verification**. It opens in a new browser tab.
-![Canvas main menu with Identity verification highlighted](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F3a06975f-da32-4ef3-9631-d76b0c358b41-p01-menu.png?Expires=253370764800&Signature=GHX2rUFxO1prFGp-WvM9ecKyupBwqVe4tvi3KhdgLw0N6AsyArj09H6Uamsduf8QQ5SF37gcQXWFGBQTwtsfn~OUtR7U0dRSS9ZxSRFo3kKvXs-g6MmY67ncrRAhdhPbIItm4z-W06c94rcVu6GVobnt85Fz44g~U5PYM~5bvsaW0kDs-dsRJ3CHqRLIWvA47PC7WQHk093YKvGtV9sOu19y9vORNnOZzGZ8v11MQsJg9iqssy3wshELHQ8smshAxSqiGDJS6rJE6a5S5qQmIcRIWs7Gvip1h061xph0qKYkdc~BMa0k~2XQZ-zczxUX89hr~ctS~9sHrBWXuVKxnQ__&Key-Pair-Id=K3NV4LZ47N8M46)
-If you don't see **Identity verification** in the menu, ID.me isn't turned on for your practice yet. Ask your practice administrator.
+![Canvas main menu with Identity verification highlighted](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2Fb264aa83-1761-4fa7-87f5-eaa6b3aa7a6f-idme-01.png?Expires=253370764800&Signature=sllADRpQOqm-sG2D~kxmOPok56~1RYw641SiaKERynYNDUXX7u7Gw0MJWEBB19mbZPEjub9zoNIZ4yl5b50RWvqamVpRZC91TTTNctd~7hUj2~zeAYX2N9Uo7-AOfAUGBWidc5WPlc7RYcxFi8lI-~ZADcx8AL1laOuVrNdXJlHJQ91sEYccfmlIaUaVah8Iix4jPxoEgGGeX54u8~q1x4vupMJvxXtUgRl0P7ToWkdROiz7nYD2qMoX2gjptuzB6gRMcsvwJ4X5i7-nt1JWmcM74LLAMf~NjiSnVCKyQF7lj8pk0OqTgsMR94t~SDvQBcjmAch6foyHtk3go5-eLg__&Key-Pair-Id=K3NV4LZ47N8M46)
 ## Step 2: Start the verification
 Click **Verify with ID.me**.
 ![Verify your identity to prescribe page with the Verify with ID.me button highlighted](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F93ab8de0-97cb-4cc5-a4ea-f429f6d811ec-p02-start.png?Expires=253370764800&Signature=Kwy3mfS7yVHAkEsf8W3OeHbQGZZBHv-Lx2HzdhGryaeREyfjYPiY-ZaqV8WR3tTaBbxJziM1s52m4Qi-5Rf2It5eVYkmAxpXTjJiRkmRDtt0E3MpEF9rM8~nS7yUSufS-3O1gTSnssUpyXuSaNCwMz~mcJVETu4E5r92k0InOBluG1~ZAldzy6vkOy6cKj-tP6ZAMlJxLdF8Ehdfn8i1Uh~rARLR64TS-x6vJ~d4RdVVUW-iPfKyWX3dXvsbDF9vH1F-0JCHKZLk1N98qjD0DKoMrwEl~6shF0-qIzcLVAFBjLJKfj5hQ42~lFZAAWvdTzJBrZQYKuv682687XT6qg__&Key-Pair-Id=K3NV4LZ47N8M46)
@@ -1748,13 +1747,13 @@ Click **Verify with ID.me**.
   3. Open the link on your phone, confirm your email, and take photos of your ID.
   4. Check the details ID.me read from your ID, then click **Confirm** , or **Retake photo** if anything is wrong.
   5. Click **Open camera** and take the video selfie. Keep your computer's browser tab open while you do this; it moves on by itself when your phone is done.
-![ID.me verification method choices with license or state ID highlighted](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2Fb570b713-1fb9-4f11-81c4-0fc9b2b75bd9-p06-method.png?Expires=253370764800&Signature=P~Xn~myrVk61F3EsPZVNGVg08TzhJ2JZRYFavbOb-4PVbYpbzjxUAmWaIzVJ0znVMPs09gGPLWyfPhyd~v2Khb13SwGjzfOT48B9JtI8bFOiEhcD3xEEw~f18G9wyZXx9lCDGSOVE4KCK58b-B2GeKA8nPjLmqxcorFJha-FXRwtc4I5i3kIDmc9IhQy6frnxQqRnoQiaKtSc6NRcOgWDfau9JDpYNab2aRAxWPvW2eSWZ0hWNPFfnQrcWWXB2Mb58LwjrYtx1GVOcnkKxFa9at81bAH1WrjnnWPF2lkcnTj~0t3BbtE0z1LxMIdRlLfTW165Fqy1KmWK2bvdywarA__&Key-Pair-Id=K3NV4LZ47N8M46)![ID.me screen to enter a mobile number, with Continue highlighted](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F763a2ed7-b72d-4586-96c9-ba4dd6f586f2-p07-phone-link.png?Expires=253370764800&Signature=AS3uto072HOi-svP9U1Layu6i~EfUBVGNKvl4R7x8wFIuoykN9fPXR46al2rSYC1v1dB7~iWYqCBpbZKviiD0NU06deH~lMcOH9xvBZEndO5X9tL3tnhcvU6Duts5vK2-vomeRhtVaZvIGD-tSd0uWVpRgin-OZ7ChHgg99ogEPVN-deR~ly1Z-G15ng9RX61Ijowpq7frMk1OhaM8Ky57gWebLYOjztKpmr9n-kh~f8XoTMgRHnawiwciiNlROnycqf8v8RlFZvZARRuLOqxjS~S98CIL4zjRnCX0lbev4LNYpP7zN6RQKHrKSEp-8iAQLKB50JpayMK-ZQfidZqQ__&Key-Pair-Id=K3NV4LZ47N8M46)![Text message from ID.me with the link to continue verifying for Canvas Medical](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F15b897f6-2600-44d6-8466-ba1ee4ca9c2f-p08-sms.png?Expires=253370764800&Signature=WanuWXPPXXvi50r6Y~VwD2asP3kQeBSzOj~~76WFXSuOBbwRfJWOhY-Ws3T~CefKtZJNCa9xRG4K4-Y3FByvTSpIXgzcSlo8In-j8DGPkGQ6NmTu5Sm7r8880VdmuTd3RrUsjct5zeZPnUKG5MaJeNjtUDNSkoa4ckxPYGobb49GgswL7CQhnLIHg4CEAKmeXbYBF-k992rC9Cap3bwnzTOahjbUVfZHIh6Qt7IljTIq1ZhyDXQ5UcpFBgALSijgTbkNCnzcCYJsz2R1SUE8eDFwjvzGNiLWoowxuxVh8yc7uEXojrwi2y38~r2sFMy~02OliMGDSGD0UA1r2vGo7w__&Key-Pair-Id=K3NV4LZ47N8M46)![ID.me on a phone asking to confirm your email address](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2Fcfbb8771-d8f6-4737-9733-d13ede2b12e7-p09-phone-email.png?Expires=253370764800&Signature=OZE5mYVYCVNOj5DPEK1m2Wq23fB7oX-~F5~L7t1OMKn3jPdD3gG2ljKja2mjxhHJ1myr0YQurajWU0nwlYQi05-bbg2CxWYrJFe8JbzoJk2sbBylDs9i8HwnIwHy03RYbCqbGVXxOfH16BPXP~J6Wh0fETXXNMnN0PhzDL-bJb3jHyBHoqXwJz78rNE9bK0fTmhFPogV5omHmrjsQnjOO9BtUwYEiLvnKqmt6WdUy0W4eCLz7BWa4HFysrWf694IjilWId1ifhLAbelPJ23cBFW5aO7bzpFyOp-1BTf2RDbFyhSfY1PheE79S6SZ0b1hVhK5oCKfT0ewiQ9bNQEzRQ__&Key-Pair-Id=K3NV4LZ47N8M46)![ID.me on a phone showing Review your details with Confirm and Retake photo](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F5a23ad44-b654-4f09-9be9-7fe8228d1eeb-p10-phone-review.png?Expires=253370764800&Signature=FrUZudXjQGKGa5goRgel4Efg-7OGHvPTUioeXQDXZvzfezQg64bdj6T3xjPF6S0wCDAJ0935nEuy0lNeiUP2gY9Q7U6LVU1NVpmO9j0798wpE8~hs4QYD~jDLImyiRxki4S0no~GRgHk~Rr7jDfvyweZBeeDIpDAyPDc0-7iPYQNu1Z5XXR5x3Pojp5IbpCo2QrriRFxXU0Bab~GgP9Utfl9JFGEF~LslfJlEXEdyr2pgPgwv2avMcKVdMd2464-HWYI5xEipfZxuVLZqyVIEtKFSPBFCM8qcHpZLoIeP2WuWkARux9sa7gBp-xywzpwIGK0OmpXD4asOgsyOU0N6Q__&Key-Pair-Id=K3NV4LZ47N8M46)![ID.me on a phone asking for a video selfie, with Open camera highlighted](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F442d5d32-b372-4d40-aeef-b149975893ee-p11-phone-selfie.png?Expires=253370764800&Signature=RNlxxACO596T13qRdKnUcyon-6ihgmtEuP~tzU4i0Yw-OnO~WjpTzcLWxGiz74N~GIyZBgGI8ZZPBV8nwJgKmlsNfpkudVFlDud~soCMXI40qAB5Hw6Q2WvvcB1yhABy0x-SHJVuBXvqsEujY3EgMOeOGw3QJ-gxwX-hw0mhxLI8AToWSMlQHjxB1fF4AGYVjMC-~zItZ-Y7rdIovkHo7OESGaJKxIwRc7g1e0OInpfxfOiidFNBahOtrOHYpEhKk1S1DAiAWKv3q4HpxUWiCGvq2LZF6YB7gMaYKbHiVpBx3RKtSw5sIBE21gJRvJVNPQC0P-skgrNgxdw1w9kBQw__&Key-Pair-Id=K3NV4LZ47N8M46)
+![ID.me verification method choices with license or state ID highlighted](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2Fb570b713-1fb9-4f11-81c4-0fc9b2b75bd9-p06-method.png?Expires=253370764800&Signature=P~Xn~myrVk61F3EsPZVNGVg08TzhJ2JZRYFavbOb-4PVbYpbzjxUAmWaIzVJ0znVMPs09gGPLWyfPhyd~v2Khb13SwGjzfOT48B9JtI8bFOiEhcD3xEEw~f18G9wyZXx9lCDGSOVE4KCK58b-B2GeKA8nPjLmqxcorFJha-FXRwtc4I5i3kIDmc9IhQy6frnxQqRnoQiaKtSc6NRcOgWDfau9JDpYNab2aRAxWPvW2eSWZ0hWNPFfnQrcWWXB2Mb58LwjrYtx1GVOcnkKxFa9at81bAH1WrjnnWPF2lkcnTj~0t3BbtE0z1LxMIdRlLfTW165Fqy1KmWK2bvdywarA__&Key-Pair-Id=K3NV4LZ47N8M46)![ID.me screen to enter a mobile number, with Continue highlighted](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F763a2ed7-b72d-4586-96c9-ba4dd6f586f2-p07-phone-link.png?Expires=253370764800&Signature=AS3uto072HOi-svP9U1Layu6i~EfUBVGNKvl4R7x8wFIuoykN9fPXR46al2rSYC1v1dB7~iWYqCBpbZKviiD0NU06deH~lMcOH9xvBZEndO5X9tL3tnhcvU6Duts5vK2-vomeRhtVaZvIGD-tSd0uWVpRgin-OZ7ChHgg99ogEPVN-deR~ly1Z-G15ng9RX61Ijowpq7frMk1OhaM8Ky57gWebLYOjztKpmr9n-kh~f8XoTMgRHnawiwciiNlROnycqf8v8RlFZvZARRuLOqxjS~S98CIL4zjRnCX0lbev4LNYpP7zN6RQKHrKSEp-8iAQLKB50JpayMK-ZQfidZqQ__&Key-Pair-Id=K3NV4LZ47N8M46)![Text message from ID.me with the link to continue verifying for Canvas Medical](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F15b897f6-2600-44d6-8466-ba1ee4ca9c2f-p08-sms.png?Expires=253370764800&Signature=WanuWXPPXXvi50r6Y~VwD2asP3kQeBSzOj~~76WFXSuOBbwRfJWOhY-Ws3T~CefKtZJNCa9xRG4K4-Y3FByvTSpIXgzcSlo8In-j8DGPkGQ6NmTu5Sm7r8880VdmuTd3RrUsjct5zeZPnUKG5MaJeNjtUDNSkoa4ckxPYGobb49GgswL7CQhnLIHg4CEAKmeXbYBF-k992rC9Cap3bwnzTOahjbUVfZHIh6Qt7IljTIq1ZhyDXQ5UcpFBgALSijgTbkNCnzcCYJsz2R1SUE8eDFwjvzGNiLWoowxuxVh8yc7uEXojrwi2y38~r2sFMy~02OliMGDSGD0UA1r2vGo7w__&Key-Pair-Id=K3NV4LZ47N8M46)![ID.me on a phone asking to confirm your email address](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F42a9660b-144e-4bcc-9274-95bcc3727e3f-idme-09.png?Expires=253370764800&Signature=n-NYPbqioM~NPWRHGZl2CvYD50s72XJ1iyE6eZD-mcPY6Bjswr4NatgGWFJmLtlZUuQ-N8YsxvwXuf338fRC0tiEc~b2pKtxH1VJ-tW21CV7n9kTJAGWwgx4HXy8gmToocA8dlnqqTk7RhDhXP-Urm12ASyuiioNS5~TqRhtUXXsnGsrSpS1scSsZThYdmyF9qPGudujFMDhp4QZX73ZbeerbKKJANxfAuvv8xVkDtpesTccEHTYh3NGlYRwYlfG7ek1GistiegFElV2PwHoYkVuin-jLDbq9GNZ86xdiSpX71wJ679N2SbLU69R3uMlgwBvdT3gxgKS4aEvBUE84w__&Key-Pair-Id=K3NV4LZ47N8M46)![ID.me on a phone showing Review your details with Confirm and Retake photo](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F5a23ad44-b654-4f09-9be9-7fe8228d1eeb-p10-phone-review.png?Expires=253370764800&Signature=FrUZudXjQGKGa5goRgel4Efg-7OGHvPTUioeXQDXZvzfezQg64bdj6T3xjPF6S0wCDAJ0935nEuy0lNeiUP2gY9Q7U6LVU1NVpmO9j0798wpE8~hs4QYD~jDLImyiRxki4S0no~GRgHk~Rr7jDfvyweZBeeDIpDAyPDc0-7iPYQNu1Z5XXR5x3Pojp5IbpCo2QrriRFxXU0Bab~GgP9Utfl9JFGEF~LslfJlEXEdyr2pgPgwv2avMcKVdMd2464-HWYI5xEipfZxuVLZqyVIEtKFSPBFCM8qcHpZLoIeP2WuWkARux9sa7gBp-xywzpwIGK0OmpXD4asOgsyOU0N6Q__&Key-Pair-Id=K3NV4LZ47N8M46)![ID.me on a phone asking for a video selfie, with Open camera highlighted](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F442d5d32-b372-4d40-aeef-b149975893ee-p11-phone-selfie.png?Expires=253370764800&Signature=RNlxxACO596T13qRdKnUcyon-6ihgmtEuP~tzU4i0Yw-OnO~WjpTzcLWxGiz74N~GIyZBgGI8ZZPBV8nwJgKmlsNfpkudVFlDud~soCMXI40qAB5Hw6Q2WvvcB1yhABy0x-SHJVuBXvqsEujY3EgMOeOGw3QJ-gxwX-hw0mhxLI8AToWSMlQHjxB1fF4AGYVjMC-~zItZ-Y7rdIovkHo7OESGaJKxIwRc7g1e0OInpfxfOiidFNBahOtrOHYpEhKk1S1DAiAWKv3q4HpxUWiCGvq2LZF6YB7gMaYKbHiVpBx3RKtSw5sIBE21gJRvJVNPQC0P-skgrNgxdw1w9kBQw__&Key-Pair-Id=K3NV4LZ47N8M46)
 Back on your computer, ID.me compares your selfie to your ID. This takes a few seconds.
 ![ID.me comparing the selfie to the ID document](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F16164f14-0702-4136-83a9-82cd98cc8b1d-p12-selfie-compare.png?Expires=253370764800&Signature=LHryTh4x5ngEKP99gQeajIRn6JS5XGo-30wgnTNw~pkcnINRCqT10n6mG1JEa5pDQ6Z7F9PVSLpnNjBr94VlqgTlTKKX1DIUkXCU1pjbHaZcmdRUBGxY0fqlOtgWyNl1dZIlJrtU01W-tbAAYgwKMMGBlX8c3xyTp~EOUj6iR61BqYp-Z8WLDIVToyJNvr776fU-unAeeKa5BWDsL9EfNqdfiNNGsOfDPaqXJZPk3tc0sMujKqIvi-4lb1M5BBnRXuZ3c9W6PhrbIp~v4jDgRUYjrG4~dRZJjXlzDcDPjtmMv0q9jwbPbY6A~VHMSwQBgV8PTbICd2hckSyB7hp8EA__&Key-Pair-Id=K3NV4LZ47N8M46)
 ## Step 5: Finish the ID.me checks
   1. Enter your Social Security number twice and click **Continue**.
   2. Check that your name, date of birth, address, and phone are correct. Check the box agreeing to the Fair Credit Reporting Act check and click **Yes**. ID.me states this does not affect your credit score.
-![ID.me Social Security number entry](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F85724333-767c-4756-9c8f-386fbf8ee94b-p13-ssn.png?Expires=253370764800&Signature=ibf5a~iwLEBAfCHuVpIczgTDyzjKF4XbmnlzEEsuYB2dQJPHsrws9BhTcB7VK~55WjK-F7CDYzzGeMgRoH~36Hko0PikXd5yUxxY9k1e096ipm1ukvDq17dwTWiI4tEfXLepLkocZKIxG4ORdyn~BzPgE5ZiPJyWxj~fNk6ERIlVzPZ9fPoX9qxD4DpJf9RImk-K77CKp08CBV29NX6ElWG5yKTAi9pb81pENbtzqAJ45n6nYPx2ulr0EU2cMLhZbj6lP7KR1k4BYWuQsgQkQjKBWze~mf8Z6feWFLa7oC7DEqkQREZTU5smKRK95CYmMt0gozR2GQcob7j48FZ2ew__&Key-Pair-Id=K3NV4LZ47N8M46)![ID.me Is your information displayed correctly screen with the consent checkbox and Yes highlighted](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F121609b9-1353-4650-956d-bf2649bd87db-p14-confirm.png?Expires=253370764800&Signature=pFCTWCocF7W3sS9wVbmMqwyGiiR~tmWKDVJhi~9g~xYZiUtdwg~yco7aY~8Cg0-qebCpohD6D8KBdIIBjBUqH1b23Uw~D1jsRpxOuyrpeUMGukR0imTHyGhILKw-5K41z1E41wyMHxcoqN56SuJ4ZsUJ0z2YJBiz-bPc4D2Ysd8n5TFWKcq3aoxLNHnv8U6T29lLLVV4DiRb4uIgtwLQKsKdXPftm6Q8TeWBtEYfy1pvaHPE84a1465ncPQ-qDT6deY0B-FZGndb3YbDFPoBr9p8RQ78MuTNMDgrrLXP8M4v17C3eX2F9CESxisbn3qLaxP1vxmOrKlww5TvwEKzfQ__&Key-Pair-Id=K3NV4LZ47N8M46)
+![ID.me Social Security number entry](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F85724333-767c-4756-9c8f-386fbf8ee94b-p13-ssn.png?Expires=253370764800&Signature=ibf5a~iwLEBAfCHuVpIczgTDyzjKF4XbmnlzEEsuYB2dQJPHsrws9BhTcB7VK~55WjK-F7CDYzzGeMgRoH~36Hko0PikXd5yUxxY9k1e096ipm1ukvDq17dwTWiI4tEfXLepLkocZKIxG4ORdyn~BzPgE5ZiPJyWxj~fNk6ERIlVzPZ9fPoX9qxD4DpJf9RImk-K77CKp08CBV29NX6ElWG5yKTAi9pb81pENbtzqAJ45n6nYPx2ulr0EU2cMLhZbj6lP7KR1k4BYWuQsgQkQjKBWze~mf8Z6feWFLa7oC7DEqkQREZTU5smKRK95CYmMt0gozR2GQcob7j48FZ2ew__&Key-Pair-Id=K3NV4LZ47N8M46)![ID.me Is your information displayed correctly screen with the consent checkbox and Yes highlighted](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2Fc100893d-c85f-4960-a753-5d8d57762a03-idme-14.png?Expires=253370764800&Signature=QVLi61SNshWd8lzPwQD0T1RCg5t3xM5fccJplK9mWkDq7lGZJiOtM2pfNfDy4pec6MUiVgwjPgUJIIWKOid5p18HVHI3KxSUgQwXuMtWoDiuea6wlRtVV5sbMb83i0CaDCswqPFft8GbiIqPTtfp0QCE4tIRHxUjxxS6Eo1fMkuCSyVDgLgPG6K~h0YxP-J4tlAx1cOv5ZgyxIf2qQB8exkeLTfvXL3j2agOSU6ysrr7OJDYgjGRNtDLKbTfYVvsf~9QC~dfdXnaQdDy~henDB5G0ONxXpxW75SAOMbb5TWsIvfPzN3mNaGqp6PPS4VgutsZ1R4OwFCeYnnP42YQwQ__&Key-Pair-Id=K3NV4LZ47N8M46)
 ## Step 6: Allow ID.me to share your details with Canvas
 ID.me shows **We've verified your identity!** and lists what Canvas Medical will receive: email, first name, last name, birth date, and addresses. Click **Allow**.
 ![ID.me Authorize Canvas Medical screen with Allow highlighted](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2Ff9359716-c686-4a9c-aef1-29bca788502b-p15-allow.png?Expires=253370764800&Signature=i8p~1WJrEjuKxS2zWQdu7h~8TJObl6Z0TasxqCELn7oMZMQcU8UATmaIevpx3tkw7U~cb4x3y-nv-dg78hRHCRHVUQwa0GKp08V1LiHduAf-ow0vCJkQCZRYzr0LeCRucyF3L9jJvKxLGjxOpaINKoRmh7w~UjKqkvYe3TYZHMESUkINsvN6B7Gwsg~EWzqtC3nuomeDLzZJ5YQAb61BUZ0g29aXiEuHhS1QN3rMiDin4wi2xQfEKraROo~DQ6sgfJpTeQpvqkYdVUUOtK4um94AwmzT-Mg3wm1C8Kty5r9BWw6a66sZchENakmAGfaylVLjnk-l605XiOlGHJfKPA__&Key-Pair-Id=K3NV4LZ47N8M46)
@@ -1777,7 +1776,7 @@ If you contact Canvas support, include the **Reference** shown under Error detai
 ----- BEGIN PAGE https://help.canvasmedical.com/articles/2428914045-patients-module
 ## Introduction
 The Patient Module is a top-level view in Canvas that displays all patients in a table format. This list can be filtered by care team, so that each care team member can easily access a list of all patients they are responsible for. It can also be filtered by name and facility (if relevant).
-Each row is a patient and each column is a patient attribute (e.g. Care Team or Facility). The patient, facilities, and last seen columns can be selected to sort the list. The Patients and Campaigns Module enhancements will be replacing the Populations Module.
+Each row is a patient and each column is a patient attribute (e.g. Care Team or Facility). The patient, facility, and last seen columns can be selected to sort the list. The Patients and Campaigns Module enhancements will be replacing the Populations Module.
 Please note that Patient Module does not support filtering by protocol, if you want to use protocols to support worklists the Populations Module will be necessary.
 ## Step By Step
 ### Navigating Patients Module
@@ -1787,14 +1786,13 @@ Use the triple line menu to navigate to the **Patients** module. Here you will b
   - Care team
     - displayed as Name (Role)
   - Facility name
-You can alphabetically sort the following columns:
+You can sort the following columns:
   - Patient
-  - Facilities
+  - Facility
   - Last Seen
     - Date reflects the date of the most recent visit note (excludes notes like Chart Review).
-Use the edit button in the Protocol Column to change which Protocols are displayed. 
+The protocol column is headed by the names of the protocols it shows. Select the pencil icon in that heading to choose which protocols are displayed (up to 6).
 Selecting any of the patient's identifiers to navigate to the patient's chart 
-![mceclip0.png](https://canvas-medical.zendesk.com/guide-media/01GV6QVV7C2MCQZKBR44PAESYY)
 ----- END PAGE https://help.canvasmedical.com/articles/2428914045-patients-module
 
 
@@ -2887,16 +2885,22 @@ A: Filtering by protocol is a feature exclusive to the Populations module. Use P
 
 
 ----- BEGIN PAGE https://help.canvasmedical.com/articles/3191674897-personatrust-identity-proofing
+**Please see our new process via ID.me.** Prescribers now verify their identity in Canvas in about five minutes. See [Verifying Your Identity with ID.me](https://help.canvasmedical.com/articles/2418476962-verifying-your-identity-with-id-me).
 # PersonaTrust Identity Proofing
+## Verify with ID.me First
+ID.me is the default way for prescribers to confirm their identity before they are enrolled to send prescriptions. Prescribers verify within Canvas, from **Identity verification** in the left-hand menu, in about five minutes.
+  - Prescribers: see [Verifying Your Identity with ID.me: Step-by-Step Guide for Prescribers](/articles/2418476962).
+  - Administrators: see [Verifying Prescriber Identity with ID.me: Guide for Administrators](/articles/7242198818) to prepare staff records and follow each prescriber's status.
+PersonaTrust identity proofing is the backup. Use the steps in this article only if you can't verify with ID.me.
 ## Why You Need Identity Proofing
-Before providers can prescribe medications electronically through Canvas, they must complete PersonaTrust identity proofing. This process confirms the provider's identity and satisfies federal requirements for electronic prescribing.
-Federal law requires identity verification before providers can prescribe electronically, and Surescripts requires it for ePrescribing enrollment. PersonaTrust handles this verification through a brief application and phone call.
+Before providers can prescribe medications electronically through Canvas, they must complete identity proofing. This process confirms the provider's identity and satisfies federal requirements for electronic prescribing.
+Federal law requires identity verification before providers can prescribe electronically, and Surescripts requires it for ePrescribing enrollment. ID.me handles this verification within Canvas. As a backup, PersonaTrust handles it through a brief application and phone call.
 **Who needs to complete this:**
   - All providers enrolling for ePrescribing (non-controlled medications)
   - All providers enrolling for EPCS (controlled substances)
   - Both new providers and providers transferring from another EMR
-## How the Process Works
-The identity proofing process has two parts: a written application and a brief verification phone call.
+## How PersonaTrust Proofing Works
+PersonaTrust identity proofing has two parts: a written application and a brief verification phone call.
 ### Step 1: Book a Time Slot
   1. Go to the [PersonaTrust booking page](https://booknow.appointment-plus.com/6z6g5bgq/)
   2. Click **Book Appointment**.
@@ -2925,7 +2929,7 @@ During the call, PersonaTrust will verify your identity credentials and complete
 ### Step 4: Receive Your Certificate
 After verification is complete, PersonaTrust generates an identity proofing certificate and emails it to you. Save the PDF and share it with your practice administrator, who needs it to submit the enrollment request.
 **Note:** Signing-certificate documents are currently accessible for 48 hours. Download and save your certificate promptly.
-## Summary of the Process
+## Summary of the PersonaTrust Process
 Step| What Happens  
 ---|---  
 1\. Book an appointment| Schedule when you will receive the application (not a live call)  
@@ -3192,7 +3196,7 @@ or
 
 ----- BEGIN PAGE https://help.canvasmedical.com/articles/3387737821-how-to-find-a-receipt-for-a-patient-payment
 ## Overview
-Canvas creates a receipt for each patient payment, such as a copay or a balance payment, and for each card refund made from Canvas. Staff can open a patient's receipts from the patient's profile or from a claim, and print or save them as PDFs.
+Canvas creates a receipt for each patient payment, such as a copay or a balance payment, and for each card refund made from Canvas. Staff can open a patient's receipts from the patient's profile or from a claim, print or save them as PDFs, and send payment receipts to the patient portal.
 ## Before you start
 You need access to Revenue in Canvas. Without it, the document menu described below is grayed out. Ask an administrator on your instance if you can't open it.
 ## From the patient's profile
@@ -3204,7 +3208,7 @@ You need access to Revenue in Canvas. Without it, the document menu described be
 _Step 1: select Profile at the top of the patient's chart._
 ![Patient profile with the document icon highlighted as step 2 and Receipts in the menu highlighted as step 3](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F502b8d5a-65ff-4ff3-a188-a9767a844178-r-menu-receipts.png?Expires=253370764800&Signature=UclhRXJY~61g~5vev9GmrHDJsIX7FA3itmnJsyhkZqNctFod9MdVRYJj6IgCitFV-uSQLGNmDRO8JTrhZ9j4cVTxt9hyLAA8mlacr6sam9z9zPucnRKZivXy6wN7f07-3hj2~A7TiRT6haqK1-VwUggpat-xHUI-lYArnAGzpfw6n9X~FtUcbBPYhweHfVccDyiNo37-A8y6scvlGUNYeiejOEXF3e5zunDJHgNeFFtxTl4I9fBLjImaXEdKugNvFt3eB1hakWaHcmx1IktkXT6t9AKgPn0qmrdKIEQpeFx-AGT9vn7wE8ymMwjOuJ72UTlnN7vBDsTFeieFJOQJtw__&Key-Pair-Id=K3NV4LZ47N8M46)
 _Steps 2 and 3: select the document icon next to the patient balance, then Receipts._
-![Receipts list with Type, Amount, and Status columns, with the PDF buttons highlighted as step 4](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2Ff0580129-3472-40c2-81f7-180882f97adf-18-receipts-list.png?Expires=253370764800&Signature=bgmCrwewfH1LknIJSbb34x3gg2oU2egt0tczFpJBO8~aeuXv4a8r1ObAddjC0M0cSaJ4s4-kzi17VVaW2e8u7wcNDxmCxQCrtZ2o57vvJE4dUeUw9aw5qadgjxfqYGD7IQ21kWOXuyFndSIpB14IWnU9gwcoPY8jYAECQTJlOS43F48A3qG7L84oSzkXjklvliZSinzMjhgOEEirGNMJQ615jknmBNl7nL7egBlgMZsfXCKcjmOQ7iP5jUE40RHw0CSk~~-JuLaVtW2qTrezsqfbTPWpafjKtAqvdp93N~b-DNvU1wbu3ZQPm~v7gBU1gH7KufYh3-FWvM8HJYNm8g__&Key-Pair-Id=K3NV4LZ47N8M46)
+![Receipts list with a Patient portal column, with the PDF buttons highlighted as step 4](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F19d453ac-2b38-415c-acb8-f53ffaf5d62b-receipts-pdf.png?Expires=253370764800&Signature=H5dl8Tg4LRRigBV2o4grpHRwrJpF36gohFAGOmb6zoB2b4Hmy8mB3W1xHdq5UcwDEkbtjnql7Z-IjUb2pi19HtfWmtqx9yyAmOZV-H7yPNvpM-XHfz5OluGj5ejkJJ7xX3Viar6LON0jbhdt2Myo57kh5AIVVmLNfs96gilEwed4Km5pm0iAIWIjkEPy2P5O9NWfJM2qn8WXTp48RJBU--p4g6qxumWh3b2c8z9pajk26vY7-HW3wf2gMahbB444oz203ptBzHk47obLn-r1qlE7kcTf8XrIEeW3SILLJwKeBFBJFD95DparLUHdX9t5fXiJ6z4XDXPHNFSZOgmqhg__&Key-Pair-Id=K3NV4LZ47N8M46)
 _Step 4: select PDF on the receipt you need._
 The Receipts list shows the most recent receipts first, with these columns:
 Column| What it shows  
@@ -3216,6 +3220,7 @@ Status| For a refund: **Processing** until Stripe confirms it, **Refunded** once
 Payer| The person who paid. This can be a guarantor rather than the patient.  
 Originator| The staff member who recorded the payment or refund, the patient if they paid through the patient portal, or the plugin that made a refund.  
 PDF| Opens or prints the receipt.  
+Patient portal| **Send** sends the receipt to the patient portal. Once it's sent, shows **Sent** with the date and who sent it. See [Sending a Payment Receipt to the Patient Portal](https://help.canvasmedical.com/articles/9527629578-sending-a-payment-receipt-to-the-patient-portal).  
 ## From a claim
   1. Open the claim. From the patient's profile, select **Outstanding claims** and then the claim, or open it from a claims queue in Revenue.
   2. Select the document icon 📄.
@@ -3227,6 +3232,7 @@ _Steps 2 and 3: on the claim, select the document icon, then Receipts._
 ## Refund receipts
 A refund's receipt is titled **Refund receipt** and lists the card the money went back to, the original payment, and each claim refunded. It shows a **Processing** notice while the refund is pending, and is marked **VOID** if the refund failed. You can also open it from the refund in the claim's Activity Log with **Refund receipt**. See [Revenue | Refund a Card Payment](https://help.canvasmedical.com/articles/4323079565-refund-a-card-payment).
 ## Related articles
+  - [Sending a Payment Receipt to the Patient Portal](https://help.canvasmedical.com/articles/9527629578-sending-a-payment-receipt-to-the-patient-portal)
   - [Revenue | Refund a Card Payment](https://help.canvasmedical.com/articles/4323079565-refund-a-card-payment)
   - [Collect Patient Payments](https://help.canvasmedical.com/articles/4431910086-Collect-Patient-Payments)
   - [Claim Management](https://help.canvasmedical.com/articles/9992348572-Claim-Management)
@@ -3308,21 +3314,17 @@ All requests to schedule an appointment using the Follow Up command can be found
   - You will learn how to navigate the Recall Appointments List.
 ## Video
 ## Step by Step 
-  - Begin in the Schedule View
-  - Navigate to the filter panel in the top right
-  - Click on the triple dot menu
-  - Select `Recall appointments`
-  - Review the list of patients with pending appointment requests, columns include:
-    - **Patient:** Patient First and Last name and phone number
-    - **Appointment:** Appointment Type and Approximate Date for the requested appointment
-    - **Reason for Visit:**
-    - **Requested:** Requestor Name and Date Requested
-    - **Internal Comments:** Comments for staff visibility entered in the Follow-Up Command
+  - Click the **⋮** menu at the far top right of the page and select **Recall appointments**.
+  - Review the list of patients with pending appointment requests. Columns include:
+    - **Patient:** patient first and last name and phone number
+    - **Appointment:** appointment type and approximate date for the requested appointment
+    - **Reason for visit:** the reason entered in the Follow Up command
+    - **Requested:** requestor name and date requested
+    - **Internal comment:** comments for staff entered in the Follow Up command
   - Select the desired patient name to navigate to the patient chart
   - Locate the **Schedule an Appointment** note within the patient's chart
   - Schedule the appointment to remove it from the Recall Appointments list.
 **NOTE:** You can also remove the patient from the appointment list by deleting the appointment note.
-![Screen_Recording_2021-07-16_at_11.09.37_AM__1_.gif](https://canvas-medical.zendesk.com/guide-media/01GV6JQ0BF60VZS4AK1ZMPP6Y3)
 ----- END PAGE https://help.canvasmedical.com/articles/3484488036-appointments-recall-appointment-lists
 
 
@@ -3529,7 +3531,7 @@ A: External systems like Surescripts and Health Gorilla need your practice's act
 A: No problem—DEA numbers are only needed for EPCS. Providers can prescribe non-controlled medications without one, and you can add the DEA later when they need it.
 ### Submitting requests
 **Q: Can I submit an enrollment request before identity proofing is done?**
-A: No. You'll need a copy of the PersonaTrust certificate to submit the enrollment form. Both Surescripts and DrFirst require completed identity proofing before they'll process enrollment.
+A: No. Both Surescripts and DrFirst require completed identity proofing before they'll process enrollment. Providers verify in Canvas with ID.me, and there's no certificate to attach. See [Verifying Your Identity with ID.me](https://help.canvasmedical.com/articles/2418476962-verifying-your-identity-with-id-me). If the provider used [PersonaTrust](https://help.canvasmedical.com/articles/3191674897-personatrust-identity-proofing) instead, attach a copy of their certificate to the enrollment form.
 **Q: What if I submit the wrong enrollment type?**
 A: Reply to the enrollment ticket you just created to let Canvas Support know which enrollment types need to be completed.
 **Q: Will I be notified when enrollment is complete?**
@@ -3901,7 +3903,7 @@ No. Each event on the **Canvas (Busy)** calendar shows only the visit type and t
 
 ----- BEGIN PAGE https://help.canvasmedical.com/articles/3718661267-security-audit-trail-and-siem-export
 ## Overview
-Canvas can keep a security audit trail of sign-ins, chart access, clinical data changes, and changes to staff auth groups and individual permissions (with who made each change), and can optionally stream those events to your security information and event management system (SIEM).
+Canvas keeps a security audit trail of sign-ins, chart access, clinical data changes, and changes to staff auth groups and individual permissions (with who made each change). You can also have those events streamed to your own security information and event management system (SIEM).
 The audit trail is recorded using the Open Cybersecurity Schema Framework (OCSF). Events use opaque identifiers and do not include patient or provider names, dates of birth, or clinical values.
 ## How you can access the audit trail
 Use the **audit trail view in Canvas** to review security events without exporting them. The view is read-only. If you need a copy of audit activity, choose the option that fits what you need:
@@ -3909,7 +3911,11 @@ Use the **audit trail view in Canvas** to review security events without exporti
   - **Spreadsheet with IP addresses:** IP addresses are recorded in the separate security audit trail. If you need a recurring spreadsheet with IP addresses, contact Canvas Support to confirm whether scheduled delivery is available for your instance.
   - **Continuous feed:** Enable SIEM export through Canvas Support to have Canvas send security audit events to your HTTPS endpoint, such as Splunk HEC, Datadog intake, or a generic webhook. Canvas pushes these events to your endpoint; there is no on-demand bulk API for pulling them.
 ## Availability
-The security audit trail is off unless it has been enabled for your Canvas instance. Reach out to Canvas Support to enable it and configure your audit trail or SIEM export settings.
+Canvas records the security audit trail on every production instance and sends a copy to Canvas's internal SIEM for its own security monitoring. That internal feed is separate from SIEM export and does not send anything to your systems.
+Two parts are off until you ask for them:
+  - **Audit view:** lets the people you choose review events in Canvas.
+  - **SIEM export:** sends events to a SIEM you operate. You provide the HTTPS endpoint and authentication details.
+Contact Canvas Support to set up either one.
 ## Audit trail access in Canvas
 The customer-facing audit view is read-only. Access is controlled deliberately and requires both:
   - The audit view to be enabled for your instance.
@@ -3930,14 +3936,13 @@ Canvas supports two identifier modes for SIEM export:
 Pseudonymization is not the same as Safe Harbor de-identification.
 ## Retention and archive behavior
 Audit events remain queryable in Canvas for the configured retention period, which defaults to 90 days. After that period, events move to secure S3 archive storage and are pruned from the retained Canvas view.
-When SIEM export is enabled, Canvas only archives events that have been shipped or marked as unable to ship; unshipped backlog events are not archived before delivery handling completes.
+Canvas archives an event only after it has been delivered to, or marked as unable to ship to, each SIEM it is being sent to, including yours when SIEM export is enabled.
 ## Configurable settings
 Canvas Support can configure the following settings for your instance:
 Setting| Description  
 ---|---  
-`SECURITY_AUDIT_CAPTURE_ENABLED`| Records the audit trail once the capability is enabled for your instance. Turning it off stops recording entirely.  
 `AUDIT_RETENTION_DAYS`| How long events stay queryable in Canvas before older events are archived. Defaults to 90 days.  
-`SIEM_EXPORT_ENABLED`| Sends recorded events to your SIEM endpoint.  
+`SIEM_EXPORT_ENABLED`| Sends recorded events to your own SIEM endpoint. Off by default.  
 `SIEM_ENDPOINT_URL`| The HTTPS endpoint where Canvas posts events.  
 `SIEM_AUTH_HEADER_NAME`| The authentication header name Canvas should use when posting events.  
 `SIEM_AUTH_HEADER_VALUE`| The authentication header value Canvas should use when posting events.  
@@ -4537,7 +4542,7 @@ Internal| 🔴 **Red**
 [**Image**](https://canvas-medical.help.usepylon.com/articles/2615916315-image-command)|  ❌ | Orders imaging studies.  
 [**Order DME**](https://help.canvasmedical.com/articles/1309727008-command-order-dme)|  ❌ | Orders durable medical equipment from your formulary or as free text, then prints or faxes the signed order to a supplier.  
 [**Instruct**](https://canvas-medical.help.usepylon.com/articles/4244748724-command-instruct)|  ✅| Documents instructions given to the patient.  
-[**Educational Material**](https://canvas-medical.help.usepylon.com/articles/4966226408-educational-material-command)|  ❌ | Provides patient education using Healthwise content.  
+[**Educational Material**](https://canvas-medical.help.usepylon.com/articles/4966226408-educational-material-command)|  ❌ | Provides patient education handouts from MedlinePlus, FDB, and the CDC and NIH.  
 [**Follow Up**](https://canvas-medical.help.usepylon.com/articles/4617508394-managing-appointments#scheduling-follow-up-appointment-86)|  ❌ | Prepares and schedules a follow-up appointment for a patient.  
 [**Task**](https://canvas-medical.help.usepylon.com/articles/8460447495-task-management#creating-a-task-in-a-patient-s-chart-3)|  ✅| Assigns patient-linked tasks.  
 [**Goal Commands**](https://canvas-medical.help.usepylon.com/articles/6744190871-goals-command)|  ✅| Tracks and updates patient care goals.  
@@ -4619,7 +4624,8 @@ Keyboard navigation increases user efficiency by allowing the completion of comm
   - **SHIFT** \+ **CTRL (Windows)** or **OPTION (Mac)** \+ **L/R arrow** : One word at a time
 ## Triple Dot Menu
 Every command holds a triple dot menu to the right of the command. This opens a list of options pertaining to the command. Standard items found:
-  - **Carry Forward** : Pulls in the last recorded response. Disabled for commands intended to reference patient-specific data.
+  - **Carry Forward** : Fills the command with the patient's most recent committed command of the same type, from any note, note type, or clinician, including commands added by a plugin. Uncommitted and entered-in-error commands are skipped. Carry Forward replaces anything already typed in the command, and is available only before the command is committed. Disabled for commands intended to reference patient-specific data.
+    - Some commands use their own rules: **Questionnaire** (see [Carry Forward Questionnaire](https://help.canvasmedical.com/articles/9729293586-Admin-%7C-Carry-Forward-Questionnaire)), **Private Notes** (only your own earlier private notes), and **Assess Condition** (the last assessment of the same condition).
   - **Audit History** : Logs actions taken on the command with timestamps and user details.
     - **Uncommitted Commands:** Version history is accessible for uncommitted commands through the audit history. Users can click **Expand** and **Collapse** to navigate through various versions.
       - To restore a previous version, click **Revert** to replace the current state with the selected version.
@@ -4631,12 +4637,12 @@ Every command holds a triple dot menu to the right of the command. This opens a 
 # Configuration & Set Up
 ## Managing Command Type Settings
 Enabling or disabling specific commands ensures streamlined workflows and reduces clutter in patient charts:
-To enable Command Type Settings, the practice must contact Canvas Customer Support to activate this permission.
+If you can't open **Command type settings** , contact Canvas Support.
   - Navigate to **Settings > Practice: Command Type Settings** to configure which commands are available for note documentation.
   - Search for commands needing modification using the search bar or filters.
   - Select the checkbox next to the command(s) needing modification
   - From the **Action** dropdown, select either **Mark as active** or `Mark as inactive` and click `Go` to apply the changes
-![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1728307185017-1727722528713-AD_4nXdgvzM0q0PTW2FCPLCdlhCp25CflgYaiF5P3b0MH6gu0eczUHM3oQcJNyBpqVB-luWNzI98QzUmIVcGoqyT7r97pYDfwpN8HHFYcftBh2DfAO64iShutyj38hV3udAF_uhRNxYSBN3KLHeqbAmd9jsigvhr-08611d17-2aad-4826-b121-4812c09fff60-c258b5aa-53a9-44c6-be66-ddbe8b6d8534?Expires=253370764800&Signature=eSeco-fhQtLMUd0my90gmMZBpu9g9jaoZawIc~MlYgEfBLmc0wqeGIqcjF3nmL8go1Bjqii7EwRG6JDx~O~aAE6S0I2FTSVE~Fk2FM5IGALW~ibA8W99FzOeZIeeL~eWUhZbpbTJfyT347CDuSG1g~3JBWjYckCCYHdpS1MUxDLQ2~edsGa4tIyH3VEeB6K9IKgyJEYEeHNMHyu1VXYOkCSXy9HEZV43Zu2sFqHuWA4xthGEd3sEezNV3hv8hc8Tau0X5cdzM7vADp6rsilb~P03fCbYz01SV8s-YpU57UV~5iUgASCzHpEo6CffRKXZm5Rx40Uz6fURbNjY3Bz0AQ__&Key-Pair-Id=K3NV4LZ47N8M46)
+![Command type settings list with Mark as inactive chosen in the Action menu and one command selected](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2Ff9159211-b9b0-4a60-ba62-0b083544033f-cmd-settings.png?Expires=253370764800&Signature=oL3zUDxx6WKCBtrGD3E69NbdvQM~fFsvvKKxvjIcTsqAvGxssH0~CDesNv-pmxI1ik-yWLxo85ZCDHjIbhuVMRe0-7Hc7oddNnk9V4bndJtLQ7mIfPkmivi85m9igXUxM-SMYKYtIFXrERAuGfjNLudHvSz6rYpi40Z1-y76Kx02Ylk4XCZfC~sxxkIp8SFYElsarrxTQJkTjetB117ydq5dtBQSDWW~S3q~1iO-EYTUEacC9UHczYwv0oHfI9el7GMdm8RkSoz2DwN4BQIh0nKT4cfdO8cZMUjgS6GtyV1xZI-3o94uMAW4EYfvoKtW1vVKRiKXi3qbTDw4AEKN~w__&Key-Pair-Id=K3NV4LZ47N8M46)
 This setting applies exclusively to commands manually entered in the chart note. Users can still add commands in other parts of the application, such as the Patient Panel or Summary section.
 Automations are unaffected by [disabling command types](https://canvas-medical.help.usepylon.com/articles/4129367510-commands-introduction#managing-command-type-settings-40). If a command is needed in an automation but not independently, create the automation before disabling the command.
 # SDK Enabled Commands
@@ -4650,6 +4656,8 @@ A: The order will not be processed or sent until the command is committed.
 A: No, only **uncommitted** commands can be moved between notes.
 **Q: Why can't I find a specific command in my note?**  
 A: Check if the command is marked as inactive in **Command Type Settings**.
+**Q: Why did Carry Forward fill my HPI with text from a different kind of visit?**  
+A: Carry Forward copies the patient's most recent committed HPI, whichever note, visit type, or clinician it came from. If the patient's last HPI was written in a different kind of visit, that is the text it pulls in. Clear the text and type your own, or skip Carry Forward on that command.
 **Keywords & Metadata**
   - **Keywords** : commands, documentation, charting, clinical workflows, committing commands, chart review notes, move commands, command types, editing commands. remove commands
   - **Categories** : Documentation, Clinical Workflows, Canvas Medical Guide
@@ -4713,19 +4721,17 @@ The Immunize command is available to document the administration of a vaccine.
 **A:** The immunize command populates from vaccines in settings. 
 ## Step by Step:
 This process begins in an open note of the patient chart.
-  - Type "_immunize_ " into a blank line within the clinical note.
+  - Type "_immunize_ " on a command line in the note, such as the Assessment & Plan line.
   - Select command by pressing **Enter** on the keyboard.
-![2020-10-06_09-06-24__1_.gif](https://canvas-medical.zendesk.com/guide-media/01GV6CC28DNDF4MKJ7S148TKXX)
-  - Select the desired vaccine being administered and the payer (if available and applicable)
+  - Search for and select the vaccine being administered.
   - Advance through the remaining fields by pressing **Tab** between each field:
-    - **SIG:** instructions for taking the medications. **Field has a 75 character limit.**
+    - **Lot number** : select a lot from the list, or type one in. Selecting a lot fills in Manufacturer and Expiration Date when they are blank. **Field has a 20 character limit.**
     - **Manufacturer** : name of the manufacturer. **Field has a 100 character limit.**
-    - **Lot Number** : identification number of vaccination. **Field has a 20 character limit.**
-    - **Expiration Date** : date of the inoculation's expiration
-    - **VIS Consent** : Vaccine Information Statement consent given
-    - **Given By** : the administrator of vaccine
-![mceclip0.png](https://canvas-medical.zendesk.com/guide-media/01GV6CC02E8FFKPA4ATG18W5BT)
-  - Click **IMMUNIZE** to commit the command.
+    - **Expiration Date** : date the vaccine expires.
+    - **Sig** : administration instructions. **Field has a 75 character limit.**
+    - **Vis Consent** : turn on to record that Vaccine Information Statement consent was given. Required.
+    - **Given by** : the person who administered the vaccine. Required.
+  - Click **SIGN** to commit the command.
 # Resources
 ### [Video: Immunize Command](https://www.loom.com/share/b1d1c8d77da4474fbab505306a1cb5a5?sid=d8fca524-44e7-4cd2-af76-cff494da556f)
 ----- END PAGE https://help.canvasmedical.com/articles/4155771468-command-immunize
@@ -4765,6 +4771,17 @@ This FAQ covers the most common prescription errors in Canvas Medical and how to
 ## Before you begin
 If a prescription shows an **Error** badge, hover over the error badge next to the triple dot menu to see any detail that Canvas exposes. The UI may show only a generic **Error** badge even when Canvas has received a more specific rejection reason. If the reason is not visible, contact Canvas Support with the prescription, pharmacy, prescribing provider, and whether the prescription is controlled or non-controlled.
 ## Frequently Asked Questions
+### What if the pharmacy cannot find a non-controlled prescription?
+First confirm that the medication was prescribed and sent, then check the receiving pharmacy and transmission status.
+  1. Open the prescription in the patient chart. Confirm the medication, pharmacy location, and when it was sent. If there are multiple orders or visits, check the specific prescription the pharmacy is looking for.
+  2. Confirm the order was sent. A **Medication Statement** documents a medication but does not send a prescription to a pharmacy. Selecting **Sign** or **Print** on a prescribing command also does not send it. If the prescription was signed or printed but not sent, use **Send** from the command's triple dot menu.
+  3. Review the status badge next to the command's triple dot menu:
+     - **Accepted** means the non-controlled prescription was sent and accepted by the pharmacy. Contact that pharmacy location and ask them to check for the prescription using the medication and send date and time.
+     - **Pending** means transmission is still in progress. It usually updates almost immediately, but may take several hours.
+     - **Error** means transmission encountered an error or was rejected. Hover over the badge and follow the guidance for the error shown.
+  4. If the pharmacy still cannot locate the prescription, contact Canvas Support with the prescription, pharmacy location, send date and time, current status, and prescribing provider. Specify that it is non-controlled.
+Verify the original prescription's transmission status before sending a replacement. If the prescriber determines a replacement is needed, create a new **Prescribe** command; an already-sent command cannot be resent. Review the existing medication and coordinate with the pharmacy to avoid duplicate prescriptions.
+For prescribing steps and controlled-substance status definitions, see [Managing Medications](https://help.canvasmedical.com/articles/5128727084-managing-medication-commands).
 ### Why did my prescription fail to send?
 Prescription errors usually fall into one of these categories:
   - Missing or invalid patient information
@@ -4818,6 +4835,11 @@ Common reasons include:
   - the patient's insurance is not accepted by the pharmacy
   - the prescribing provider's ePrescribing enrollment is incomplete, inactive, or not yet recognized by the pharmacy network
 If you receive this error, hover over the **Error** badge to review any error text that Canvas exposes. The badge may show only a generic **Error** , even when Canvas has received the underlying pharmacy rejection reason. If the message says the prescriber is not known to the pharmacy network, or that the message type is not supported by the sender, confirm the prescribing provider's ePrescribing enrollment is complete and active.
+### Why does Canvas say the pharmacy does not accept electronic prescriptions for controlled substances?
+Before Canvas sends a controlled-substance prescription, it checks the pharmacy directory. If the pharmacy's entry says it doesn't accept electronic prescriptions for controlled substances, Canvas doesn't send the prescription:
+  - On **Prescribe** , **Refill** , or **Adjust Prescription** , Canvas shows "The selected pharmacy does not accept electronic prescriptions for controlled substances. This prescription was not sent. Choose another pharmacy or print the prescription." The command stays as it was.
+  - On **Approve Refill** , Canvas shows "This pharmacy does not accept electronic prescriptions for controlled substances. This approval was not sent. Delete this command, then print a new prescription or send one to another pharmacy." The refill request stays open. See [Electronic Refill Requests: Approve, Deny, and Ignore](https://help.canvasmedical.com/articles/9793839746-electronic-refill-requests-approve-deny-ignore).
+If the directory can't be reached or lists no services for the pharmacy, Canvas sends the prescription as usual.
 ### What if a controlled prescription is rejected because the pharmacy does not dispense its controlled-substance class?
 First verify the rejection reason and transmission status. For example, a rejection stating **900 - Transaction rejected: Pharmacy does not dispense class I or class II controlled substances** means that repeated sends to that pharmacy will not resolve the problem. This can occur when the medication is a Schedule II controlled substance, such as lisdexamfetamine, and the selected pharmacy does not dispense that class.
 Create a new **Prescribe** or **Refill** command and select a pharmacy that dispenses the medication's controlled-substance class. Do not recommend a replacement or cancellation until the transmission status is verified. If the rejected command did not reach a pharmacy, there may be nothing to cancel. If only a generic **Error** badge is visible, provide the prescription, pharmacy, and controlled-substance context to Canvas Support so they can investigate the rejection reason.
@@ -5782,7 +5804,7 @@ Copays can be collected for one or more claims.
     - If a guarantor is making the copayment, they can either make the payment for themselves or a linked patient. The correct claim will need to be selected from the copay dropdown.
   - Enter the copay amount in the **Copay** field
 If the copay is stored under the coverage, the copay amount will be shown as reminder text. Additionally, you can click the info button next to the copay field to view further coverage details.
-![screenshot-202502114238.jpg](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F02cde94b-5392-4428-b5cf-5862f4130e32-1739288564168-screenshot-202502114238.jpg-4d3cb3c8-ac37-465e-9e22-7e268f017682?Expires=253370764800&Signature=hjRtp9tg9yuZFFcBddKWf-jnXJXGhYcJNPz5FACSjQlJeNho0f2EgYxYDNHEh2ABDPVaeFoJa9UEh7Q9tfB4sH2ksZyssbfCjfmc3yWmS2l~0csVtbqbXlH9pgzoxvQ7eJQ2-BfsKNqQOLU3RQFbh~3vpkZSqobC7-gzH2MOSRtgDywHuvvW6zT-dhf1GUXeroY5Q4H4VE97WiTOsSr-i86X2SuJUqLkw58iuDoxR13ueyf2hHAMMfd3PRXH7bhy5uAsy8Eq7Zx2~OL-pkzqmNjqToX29WvjufGZ9Oytu3H2Mig94at-EP0t-W7ieW1EGuK8jBVP7ennIBU8PQK-8w__&Key-Pair-Id=K3NV4LZ47N8M46)
+![Copay row in the Collect payment window with a popup showing the copay for the patient's primary coverage](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F5a064f1b-48da-4db5-b837-e55c2dde98d6-copay.png?Expires=253370764800&Signature=jkHIL9I4igempJGqGQAmLsBVIw33oAH2wOYqh8H-AYGLwtnYCjwSuxvWgHU4kjJFxJSawrBcEKj7mEWN~K2Erni~9CLPc6gItGVzAfiHRW-8xB6Iz6giBInrMkBihvBQfgQEqXPWiuP2kbK2jS5Gbk0x1a1jGAH32EEGVImEKSXR~VKPZiktmP9CQ7FdtBRKyoNia5jXc84LTfSBrBegNYLIzBVupGAWXyY0xxygPXbHYt3lAD34Gui0SZfgbllUKovZ1MTEZCS5Hr7bf71Q-R53dRMRB06z~qXN-NLsR1-TH2mZ7UmAJqhAatcWjJlPDi3R5LrleT9y~X7wZ5mYzg__&Key-Pair-Id=K3NV4LZ47N8M46)
   - Add additional copays by clicking **Add New Copay**
   - Click **Pay Now** once all copays have been applied
 ## Creating a Posting from the Claims View
@@ -5811,6 +5833,8 @@ Patients can also pay via the Canvas Patient Portal, which allows them to:
   - View balances
   - Make payments using a saved credit card or a one-time use card
   - Access and review statements
+  - Open receipts for their payments, in the **Receipts** section of the **Payments** page
+Staff can also send a payment receipt to the patient's portal **Messaging** page. See [Sending a Payment Receipt to the Patient Portal](https://help.canvasmedical.com/articles/9527629578-sending-a-payment-receipt-to-the-patient-portal).
 ### Making a Payment in the Patient Portal
   - Login to the patient portal using the verified contact method
   - Click **Payments** in the left panel
@@ -5818,7 +5842,7 @@ Patients can also pay via the Canvas Patient Portal, which allows them to:
   - Click **Edit Amount** if a different amount is being paid
   - Select a saved credit card on file or enter a one-time payment method.
   - Click **Pay [Amount]** to complete the payment
-![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1739132917957-screenshot-202502092818%25402x.jpg?Expires=253370764800&Signature=I1PQujQRwnFwDoaMVmrCn1FMzhyUxtWi90PZdeWvzQBtSMH6aWtWPHyEnSv~0eWFG-jA3uo2whmmym-xMPr57HiCza330QjSNmhN6TaLoDQjnW82xlJkS9vDRN0bFs8f~hab8ZhXzQ1nW9xN8C8wNmJksx79XWUWw6iKQEjTRyMAed85XlgdAONkJx28NyY5-YEamYgia6~dB-RKjYaVe5um8c759EwM3GMO~jpC1tkuod9RChRy3JijSaODaFV8-uq6QgCXcFb1l~vnWL~1HNYbCNTM-OCbUZ3pQzUMxgCfVL7G-~Bh0FtNnBnMlFrKVS44FP9CHrdEJVtKjW-0SA__&Key-Pair-Id=K3NV4LZ47N8M46)
+![Patient portal Payments page with the balance due, Pay Now, payment methods, receipts, and statements](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F677519ea-add8-4277-824a-02516ca1ee4c-portal-pay.png?Expires=253370764800&Signature=i2QZMbrRoqVezgz7GepYZbsGlfvNRz28ZR7OJgcq-4FYQ71D9MaYHEuTrTmiflnA6zjFgJm7iAW2Z1zEWKbhDAOm4F~YTdr22FkNYmvAQc7DasqjyFgmCKruaFPFumrBSDqaclcCPQoqoOA4wOJ8iYmyKJf1aUL0tfcKxB-9DAtPPAucGLOzdxs72dJY9UbS6nU2hyfnZQGlShCZGDYwa5adJPNGTYFGYBlwoBt9TLM1XntejH7kQDJ5VWcHOJxlhBdsMGGxGP5Lc8pQkpWKIb9EdJuKG1deRo2TVEG5af9vSkJ0rf~ePRIPRDHb2-e5vD8YnHoEJyxt0QdO24mZOQ__&Key-Pair-Id=K3NV4LZ47N8M46)
 ## Saving a Stored Payment Method
 Storing credit card payment methods enables faster and easier payment collection. A stored payment method can be used by both the practice and the patient within the Canvas Patient Portal.
 If your clinic does not use Stripe connected accounts, stored payment methods are available for future transactions without restriction.
@@ -6626,7 +6650,7 @@ Section| What it controls| Learn more
 **Note Header and Appointment Configuration**  
  _11 settings_|  The telehealth button and assignee control in the note header, which Reason for Visit command becomes the header, structured Reason for Visit, double booking, default appointment duration and event type, the appointment status applied at check-in, how many appointments the schedule view fetches, full-week schedules, and how many days of upcoming appointments appear in the patient timeline.| [Event and Note Types](https://help.canvasmedical.com/articles/6785045644-appointment-event-note-types), [Managing Patient Appointments](https://help.canvasmedical.com/articles/4617508394-managing-appointments), [Structured Reason for Visit](https://help.canvasmedical.com/articles/3690739682-structured-reason-for-visit)  
 **Patient App**  
- _9 settings_|  Whether the patient portal is enabled at all, which pages appear in it (messaging, payments, labs, contact), email-only portal accounts, patient document uploads, the banner on the portal login page, and which lab and imaging orders patients can download requisitions for from a plugin's link (`PATIENT_PORTAL_REQUISITION_ORDER_STATES`: open orders only by default, or open and completed orders).| [Managing the Canvas Patient Portal](https://help.canvasmedical.com/articles/7348270931-managing-the-patient-portal)  
+ _10 settings_|  Whether the patient portal is enabled at all, which pages appear in it (messaging, payments, labs, contact), email-only portal accounts, patient document uploads, the banner on the portal login page, and which lab and imaging orders patients can download requisitions for from a plugin's link (`PATIENT_PORTAL_REQUISITION_ORDER_STATES`: open orders only by default, or open and completed orders), and more file extensions patients can attach to a portal message besides photos, PDFs, Word (.docx), Excel (.xlsx), and text (.txt) files (`PATIENT_APP_EXTRA_ATTACHMENT_EXTENSIONS`: a comma-separated list such as `csv, xls`, empty by default; staff download these files rather than opening them in the browser).| [Managing the Canvas Patient Portal](https://help.canvasmedical.com/articles/7348270931-managing-the-patient-portal)  
 **Registration**  
  _6 settings_|  Preferred patient timezone, patient consents, the metadata section on the registration page, a free-text last known location for unhoused patients, whether the Canvas Remote QR modal opens by default when adding a coverage, and whether coverages require a payer address and phone. `REQUIRE_COVERAGE_PAYER_ADDRESS_AND_PHONE` is off by default. When turned on, the coverage modal no longer offers **Not Provided / Not sure** for the payer address and phone, so staff must pick one of the payer's addresses and phones or add a new one, including when editing an existing coverage. A new address or phone is saved on the payer, so it is entered once per payer. Coverages on the self-pay (**Patient**) payer are exempt, and coverages received through integrations are still accepted without them. Turn it on if you send lab orders through Health Gorilla, which need a payer address.| [Custom Profile Fields & Patient Metadata](https://help.canvasmedical.com/articles/4551334461-patient-metadata), [Managing Consents](https://help.canvasmedical.com/articles/8144965836-manging-patient-consents), [Patient Profile](https://help.canvasmedical.com/articles/8802451810-patient-demographics), [Coverages](https://help.canvasmedical.com/articles/5877696655-patient-coverages)  
 **Reporting**  
@@ -6638,7 +6662,7 @@ Section| What it controls| Learn more
 **Stripe Configuration**  
  _3 settings_|  The API key, public key, and connected account ID Canvas uses to take patient payments through Stripe.| [Collect Patient Payments](https://help.canvasmedical.com/articles/4431910086-collect-patient-payments), [Saved Payment Methods](https://help.canvasmedical.com/articles/4603195425-feature_spotlight_saved_payment_methods)  
 ## Sections Canvas configures for you
-These 18 sections do not appear in your admin. They hold credentials for third-party integrations, endpoints and keys provisioned when your instance was built, security-sensitive configuration, and features still being validated. Canvas Support changes these on request.
+These 17 sections do not appear in your admin. They hold credentials for third-party integrations, endpoints and keys provisioned when your instance was built, security-sensitive configuration, and features still being validated. Canvas Support changes these on request.
 To request a change, [submit a support ticket](https://portal.usepylon.com/canvas-medical/forms/standard) or ask in your Canvas Slack channel. Name the setting and the value you want, and say which instance it applies to.
 Section| What it controls| Learn more  
 ---|---|---  
@@ -6658,8 +6682,6 @@ Section| What it controls| Learn more
  _7 settings_|  Your Google service account credentials, Drive and reporting spreadsheet IDs, the Google Calendar event cache, and the per-provider Google Calendar sync beta: whether providers can connect their own Google Calendar, and whether Canvas also receives push notifications from Google, so changes arrive sooner than the regular sync about every 15 minutes.| [Google Scheduled Reports](https://help.canvasmedical.com/articles/7316720617-scheduled-reports), [Connecting Your Google Calendar to Canvas](https://help.canvasmedical.com/articles/3718601633-connecting-google-calendar-to-canvas)  
 **Health Gorilla and Lab Order Configuration**  
  _8 settings_|  Whether the Health Gorilla integration is enabled and its OAuth credentials, whether all lab orders bill to the practice, whether specimen collection time appears on the lab order command, and whether Health Gorilla lab results that match no active patient are skipped. `HG_SKIP_UNMATCHED_REPORTS` is on by default: a Health Gorilla lab result comes into Canvas only when it matches an active patient by MRN, Health Gorilla ID, or name and date of birth, and other results are skipped. When turned off, results that match no active patient, such as results for an inactive patient chart or with demographics that don't match, go to Data Integration for manual matching.| [Health Gorilla Integration for Lab Ordering](https://help.canvasmedical.com/articles/6041713155-how-to-order-labs-and-integrate-with-lab-vendors-in-canvas), [Labs | Ordering in Health Gorilla](https://help.canvasmedical.com/articles/9512475619-labs-ordering-in-health-gorilla), [Processing Lab Reports and Reviewing Lab Results](https://help.canvasmedical.com/articles/1652834476-processing-lab-reports)  
-**Healthwise**  
- _2 settings_|  The credentials Canvas uses to pull Healthwise patient education content.| [Command | Educational Material](https://help.canvasmedical.com/articles/4966226408-educational-material-command)  
 **Internal Configuration**  
  _2 settings_|  The maximum length of the patient clinical caption, and `CCDA_EXPORT_MAX_CONCURRENT`, how many C-CDA exports your instance generates at once through the API (default 4). An export request over the limit gets a `429` response with a `Retry-After` header of 30 seconds, and `0` refuses every export. Reach out to Canvas Support to change it for your instance.| [Continuity of Care (CCD) and Referral Note Documents](https://help.canvasmedical.com/articles/3692514885-ccda)  
 **LOB**  
@@ -7206,50 +7228,50 @@ Check your spam folder, and wait five minutes before asking for another one. If 
 
 
 ----- BEGIN PAGE https://help.canvasmedical.com/articles/4966226408-educational-material-command
-Providing patient educational material related to medications, conditions and diseases allows providers to clearly communicate vital information to their patients at the time of care. Canvas integrates with Healthwise for patient education using the Educational Material command.
+Providing patient educational material related to medications, conditions and diseases allows providers to clearly communicate vital information to their patients at the time of care. The Educational Material command finds patient handouts from three sources:
+  - **MedlinePlus** health topics from the National Library of Medicine (NLM), for conditions, tests, and wellness topics.
+  - **FDB patient education monographs** for medications, in English.
+  - **A library of handouts from the CDC and NIH** (NHLBI, NIA, and NIDDK) on everyday topics such as measuring blood pressure, heart-healthy eating, physical activity, weight loss, and healthy living with diabetes.
 # Tips & Tricks
-  - The patient's sex must be defined in order for information to populate within the Educational Material Command.
-  - Healthwise offers some educational material in Spanish. If you set the preferred language for a patient in the registration page educational material will default to Spanish in the command.
+  - MedlinePlus topics and some library handouts are also in Spanish. If the patient's preferred language is Spanish, the command selects Spanish when the article has a Spanish version, and English otherwise. The **Language** field lists only the languages the selected article has.
   - Currently educational material can only be provided to patients via a physical print out or PDF outside of Canvas.
-  - Healthwise provides over 10,000 educational material articles that are reviewed and updated quarterly.
-    - These articles can be browsed using the following link: <https://www.healthwise.net/canvasmedical>
-      - Of note, not all content hosted on this site can be accessed via the Educational Material Command. For specific questions, please contact the Canvas Support team.
+  - The printed article names its source, such as MedlinePlus, National Library of Medicine, or First Databank patient education monograph.
+  - Canvas used Healthwise for this command before. Healthwise articles in committed commands still print: Canvas prints the copy saved when the command was committed, or the article's saved title and summary if there's no saved copy. A Healthwise article in a command that isn't committed yet can't be committed, and Canvas shows **This Healthwise article is unavailable. Choose another article.** Search for another article instead.
 ## Step by Step
-### Enable Educational Material Feature
-By default, the educational command is turned on for every customer. If you find the command is not available, an instance administrator or Canvas support can enable this feature with the following steps: 
-  - Begin in the Schedule View
-  - Locate and select the triple line menu
-  - Locate and select Settings
-  - Locate flags
-  - Select `ADD FLAG +`
-  - Complete the following fields:
-    - Name: Type **command:educationalMaterial**
-    - Everyone: Select **Yes** from the drop down menu
-  - Select Save
-**TIP** : _If the command:educationalMaterial flag is already listed but the command is not available ensure that there is a green checkmark under Everyone for the flag._
+### Turn the command on or off
+The Educational Material command is on by default. If it doesn't appear when you type it in a note, someone with access to **Command type settings** can turn it back on:
+  1. Open the main menu and select **Settings**.
+  2. Under **Practice** , select **Command type settings**.
+  3. Select the checkbox next to **Educational Material**.
+  4. In the **Action** menu, choose **Mark as active** , then select **Go**.
+A green checkmark in the **Active** column means the command is on. To turn it off, choose **Mark as inactive** instead.
+If you can't open **Command type settings** , or **Educational Material** isn't in the list, contact Canvas Support.
 ### Use the Educational Material command
-  - Ensure the command:educationalMaterial has been enabled
   - Navigate to the desired patient's chart
   - Open a note
   - Type "**Educational Material** " to populate the educational material command
   - Press Enter
-  - Search for the appropriate Healthwise article
-  - Select the appropriate language (English or Spanish)
-  - Ensure article abstract appears after selection
-  - Select **Read more** to open a new modal with the full article
-  - Select **Create** to commit the command
+  - Search for an article in the **Article** field. Type at least 3 characters to search all three sources; with 2 characters, only MedlinePlus is searched.
+  - Each result shows the article title and its source: **MedlinePlus** , **FDB drug leaflet** , **CDC** , **NHLBI** , **NIA** , or **NIDDK**. Results with a Spanish version also say **also in Spanish**.
+  - Select the language in **Language** (English or Spanish)
+  - Ensure the article summary appears after selection
+  - Select **Record** to commit the command
   - Repeat the process to enter additional educational materials
+![Educational Material command with search results for diabetes, each showing its source and whether it is also in Spanish](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2Fc54b05fa-93d0-4817-a222-5367d8092276-edu-search.png?Expires=253370764800&Signature=DUwk7qeEULEtCh2qmGWs-3Ne0oxxqkJ3hVYRTSfxksum~oFMLgB3cwFJigao625hv0HfdP85XfHDAK-BMVArvLCszAZMEe6VqtN3SmZBPh2gGIJY6wgRm2lZaDYLxXgGUpWRuxkw61GwYIbDigrpfwyldq-~Z8JQiBgtV80Zng9gepDTDFE~KYBsXdtUoTQgERwrGBeewwKokppEKwh5MB~QKScVnm0sLhpGh7WVvbqmfmV9Enq4CTtk8xNj3ATQMmOIB9SI9iBSvA1JjRbv1PE4lKKrOB-9zXbo8GcSYBZUj0A2LyVYGSlW0vS8xTXh7X5whsYvdsSbCtUZmUdYlA__&Key-Pair-Id=K3NV4LZ47N8M46)
+ _Search results in the Article field, each with its source._
+![Educational Material command with an article selected, showing the Language field, the summary, and the Record button](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F58abcc5e-6216-4a66-a56b-417ed84e1df4-edu-language.png?Expires=253370764800&Signature=Br3fk~w7b~ntm-KgK6t~aczCcfCqMkI9mFgoOldsdwnoi-5UZ25xjEC7VSJhxn0TOMsbCe5HuFls307TJXv8743RmRQWeU6vPUi7XNF3v701K7HrVt2Rb~6HwjXBPw10Al3bUjyePXnog318lZU4cKcEgHOelAIkH-Ltyq5Hr8L5j2knE7xd5sEF01~vpAwIJHfVfwxV-hZlZTq7jS9LfLWdan9v01bZhd0rfTXaXf7SgORqUuy20nbGi~1mkcEke4RaXNC6grWvscJZyofJMlTFkaM-y9WPR9Qlm5zZ-bU6Kce1myCi7KuVIrSH1vtvq4WZ1k-XjaolEvQuZu~zpg__&Key-Pair-Id=K3NV4LZ47N8M46)
+_The selected article with its language and summary._
 ### Print the Educational Material command
   - Begin after committing an Education Material command
   - Select the triple dot menu to the right of the command
-  - Select **Print Command** to print the individual command as displayed in the UI
+  - Select **Print** to print the individual command as displayed in the UI
 Or
-  - Select **Print Article** to print the full article (seen when you select "read more")
+  - Select **Print Article** to print the full article, with its source
 Or
   - Locate and select the triple dot menu in the note header
   - Select **Print educational material** to print ALL educational materials within the note.
 # Resources
-### [Video: Education Material Command ](https://www.loom.com/share/61462e280b0b4b0c967e7302e87bb4af?sid=2c04d3a4-0a8c-4816-8ee4-8fa8127c4a80)
+### Video: record and print an Educational Material command
 ----- END PAGE https://help.canvasmedical.com/articles/4966226408-educational-material-command
 
 
@@ -7892,7 +7914,7 @@ The **Prescribe** command allows healthcare providers to issue new prescriptions
   - **SIG** : Special characters and line breaks are not supported
   - **Days Supply** : Number of days prescription should cover
   - **Quantity to Dispense** : Specify the quantity X form (tablet, capsule, box, etc)
-![2025-01-21_11-52-16.png](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1737478359067-2025-01-21_11-52-16.png?Expires=253370764800&Signature=dmklAydwbAqEsbFhqVC7yHs~5ekEKdVDzBwCUF2hO6goCwzuqa7ezvx6pRVxNNBZlqCbGJqfaSP9LtnkcaCR1TYHhRQWlHMUtbvmbCy2bhciWb954uJeu17-Ymuqyzwkv2oqOwrokXmXqKRev6-t7TgVwAGXrCJj7IGsye1cCZrKV91csJ-RSAEr0kczdiAxpj-otfXBd9kVutffmwWEWB~bt0eJRwMMzFQxvbnj1RZX0eTyEZne~hV6jNutbFDamtH9GFzsgrOun8PsayhLO8aET3qYLBGQNtAQZzn79V4sBayxpuTJtDSQ-OHK~WiucXsYZMY3lDzJRf43~cuYGA__&Key-Pair-Id=K3NV4LZ47N8M46)
+![Prescribe command with the quantity unit menu open and tablet listed](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F86e4e509-7344-4c0f-8168-5a5f37ceb6eb-med-04.png?Expires=253370764800&Signature=QuMN73ERzuHzAIIHOE8NlY2al7ZK3GxsCrFvXJN9jImmbBIjyWR9st-LjzPrCGSX7HvKw5IlaKKCnZ~3RXuonpMLUsjNKVC0~TLLgSGtqBhlXv7Bvxo6XOPglAcH2yESJzY-JB-IUBq60-I5iSnJHptrVWRZty0-AGAHe88gZw29W2CtsaIBQ7NIO7RosyvPQvxpzxdkzUFQcv3g8FvGGCzWVN69HPUoYKuuKiwRfn-rTvFvTB~xSK4eZWGEatTEVOtWm~q6ihfo-eVBk0kDjJhUB1E8KiDvdieRAllsfn6kSE67rLTzW7zLEGbAXxupGIPESdZOuBQScV~UrXD~lw__&Key-Pair-Id=K3NV4LZ47N8M46)
   - **Refills** : Number of refills authorized
     - Controlled substance restrictions based on their schedule badge
       - Schedule II controlled substance prescriptions cannot be refilled and expire after 6 months.
@@ -7918,7 +7940,7 @@ This behavior is turned off by default. To enable it for your instance, reach ou
       - Available in the dropdown when **Sign & Send** is the default
     - **Print** : Print a copy of the prescription
 If **Sign** or **Print** are used to commit the command, the prescription can still be sent from the triple dot menu. Once the command is sent, it cannot be resent — a new command will need to be created.
-![image.png](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F06605b9e-0586-49e0-b28d-f6ef6489a14c-1753258511241-image.png-10ca79b7-34e1-43ac-a770-9acaa4ebe721?Expires=253370764800&Signature=FI6Oa1nWTwy2QSdUbKO5tI8xviS-puN43rC0ef41DZZm7VUia9-OPZcfk9XC1w2DdkxqBv4Ty3KWfLYCz5EeCAiUNvszh8-G4IH4LFh4f9HkhRYavrQoIutrqTl3pFk3srvC2CV7XUUYl-xJjwD1GrUq3jeajBpaYNznhaiGk~2HZCDrpvdMdUb304ojeC8eK25o7ogNtwF~-X6Lhq~Z~pZmY8EcaIzleYD6mqtP9WCqgCD1EuKlra3S7KBK5sc0-6gfrUUhj0R1ftokALX9KOOjNTGPz22pSgPliIINLVZbUeAUcl9jNOKFrNCW2SAQrU5I7ZzRNYpwSgogCvb~eg__&Key-Pair-Id=K3NV4LZ47N8M46)
+![Triple dot menu on a prescription with Send, Audit History, and Print](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F67881906-15ce-4e74-8dbc-3d7b962c9a44-med-06.png?Expires=253370764800&Signature=pPDmN~DG7HWfq1VABcPOSO3nFflNpF7DkPwPRsLPUrZA9QDq1HgMh~XdG0tDB3lAuWAvoezWtmvEEjQ3mEV2NygeQ58Kqs8HRsR21MOkbglWceq-dMS~0KWMyuYNu~C7dUOzOr1as6wMPOJdaE~Pb~f1aS5FXpThNhaRcmzDnLH-VyMVBP1t0UC6XC9UdBPh-CSfdQ4tGIRTfkkCOoBb6o1UWRuJF-3oMW29053qcYVlMGrdzDiLWlCNsyD69qCXCQFhxW1U56Y7Ghm2a5sCD2SEeF7u6QfWg2xrUNXX-ZgubEjHegkKeM9c8~wmizC9iQTyG0e321SsL0DQxbZMYw__&Key-Pair-Id=K3NV4LZ47N8M46)
     - **Make Changes** : Correct any errors in the prescription before sending
 ![image.png](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1753257969740-image.png?Expires=253370764800&Signature=JkvywlSofxHrKX7j6yQblh7LpeMFobUIZ9YeAQJVMgCxk9QhzMstKshDl-~Svbu3yNN~ldgps0DoGEgDWXnvW0FhqyLjGG3sOeyc92UXpMfipaDqPKvo3odYtYkHS46Xr0iDJQKB9fp89tUEBMp7tMM-6ljVhbBQdd9MbaZOLchD5lsyK0UuTIhRmf8ihd0g2AUjRqOeKBQxFvb-UQ6vKC-7TTZwtQ118RyVWrzuLedy98ZbFENH3w5FJcnV6AmjAUTV~vF4-TjnssdYOcp1Y6hvWRaKlNpL-wvmCPbGRnwKzV90OMCmE0DuBuVyGBqAkEK7ZnBR1W6p6Yu50CLVmA__&Key-Pair-Id=K3NV4LZ47N8M46)
 ## Drug and Allergy Interaction Checks
@@ -7926,19 +7948,20 @@ When prescribing or documenting a medication, Canvas performs drug to drug and d
 By default Canvas shows all Drug/Drug Interaction Warnings as well as all Allergy Warnings. However, this setting can be adjusted at the organizational level in settings.
 ## EPCS + DrFirst | Prescribing a Controlled Substance
 Controlled substances are prescribed in Canvas through the DrFirst integration
+If the selected pharmacy's directory entry says it doesn't accept electronic prescriptions for controlled substances, Canvas doesn't send the prescription and asks you to choose another pharmacy or print the prescription. See [Troubleshooting Prescription Errors in Canvas Medical](https://help.canvasmedical.com/articles/4252387326-troubleshooting-prescription-errors).
 ### DrFirst Signing Screen
   - After completing the prescription in Canvas, click **Send**. The prescription status will change to **Pending**.
   - The **DrFirst Signing Screen** opens automatically. Review:
     - **Patient Information** : Name, gender, birth date, and address.
     - **Prescriber Information** : Name, DEA number, NPI, and address.
-![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1730770822857-1730738235193-1730737881343-1730416086770-1730414916420-1730414279175-1730412532619-1730411165902-1730408986738-Screenshot2024-10-31at5.09.24PM.png-66a5d64b-b01d-4da0-bc45-1153bbf292bc-33e88419-99f7-4767-b5c4-372b8f1f4f2f-56209123-ecfa-4dc5-8773-60721f8352a2-1d0eaaf6-d77c-4bcd-afc9-54449cc368c4-a25b8f09-9d2a-41c6-955c-c39e48b7082e-1cc46060-d5e7-44bf-91dc-b318dd284342-1f3cd669-88a2-4d28-af14-950d3194e3b3-328887d5-15c2-4e24-91ef-8cf2a68bc232?Expires=253370764800&Signature=II2qmIukVmnwbajmY7QQIvMtdCUY5rzaXsah6y04m~ABwqJ4WObyyGlK4gHQJOcWe~pfc4Gwfa648ZhLUK5fGN6GMSGrygT9AwfXbf6tcz0N~vmwkZkP99aA67R3N-~l8Q8maxgAMSxib71vNiuUMArYemtcM3R9bKQKlhLxd~D0o3yrobFF-VxAVWRNkr9vYFGyUEcYk5yVq-88nzrQnf1k~vFGx-dfR4UuWWHxWhDKYLxPX2P7ILxtGqUE38a7Olb5S974JjuaErNK9Gp8O45rlTC4XputZnuKL~HFbxj7FXoQyYwoHuExxqHT2Y-XTUUmBZnf9xrgrPHaSUCrKg__&Key-Pair-Id=K3NV4LZ47N8M46)
+![DrFirst signing screen with the prescription checked](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F161e100b-f5a6-4fec-8d3b-86beb55194bc-med-08.png?Expires=253370764800&Signature=nUH~CeurEq6scHn5mKw-gbGWH23WEMCI3KScNVUFzQf78XR3cxD0FB8B3hCArOI0ME8L9YHqwimbmEEqNjCFmoVBQKMypeTPW8yuUOkkBfZCnfaXqesIYGV0Pqa752kZEID48R-~h2oRPlm-JqSLZIvx28UfUbvlDJeY3P30UnZijrbSIjvae138eBBbVxEcakZORK5ey24QR-9mJ6swKUWTnbYOSgpAfz8ybDMf17KzVR3Xpcy6-uz-Xgqg4aBpsKgeHsZ9R5qUcNuIQDV8oORfeSclyRp1zFyqa5rC-dr98hTsu-wz0ZC9DMLSuosHiIX5nciVr57Gulzw~umP8A__&Key-Pair-Id=K3NV4LZ47N8M46)
   - Complete the two-factor authentication:
     - Enter the **Signing Passphrase**.
     - Provide the **One-Time Password (OTP)** generated by the prescriber's authentication device.
   - Verify prescription details and select the prescription by checking the box in the first column.
   - Click **Sign and Send** at the bottom right to finalize.
 Click this button rather than using the enter key. Pressing ENTER after adding the OTP token may cause the window to exit, leaving the prescription unsent.
-![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1730770823516-1730738235828-1730737881836-1730416087424-1730414917146-1730414279598-1730412533069-1730411166319-1730409036074-Screenshot2024-10-31at5.10.25PM.png-5b0d6c04-832f-4e1f-b174-7b62f2cf88ed-626fefe8-9b77-4cbe-be4c-0c92bb6dfd36-25b0221c-0dc6-4585-a1ff-1f35ad1e000a-17c8e35b-0a36-4328-9b64-2b2d2f2fa928-c03876bc-a486-4d0b-bfe1-0ae6196601f3-ee969f13-a9e2-4a70-99ec-9d6b60ab9c1d-d7f18525-2443-4764-b956-8dc36342d6b9-ca3e3ced-29dd-4a1f-9264-5ae4c387c5c9?Expires=253370764800&Signature=J6tBY1cvsz~2vn4EwPQUvHADORql8u3iyocWkoERoe5YEzLuPTU0RU3uCFtB3pq2n0vwLXz51hZ~MzD-TdxLGytVsAsc~wav17UB5E2UdN29ZwRm9ZP3vr5-evcWu4zA13yvLlWKZN7AubXbZhIdIcwBU6ZKfAbVExWfPf85QiuOpvp0MHRHhmOjrYhmihBNdBmVxtWHrTgtWKgjGp7~GZlnm5ls9R0H-IMTvNxXO5KM3mN-1wDZpNwIF4BFBloSI69cB76-pXdmA~Cxh5s3VpK2-cDYEMo8cy7KhrMY6V5XMDldwBU7Unsj5juCunhgdekQaD-4mwZm3dQdFzlCvg__&Key-Pair-Id=K3NV4LZ47N8M46)
+![DrFirst signing screen with the passphrase and token pin entered and Sign and Send active](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F070e9c02-6fc5-4656-8c7e-0d00ca831178-med-09.png?Expires=253370764800&Signature=eWT-U-sx1h9D-HMD0MmbjSh7qGONWNI5DprtZTA5wFaRDV7n6255ZM6MKHYW4IN~Plzzop1J9CsNWbdFiPFZKoH47EF2hKcvvWKdtc~NMUEpLj68tef2miM5d0Gl~6q1MzI6OblmRmr8y-Sm4rtB~lpu4JVuG1~iYXhsTZ28aZsOZN6WVUyL3e8G1qsq26RGrS1y~5GB8fyEvGrI4z3wcj0Kl~213EVObC3MWtPbvtD8YM5Otcpicwc74Vx1VmILdwOyELQ4qQ-XdRjFCQCbiU6rwv57c2n-jmHFT0T6ZMGqIFxTrlQc4HjNMqEeaz49uT2~SP~oCMlk3n7LqTERrg__&Key-Pair-Id=K3NV4LZ47N8M46)
 If several scheduled medications are being submitted in the same note, a new validation window will show for each medication.
 **Important:** When you click **Sign & Send**, the prescription status immediately changes to **Pending** and the DrFirst signing window opens. If you exit the DrFirst window without completing the passphrase and OTP signing process, the prescription will remain in **Pending** status but cannot be transmitted or resent. You must create a new command to prescribe the medication.
 # Ordering DMEs
@@ -7976,7 +7999,7 @@ This command provides the ability to easily issue a prescription refill for any 
       - Available in the dropdown when **Sign & Send** is the default
     - **Print** : Print a copy of the prescription
 If **Sign** or **Print** are used to commit the command, the prescription can still be sent from the triple dot menu. Once the command is sent, it cannot be resent — a new command will need to be created.
-![image.png](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F06605b9e-0586-49e0-b28d-f6ef6489a14c-1753258511241-image.png-10ca79b7-34e1-43ac-a770-9acaa4ebe721?Expires=253370764800&Signature=FI6Oa1nWTwy2QSdUbKO5tI8xviS-puN43rC0ef41DZZm7VUia9-OPZcfk9XC1w2DdkxqBv4Ty3KWfLYCz5EeCAiUNvszh8-G4IH4LFh4f9HkhRYavrQoIutrqTl3pFk3srvC2CV7XUUYl-xJjwD1GrUq3jeajBpaYNznhaiGk~2HZCDrpvdMdUb304ojeC8eK25o7ogNtwF~-X6Lhq~Z~pZmY8EcaIzleYD6mqtP9WCqgCD1EuKlra3S7KBK5sc0-6gfrUUhj0R1ftokALX9KOOjNTGPz22pSgPliIINLVZbUeAUcl9jNOKFrNCW2SAQrU5I7ZzRNYpwSgogCvb~eg__&Key-Pair-Id=K3NV4LZ47N8M46)
+![Triple dot menu on a refill with Send, Audit History, and Print](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F294532cf-1131-46a7-beda-3ffa6b7545dd-med-12.png?Expires=253370764800&Signature=k-61OEjJCJrFFWuS5Z0fWtYyXFU8UmT9n2POaihrZBAevR8XKpDElP7TeeLgKZDiTJXPVaCA4GLkpx9r5HfxoAczK5L3V8ZqRvzbj6salCrF-wFqVzdc00~GZnrxZMj~OsTyJ09vPAMcEtdp5DKr8C3LWsfKSb1r8ot8NIIp8wnhn5JKDwd3KVA0rc5mpAA7ui6P2Y5-hNJLY0GNoA0z2lMdhu-CMvFUY-FcE4q7Ar-mWUkdgbM5ExzbqS8L8fVdnzjGE9qYKvbyxbIfj3JuRYnbmu-3nN0aThnJcix2GCEHyuP6Ev1csJ6hap6hRm2DL~CJyjEH8fT1~0No0MInkg__&Key-Pair-Id=K3NV4LZ47N8M46)
     - **Make Changes** : Correct any errors in the prescription before sending
 **Important:** When you click **Sign & Send** for controlled substances, the prescription status immediately changes to **Pending** and opens the DrFirst signing window. If you exit DrFirst without completing the signing process, the prescription remains **Pending** but cannot be resent – you must create a new **Refill** command.
 ## Electronic Medication Refill
@@ -8003,7 +8026,7 @@ The Adjust Prescription command allows the user to adjust existing medications
       - Available in the dropdown when **Sign & Send** is the default
     - **Print** : Print a copy of the prescription
 If **Sign** or **Print** are used to commit the command, the prescription can still be sent from the triple dot menu. Once the command is sent, it cannot be resent — a new command will need to be created.
-![image.png](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F111bd1d2-4814-4dcc-bd76-70fe3fb66c61-1753258511241-image.png-97fe47c2-b1ae-40d4-99ed-ec39853d8c83?Expires=253370764800&Signature=t5sGeOwsgPrShVfe1WoXk~4tLOlCrp~iu1t5UttiSS0ggUt5cqsqqbDyHYvrotWaU5uxVr71HFC6hqH6NNp2FuAKCP32JF5uOqTPXHGGBTO~DddjNTYlrg3WKMg5dmcTSuD7ysWbJhG8C8XEYyIizUwhm4J~ptH5-99qBly~kHQujAIRSpelClb~Mhw5sOSCWnbC6gcrWOb5oArQrDf6Swzvx-pIVepwd4emkdkmzl54ghyG2PjKOlg5TbJ0viGddTKTH1ZAjKhwOr1INOiF4fLsxdCX6SsFDD87FgYC9r97hl5qKW8rq7pZwKnJQkYyfR78295KRurVF7v81JxObw__&Key-Pair-Id=K3NV4LZ47N8M46)
+![Triple dot menu on an adjusted prescription with Send, Audit History, and Print](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F9c49dd3c-729d-461d-9a19-afc27989630d-med-15.png?Expires=253370764800&Signature=G4XoLghl7XxvIzdCaIUy7JYhbqBdsZzoiuM0nBhcM9UaWxBcvpaVmjUvHXZrJbE84ZcEJUgsJXJTdto9UgnT-cecHoEdyt46Dtt~V6oGx7pKnn4SIHuboBpN01mgBjoF8t4rHebNcnit1zplANyjNJb6BEJp-d5VDcmYwqYMAQMQg90Gb302-2KjqQ08zKdSCeya5WyX0SrfkKfRU8lWGJPQJFWBkxo2NLEaWoT1qJZX-TQ5Yb51IPDTWc54PQpXxIbYkzltvLv06njCk-RsvD7BYyyBi7p9MHTUbFmTYLyh53hkcIcNuJjFsknV533jxMRh~0EJMVb~urcLc5OSxQ__&Key-Pair-Id=K3NV4LZ47N8M46)
     - **Make Changes** : Correct any errors in the prescription before sending
 **Important:** When you click **Sign & Send** for controlled substances, the prescription status immediately changes to **Pending** and opens the DrFirst signing window. If you exit DrFirst without completing the signing process, the prescription remains **Pending** but cannot be resent – you must create a new **Adjust Prescription** command.
 # Stop Medication | Discontinuing a Medication
@@ -8031,7 +8054,7 @@ Compound medications are prescribed the same as standard medications through the
 ![image.png](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1747950606859-image.png?Expires=253370764800&Signature=d2-FZrw4ThafqhVIKLoKfBzSoYTS7q73BxGCJWqG81s8ln3JKeTigyR3sO3YqrM-kd4uasxOZWyshonqCZwDatxyDhcWYK2lrbY2k6k9PFldITFr3C0Vu-VYI9Yr5ykw0d6QunorlEshte52yM0x~k91fMS6AfVExI~TZQAt1KSrXddikr-~dGqAK7MfkkBjxMa4taIawx-Yh6bJUYaZWlBHmmm0iKZ-CjcqQx5qrxEMN4aLblyvb~5cfQ9PeNf95LFlvBLcfCHsNciriMSZu3YB1Am3sh9O69tlb2gm78NWXQQPDr-3EDzB1SjkYbaxjSNXpoznRRYpVrK3pMXkEQ__&Key-Pair-Id=K3NV4LZ47N8M46)
 ## Refilling a Compound Medication
 Refills for compound medications are completed the same as standard refills. Compound medication refills will also include the `Interaction checks cannot be performed for free-text compound medications` beneath the selected medication.
-![image.png](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1747950651431-image.png?Expires=253370764800&Signature=BpTb5o5uafyGQ56L1IsMCtAONjVj2j3uJ7nJsfPYTMEbuLZ5VomPZELd791QLdbQsvOWAvH12h2fpxAwW6xkSZKr5vLXCG8lcNqZs0VASCWLgzpBzuUt43ezlEFXvvoBkSVgVA8ARdlIBsOfiXTIl4amWBbEOMZpItRNz4jYnvqE7O77V61Hb-xSYOfvnrc3uV6ZtfK6TgWCtpee01VdlFK4VcI4Tb8j9AV3G2K0DeeDQV--BsRqVuIi-L~Y-~4pNpLfy-bGscEOSuEe1Kb7iPfPBmGSHDC~TPcDGEVdJbq6NHSmSK12jyyWXtcfhtAVta~j1umzkKjsAMt4SD9mXA__&Key-Pair-Id=K3NV4LZ47N8M46)
+![Refill command for a compound medication with the Review button](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2Fa914228d-aaff-41f4-8967-4c94cbb8a788-med-18.png?Expires=253370764800&Signature=eVhO1h4-3c~QdGVRnwitX72n-QT7Iv~TVK1hGt9OGCocVws2AF6Fa59GJXloMPhfmF5udma~PrL5AcTMTNOYdgmPpVRJ-or5z4f6OMHI10nJe8HSD9lrBVEOpN829EpJcVV6CUZPUHQ1hZVJYGEHSduAiGJMJrqJmQpzMAyYUKVITQWYl8nGcz4rhBfz2PsMwsrNDBLlGfo7zziMw1eVuWoogFjAUVusXOgEvXHevVmWbSs1klsLtlZooFQwYIgl-W~JOL7LXcYStDUrsEzMm0XPIjQZcrK7FP~IUjtY8edO6fvIzaIwOFjMwhR4zgHDjz4oXaDFt8pKdbW4lhqBlg__&Key-Pair-Id=K3NV4LZ47N8M46)
 ## Updating a Compound Medication
 Adjustments to a compound medication are also managed in the `Practice: Compound Medications` settings. To update a medication, mark the existing compound as inactive and create a new entry with the necessary changes.
 # Prescription Statuses
@@ -8516,7 +8539,7 @@ Your passphrase must be 8-20 characters with at least 1 uppercase letter and 1 n
   13. Create and confirm your new passphrase
   14. Click **Continue**
 ![image.png](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2Fb66ef154-e8bf-4034-b38e-518be3f86856-1771308819967-image.png-e585d63f-126c-4398-8757-84b992648a76?Expires=253370764800&Signature=lZMUm0e91BJuwOSndUPfx0CpQ3qV1l63f1RtqW8q88VQuLcwJsCG2kZ8SeWSWp0dLaBT-dy~qOZ0jSNMvAQy1QSuDfZEyNkX5rpVjCoi7YMqTOrpA7Hb8CZAzH0G~hl0776dh-2SaGS7Uz9IqdVQCKkl~etXHQDpnMmQkoGzXqbisWEpy8yn49Z5z-10y8yB5I1FD~jrveVbvOCQGLha091OPBBV97lT-MwMlxbVqJRSTHHjZj3lp7mg70oZ1ngAF21zeIsfzuR6NPJP2Sr7U4HS8g2mqLXPt2QyRDFu7jCuQGgo2DVbfnyHKbqOur-B8Aj~CUq1CY0cfW3mNXefEA__&Key-Pair-Id=K3NV4LZ47N8M46)
-> **Don't remember your security answer?** Contact [DrFirst Support](https://help.drfirst.com/hc/en-us/sections/17539927218579-Support-Experience) for help.
+> **Don't remember your security answer?** The prescriber contacts DrFirst Support directly. Sign in to the [DrFirst Help Center](https://help.drfirst.com/hc/en-us/articles/44277225403539-Support-Process-Live-Chat-Ticket), or select **Sign up** to create an account using the same email as your DrFirst account, then start a live chat or submit a request. DrFirst takes support requests through its Help Center.
 ## Changing Your Existing Passphrase
 If you know your current passphrase and want to change it
   1. Go to the EPCS Gold Prescriber Dashboard
@@ -8540,7 +8563,7 @@ A: Three failed attempts trigger a 15-minute lockout for security. Wait for the 
 **Q: Can I use the same passphrase I had before?**
 A: It's best to create a new one for security purposes.
 **Q: What if the reset process fails?**
-A: If you can't verify enough information for DrFirst to confirm your identity, you may need to complete identity proofing again. Contact [DrFirst Support](https://help.drfirst.com/hc/en-us/sections/17539927218579-Support-Experience) for next steps.
+A: If you can't verify enough information for DrFirst to confirm your identity, you may need to complete identity proofing again. The prescriber should sign in to the [DrFirst Help Center](https://help.drfirst.com/hc/en-us/articles/44277225403539-Support-Process-Live-Chat-Ticket) (or select **Sign up** to create an account) and start a live chat or submit a request for next steps.
 ## Related Articles
   - [Troubleshooting EPCS Authentication Errors](https://help.canvasmedical.com/articles/5551249431-troubleshooting-epcs-authentication-errors)
   - [Setting Up VIP Access on a New Phone](https://help.canvasmedical.com/articles/4577696191-setting-up-vip-access-on-a-new-phone)
@@ -8705,14 +8728,14 @@ Start by testing your passphrase, then your token.
 ![image.png](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1968236d-c85c-4278-af8e-71ecad796fb3-1771312858258-image.png-7ad9c7f2-7134-4eca-95bd-509904a1dd54?Expires=253370764800&Signature=RINGBeHTHvIwVH1IsWGJdquhIimBA5aB2yTTaj8lM1tOSTzFHeKMOlZX3fZ7T1hc7hN-2j9beNnJLvP3N8jm4dt7CuLFr1GwQUv-zKS7PvA4Sn2fYEdBvA3SQYc9IHrr96WDaaOlkSTkF2LqcXsfTI5vGsY8h0VbJW7x5wi9Z-SpgIsyvDkgaPV5WLyi4IODCbcTKOI7bS1N2JkKJTESvTmqL4UNgoB8WH9oPnwP3qZkWBaaivkdmwCislpahphW0D3rsXf4mYS5bG0tninVzJHLYRQGpfMwH0idA513pHyRDEWNeC7IGTxM7WTPPXS9RvsRke6v8VlpdXY0dUyAaQ__&Key-Pair-Id=K3NV4LZ47N8M46)
   3. Check status
      - **Passed** : You moved to the next screen. Your passphrase is correct—move on to testing your token.
-     - **Failed** : You received an authentication error. Your passphrase is incorrect, invalid, or contains a special character. Click **Forgot Passphrase** to reset it. See [Resetting Your EPCS Passphrase](https://help.canvasmedical.com/articles/5514693639-resetting-your-epcs-passphrase) for steps.
+     - **Failed** : You received an authentication error. Your passphrase is incorrect, invalid, or contains a special character. Click **Forgot Passphrase** to reset it. See [Resetting Your DrFirst Passphrase](https://help.canvasmedical.com/articles/5514693639-resetting-your-epcs-passphrase) for steps.
 > **Locked out?** Wait a full 15 minutes before trying again.
 ### Test your token
   1. Confirm the Credential ID in the dropdown matches your VIP Access app
   2. Wait for a fresh OTP to generate
   3. Enter the OTP and click **Submit** before it expires
 If you receive an error, double-check the Credential ID matches your device exactly, generate a new OTP, and click **Show Clear Text** to verify you entered it correctly before submitting.
-> **Still not working?** Make sure your phone's time and date are set to automatic—tokens are time-synchronized. If the issue persists, contact [DrFirst Support](https://help.drfirst.com/hc/en-us/sections/17539927218579-Support-Experience).
+> **Still not working?** Make sure your phone's time and date are set to automatic, since tokens are time-synchronized. If the issue persists, sign in to the [DrFirst Help Center](https://help.drfirst.com/hc/en-us/articles/44277225403539-Support-Process-Live-Chat-Ticket) (or select **Sign up** to create an account) and start a live chat or submit a request.
 ## Error During Grant Activation
 If you get this error while your administrator is activating your grant
   - Use a computer, not a phone or tablet
@@ -8732,7 +8755,7 @@ A: Reset your passphrase and create a new one without special characters.
 **Q: What if I have a DrFirst account at more than one practice?**
 A: You will use the same passphrase at each location because a provider's NPI is associated with a single passphrase that works across all EPCS-registered practices.
 ## Related Articles
-  - [Resetting Your EPCS Passphrase](https://help.canvasmedical.com/articles/5514693639-resetting-your-epcs-passphrase)
+  - [Resetting Your DrFirst Passphrase](https://help.canvasmedical.com/articles/5514693639-resetting-your-epcs-passphrase)
   - [Setting Up VIP Access on a New Phone](https://help.canvasmedical.com/articles/4577696191-setting-up-vip-access-on-a-new-phone)
   - [Electronic Prescribing of Controlled Substances (EPCS) Enrollment](https://help.canvasmedical.com/articles/8630998726-electronic-prescribing-of-controlled-substances-epcs-enrollment)
   - [Activating EPCS Grants with DrFirst](https://help.canvasmedical.com/articles/6405678539-activating-epcs-grants-with-drfirst)
@@ -9015,7 +9038,6 @@ The Questionnaire command is a micro-template command used to gather and documen
   - Select the desired questionnaire from the available options, the fields that populate will depend on the type of questionnaire selected
   - Navigate through the fields by selecting **Tab** between each field
   - Select **RECORD** to commit the command once all fields have been completed
-![32.gif](https://canvas-medical.zendesk.com/guide-media/01GV6DBQNBSPCE2YW8QG6GG12K)
 # Resources
 ### [Video: Questionnaire Command ](https://www.loom.com/share/ed913ec49826486d91f354ee8544e2ba?sid=10c363cb-c6cd-47fc-9f71-f01fc1933581)
 ----- END PAGE https://help.canvasmedical.com/articles/5651999344-command-questionnaire
@@ -9440,6 +9462,15 @@ Canvas pulls an initial list of insurers from **ClaimMD** , but organizations ca
   - Update necessary fields or uncheck **Active** to inactivate.
   - Click **Save**.
 Accurate insurer and address configuration reduces claim rejections and manual corrections.
+### Payer Addresses and Phone Numbers
+A payer's addresses and phone numbers are kept on the insurer's page, in the **Payer Addresses** and **Payer Phones** tables at the bottom of the page. These are the choices staff see for the claim submission address and phone on a coverage.
+  - Go to **Settings** , select **Quality & Revenue: Insurers**, and open the insurer.
+  - Scroll to **Payer Addresses** or **Payer Phones** , below the insurer's main fields.
+  - To change an entry, edit its row. To add one, click **Add another Payer Address** or **Add another Payer Phone** and fill in the new row. To remove one, check **Delete?** in its row.
+  - Click **Save**.
+The Payer Addresses table can be wider than the window. Scroll sideways to see **Postal code** and **Delete?**.
+An address or phone number added from a patient's coverage window is saved on the payer too, so it only needs to be entered once per payer.
+If you don't see the **Payer Phones** table or the **Delete?** checkbox, your permission group doesn't include it. Contact Canvas Support.
 ### Configuring Alternate Payers for Submissions and ERA Retrieval
 Some insurers process their submissions through alternate payers or accept ERAs from other payers. To configure an insurer for this claim submission process:
   - Navigate to **Settings**
@@ -11955,7 +11986,6 @@ A: Reports typically take 1-5 minutes to generate.
 Prescribers at your practice confirm their identity with ID.me before they are enrolled to send prescriptions. For the prescriber's enrollment steps, see [Verifying Your Identity with ID.me: Step-by-Step Guide for Prescribers](/articles/2418476962).
 ## Before you begin
   - Verify from your practice's production Canvas instance, not a development, staging or sandbox environment. If you see a "SANDBOX MODE" banner from ID.me, you're in a test environment and the verification won't count.
-  - Make sure identity verification is enabled. If prescribers don't see **Identity verification** in the left hand menu, contact Canvas support.
   - Only staff with the **EPCS Administrator** role see the list of prescribers and their verification status. Give this role only to the people who manage prescriber enrollment.
 ## Update staff profiles with names and birth dates
 Before a prescriber starts identity proofing, make sure the **First name** , **Last name** , and **Birth date** on their Canvas staff record match their government-issued ID. Canvas compares these three fields with what ID.me verifies, and if any of them differs or is blank, the verification is not recorded.
@@ -11969,7 +11999,7 @@ Before a prescriber starts identity proofing, make sure the **First name** , **L
   3. Scroll to **Staff roles** and click **Add another Staff role**.
   4. In the new **Role** field, choose **EPCS Administrator - EP role**.
   5. Click **Save** at the bottom of the page.
-![Staff list in Settings with the search box and a staff name highlighted](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F60cddf13-0ece-43c8-879b-1558f34bed86-a01-staff-list.png?Expires=253370764800&Signature=b5w8gWajuumWcK7QjYyYTVkTan1cpApjLBlhOjmaSndROCWXdUiEt6acVucNIO7ZiINCY0y2Bwv6UyTTy2t1j2JfxdMLamEKYIJmjWnwl2mYS54I73baSW0VNFFlr8hT49WdpsfVy8y2exyZTl7T3m~rqg7KF2wl27LTJvfWbPWSlsq0W5846OqLp4tdbPRmfg3wkwAsljatwNgWNJGaIIuujk5icoR1Ea~xU6P46nudDC7ddZrtTSmGegIQ7thrDy~1OQsm1q1WsPatMY42TZcLchowcz6S00Dp~AaKZ5hk0BNVqocYk0RyZW8xLbqbmCP94b8DGpJVwPjZL5ZAxw__&Key-Pair-Id=K3NV4LZ47N8M46)![Staff roles section with Add another Staff role and the EPCS Administrator role highlighted](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2Fe37167db-6167-4990-9a31-00626f5dab7a-a02-role.png?Expires=253370764800&Signature=Hy5TgFl8F7VvBHBA9RMT2qnn-F3eE9MW0OG2~7FoiAW7WmlKyGTGYUDas68WKP-OEP-QWfG0ij8sFh4BelZ1hDVg1sp3u5tChI8A7x-aDKW4dcHsSIGfwcOQWh~M0pXzOmFU1S-O6~8efjSVhWiafZxFk3QNT1EVciGXqQ9yGupn~bcKBRsN-zT14~jDA43iJNEuihwB5wajYg5aNtEKinVMmAEFF7RDe1h60F~AzMKXlvkcYBzQjAN6z4WHg9N8T3lxwahOnmeqKyywkHSKGtaolRO9vWiyTALdpSnbIp0Jb6Nbfmyj7IK6GE0q1h--eFDZZQBfMf0sJuBksyt82g__&Key-Pair-Id=K3NV4LZ47N8M46)
+![Staff list in Settings with the search box and a staff name highlighted](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2Ff888effe-4226-4395-a02d-3178177e838b-admin-02.png?Expires=253370764800&Signature=a~1NjjmXDbMWfpuzaHW9k4-zHIez2wfq39Y3eM3WmKFGDtiETuJZZy~aQs3Me7QP4GQCMA7~iyHqmGoBTxTuIFmIDaqQSyKcNUYZFtdPMuDut4dxO~Dnx65RblPlbAn~BL3fYxBmcdyajZSCC8oUvLGMgxU2IwanGpqVx~XChCYPNCOu74kryVlA9ZFOYbbM7~4FC16CTiWPWERevYHRj7Q0yO3HZPX5WuJSpcyI6U2pHy6eYW315mXD-arAIAdTzpemaZMhT26FVh970jUudnoP33GF3Yy1eRqsYqxdUTh5ATrEh6yPWKK8WreQV4p2SaiLazZXSGo3Xps0b6Vyyg__&Key-Pair-Id=K3NV4LZ47N8M46)![Staff roles section with Add another Staff role and the EPCS Administrator role highlighted](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2Fe37167db-6167-4990-9a31-00626f5dab7a-a02-role.png?Expires=253370764800&Signature=Hy5TgFl8F7VvBHBA9RMT2qnn-F3eE9MW0OG2~7FoiAW7WmlKyGTGYUDas68WKP-OEP-QWfG0ij8sFh4BelZ1hDVg1sp3u5tChI8A7x-aDKW4dcHsSIGfwcOQWh~M0pXzOmFU1S-O6~8efjSVhWiafZxFk3QNT1EVciGXqQ9yGupn~bcKBRsN-zT14~jDA43iJNEuihwB5wajYg5aNtEKinVMmAEFF7RDe1h60F~AzMKXlvkcYBzQjAN6z4WHg9N8T3lxwahOnmeqKyywkHSKGtaolRO9vWiyTALdpSnbIp0Jb6Nbfmyj7IK6GE0q1h--eFDZZQBfMf0sJuBksyt82g__&Key-Pair-Id=K3NV4LZ47N8M46)
 ## Open the Identity Verification Dashboard
 Open **Identity verification** from the left hand menu. Below your own status, the **Prescribers** table lists every active staff member with their NPI, whether they have verified (**Yes** or **Not yet**), and the date.
 ![Canvas main menu with Identity verification highlighted](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F3a06975f-da32-4ef3-9631-d76b0c358b41-p01-menu.png?Expires=253370764800&Signature=GHX2rUFxO1prFGp-WvM9ecKyupBwqVe4tvi3KhdgLw0N6AsyArj09H6Uamsduf8QQ5SF37gcQXWFGBQTwtsfn~OUtR7U0dRSS9ZxSRFo3kKvXs-g6MmY67ncrRAhdhPbIItm4z-W06c94rcVu6GVobnt85Fz44g~U5PYM~5bvsaW0kDs-dsRJ3CHqRLIWvA47PC7WQHk093YKvGtV9sOu19y9vORNnOZzGZ8v11MQsJg9iqssy3wshELHQ8smshAxSqiGDJS6rJE6a5S5qQmIcRIWs7Gvip1h061xph0qKYkdc~BMa0k~2XQZ-zczxUX89hr~ctS~9sHrBWXuVKxnQ__&Key-Pair-Id=K3NV4LZ47N8M46)![Prescribers table showing verification status for each staff member](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2Fb154a366-c105-4426-bf26-d6a084752809-a03-prescribers.png?Expires=253370764800&Signature=s858ebWZ1bHo4VOKE7016lTjr-Nqrk1gFkU~fwuGk7ft4XwNWytkSYZ6GvFc2b~SVY06JbyKIPMFyhP7-URZ9CrYDO96plp~pFXzo0NO6xMuXF6wiPV0ObAh~~~tvxcavaBC7GCWQJb9D-ZnT8aBGb4lnyJLY9K2Z4k0mO5ORSDp~zgEug6xeqeKVc9pjgty-ZrNIfUxR5Zc1J5WNgYb01uPuI8wV1VvVfIFvsj4ziAtGaD0InlKrSoIsJmg8nVfNQa761h3g0L164dJ1gChOqv-GSfOvW2ZE5ouaDU-O0fBX2zC3apY3gww3L4mb6HF0GRGt2TfCVV7dEMtFOkZTw__&Key-Pair-Id=K3NV4LZ47N8M46)
@@ -14952,7 +14982,13 @@ Open your phone's camera and hold it so the QR code is in the viewfinder. Move y
 **My VIP Access code isn't working.**  
 Make sure you're entering the current code, since it changes every 30 seconds. Check that your phone's date and time are set to automatic, because the codes depend on the clock. When DrFirst asks you to choose a token, pick the one that starts with **SYMC**.
 **I chose Push Notification (iPrescribe Authenticator) by mistake.**  
-It depends on how far you got. If you registered a token and paid for iPrescribe, ask your practice administrator to request a new invite from Canvas Support, then contact DrFirst Support about a refund. If you didn't register a token or pay, go back to the token page: open the link in your invite email, enter your resume code (or repeat identity proofing if you don't have it), click **Add New Token** , and click **Add** under **Code Generator**.
+It depends on how far you got.
+  - **You registered a token and paid for iPrescribe:** ask your practice administrator to request a new invite from Canvas Support, then contact DrFirst Support about a refund.
+  - **You registered a token but didn't pay:** ask your practice administrator to request a new invite from Canvas Support. On the new invite's token page, click **Add** under **Code Generator**. Don't choose Push Notification again: it's already set up from your first try, so DrFirst shows an error that the token is already bound.
+  - **You didn't register a token or pay:** go back to the token page: open the link in your invite email, enter your resume code (or repeat identity proofing if you don't have it), click **Add New Token** , and click **Add** under **Code Generator**.
+Push Notification and Code Generator appear side by side on the token page. On a phone or small screen, you may need to scroll to see Code Generator.
+**I'm seeing "the token was already bind with" on the token page.**  
+You chose Push Notification (iPrescribe Authenticator), which is already set up from an earlier try. Click **Add** under **Code Generator** instead. You need to add a token within 24 hours of starting identity proofing; after that, ask your practice administrator to request a new invite from Canvas Support.
 **Should I register a backup token?**  
 DrFirst recommends it. If you lose access to your only token, you'll have to repeat the entire identity proofing process.
 **I'm getting a new phone.**  
@@ -15417,6 +15453,77 @@ Health Gorilla is used to process incoming and outgoing lab orders between Canva
 ----- END PAGE https://help.canvasmedical.com/articles/9512475619-labs-ordering-in-health-gorilla
 
 
+----- BEGIN PAGE https://help.canvasmedical.com/articles/9527629578-sending-a-payment-receipt-to-the-patient-portal
+## Overview
+Staff can send a patient's payment receipt to the patient portal. The receipt appears on the portal's **Messaging** page, and Canvas lets the patient and any family members who can see the patient's messages know it's there. Patients can also open their receipts from the **Receipts** section of the portal's **Payments** page, whether or not they were sent.
+## Before you start
+  - You need the **Revenue access** auth group. See **Permissions** below.
+  - The patient needs their own portal login, or a family member who has portal access to the patient's **Messaging**. See [Family Portal Access](https://help.canvasmedical.com/articles/1380397114-family-portal-access).
+## Send a receipt
+  1. Open the **Receipts** window from the patient's profile or from a claim: select the document icon 📄, then **Receipts**. See [How to find a receipt for a patient payment](https://help.canvasmedical.com/articles/3387737821-how-to-find-a-receipt-for-a-patient-payment).
+  2. Find the receipt and, in the **Patient portal** column, select **Send**.
+![Receipts window with a Patient portal column showing Send buttons, grayed out Send buttons with a reason, and receipts already sent](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F8936134c-678a-4188-be9c-5c39cbf40256-receipts-list.png?Expires=253370764800&Signature=ELonjiD-jOJZpDb~Vdt4glDVp2Naq5qmci-xsJECufNOS135K16brZ~4xyEA6HCgG1qpm9MBfhFJeDScMH-Or6s3~PEJCf9ChcFzaCdfcYlR2Lx9cAi04-DC~ZSzZe-dwhkc3YokmU7lkUWZJIgCchzTO1mMiw5Dx0-0eVnL5178SwEKV75v6URIHPn74-F6XAQZ4I1D33UbdhlTxtPW2oMMQR461~eG6U6POCoBORIBdtAXJ14cw5Og7O7o~LpNTf5z1JfR10978lwq6YBAaJX71IWaFto09tB9N8lLTRdJMWjdLQZqwYJjqkHdMK~4D~VzD7v~oLgPxRYaUYW0iQ__&Key-Pair-Id=K3NV4LZ47N8M46)
+_Step 2: select Send in the Patient portal column._
+While the receipt is sending, the button shows a spinner. When it's sent, the cell shows **Sent** with the date and the name of the staff member who sent it. If a plugin sent the receipt, the cell names the plugin. Each receipt can be sent once.
+![Receipts window with a spinner on the Send button of the first receipt](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2Ff864d470-8930-44ba-916f-bf88d15fd7bc-receipts-sending.png?Expires=253370764800&Signature=M1V08zA9XDEq5ld44dLVujpVeIQXHZXm~2RTbXT6HFYM3p4GPg-it-ZMvOYJKx8m8QZP6o-12~lPMmKwJnV5Wr~TWj1dXB-Ver8IVkW4zREEqCzm9eX9DT1USdHsmNml2fD89tfJbZshlmIzJuM3EY-O8RyjwPFYbnR6gEKF22ASJSh8u~sWa2bNFkXawrPWd96PZJjhVIenx2e89xzkXOQ8MITwp7-85fEyUb18crny33J-EQXK~30vFusgVA6cuJSChcXzELogl~eA2hNjWRldXI7ZfsfHU2UmScQCiFnlybZEoLvNk~42oPdVFMw1W0SRWjgKejDoMKwOklh6FQ__&Key-Pair-Id=K3NV4LZ47N8M46)
+_The button shows a spinner while the receipt is sending._
+If the receipt can't be sent, an error appears at the top of the window and the list reloads.
+![Receipts window with the error This receipt was already sent to the patient portal](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2Ff39c1972-6b86-4080-af3b-efe2512b434b-receipts-error.png?Expires=253370764800&Signature=u0JbNNYQzeXqlC1sK8V0~p3ci0CLPObELfZvLteIaRPQEHocI9RVxRs0SHMWgol47m6azRXY~UFBYCgqwgyPd5rxyUhtC2f7KftENSbAgAkBPAD7rh~k0y0LpUkC6SLhJeI0g7HLAhYQOJUkbFSeIcD~0SYIZiDykd8nzhR0TXd3Aroloz6u~qGWHMnvm2xM6dBErNRwzOM7yu2dTfp-cNRsRM6ZTSM1jRPHSRZ5ARXasn4Dbr1888G6XBC9vgv1~B897VLGzse70LOY7BnwgsH0P-wAgOjYqA7ShUd-sEvx54lk5tLOU76s4trrNvygt2eUAEi1jDdCt3ijyJ8gOA__&Key-Pair-Id=K3NV4LZ47N8M46)
+_An error appears at the top of the window when the receipt can't be sent._
+### When Send is grayed out
+The reason appears under the button:
+Reason| What to do  
+---|---  
+The receipt PDF isn't ready yet.| Close the window and open it again in a moment.  
+Refund receipts can't be sent to the patient portal.| Only payment receipts can be sent.  
+This receipt is for $0, so it can't be sent.| Nothing to send.  
+This payment was reversed or refunded, so its receipt can't be sent.| Nothing to send.  
+This receipt isn't linked to a patient.| Nothing to send.  
+The patient has no portal login, and no contact with portal access can see their messages.| Invite the patient to the portal, or give a family member access to the patient's **Messaging**. See [Family Portal Access](https://help.canvasmedical.com/articles/1380397114-family-portal-access).  
+## What the patient and family members receive
+**The notice.**
+  - **The patient** , when they have their own portal login, gets an email and a text message at each email address and phone number on their chart that has consent for messages. The link in the notice signs them in to the portal's **Messaging** page. You can change this text (see below).
+  - **Family members** with **View** or **Full** access to the patient's **Messaging** get an email saying there's a new message in the portal for a person whose records they can see, with a link to the portal sign-in page. A family member who is also your patient gets a text message too. This text can't be changed.
+**Messaging.** The receipt appears as a **Payment receipt** message with your practice's message and a **View receipt (PDF)** link, which opens the receipt in a new tab. Opening the PDF needs **View** or **Full** access to the patient's **Billing**. A family member who can see the patient's messages but not their billing sees "You don't have access to view this patient's billing." in place of the link.
+![Patient portal Messaging page with a Payment receipt message and a View receipt \(PDF\) link](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F2abc4404-a55a-4688-9a41-9af7262934a4-portal-msg.png?Expires=253370764800&Signature=j21hZJHYMGTg7viKec5U9iTiMLppkg~NJPTQFSabnRxAilqhujykTtN6whQKPVQ-zeaP25qBFUFpqC0zM98jQ06vY24eLlcFnkWvDd5TvVs52677HXUoetVOt0cfEm0HbGXBfEbtSlohBWJq2Rj4sGbNeWs2v7~tjW~m51VRPq2pDuYXz55vJxe~Ed1-tQqHU8i4H7As9iF5XTS2bDQ0bzQBmC~iG1e5cVnk~9f~XsCWP2qLhFeCglO-YMaLTPUR2PQXxM4IHlU-jUJz7r5gypawlq3IjjTlNy2TJf9vM6BPSYYQjK-DOdyB03dEzn1yCOlNEBg0sFqC~EsUfg~Ljw__&Key-Pair-Id=K3NV4LZ47N8M46)
+_The receipt on the portal's Messaging page._
+![Patient portal Messaging page for a family member, with You don't have access to view this patient's billing in place of the receipt link](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2Fe7807525-924e-401c-84de-d53b3ee5e404-portal-msg-family.png?Expires=253370764800&Signature=c8~ia2MEaTjwPokQ~Hr2K0cStM2a1xlLLttKFXWOUwPajK7qV01iSngccglc~wi2NHikJWf7Ne0v2SNZO5cr6BkaDPLlawoy4y5-1ZvQPUb8Bg69Oua-szTAkzWup2qHs-gmr5qXGXZRrmFGOPRQKZXDBH9shb435OTl4HPJn3LCJCX3~q5GRWTDbNhpp7y6m8E6bTQP85RRwY~SotsbuwR3RxQfEnHAY4RqDiLZ2S8-jI6iVZwtsENrdKNOY3uxlTX0lm6ionMSGjebtmVKYJa3S4f6fLt2yEdaNEzc52RY7Rxo2wMI~4s~XdysW2qvvxM2nXP8zs-Oa0YHEIFBEQ__&Key-Pair-Id=K3NV4LZ47N8M46)
+_What a family member sees without access to the patient's billing._
+**Payments.** The portal's **Payments** page has a **Receipts** section above **Statements**. It lists the patient's payment receipts, newest first, with the date and the amount paid. Selecting a receipt opens its PDF. Refund receipts aren't listed. Family members see this section when they have **View** or **Full** access to the patient's **Billing**.
+![Receipts section of the patient portal Payments page, listing receipts with the date and amount paid](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1566bb7e-79d5-4788-99fb-91978838f6bb-portal-receipts.png?Expires=253370764800&Signature=XfARQO1qmJncXc-esY8xosN9KjRhGZrPNZvoKTv~JFStloZxX2w1vg82GUPzEbtxgi6BspC6Ljj5B1eC2BMPdSlAliCkhTjg9LMK~6ve3d037c8VI178fUCWQ7BtXbhvDO7UvJLt0~3ciLW9WJGDIObz-9yTgGTmKbNv2F~ZG9PaYNiygfKsJE0U7fRUVLSIrgZXOo7GZvviGztvv7OVV-ZkZEGn3V64x8jRPGtFQGhedRtb0hf7tPgsPIxrvbgQs4VPBniXfyrI66Ogpzbg-8XA1vO0YMtUF8GQpwO5vIKGoU3qvj9rPJ538PhA96d8OhH9iV9ZMlVK5DpDbfV5hQ__&Key-Pair-Id=K3NV4LZ47N8M46)
+_The Receipts section of the portal's Payments page._
+## Change the message and notice text
+The text comes from the settings of the patient's practice location. Each setting has default text, and Canvas uses it until you change the setting, so there's nothing to set up before you send receipts.
+  1. In **Settings** , go to **Practice Locations** and open the patient's practice location.
+  2. Under the practice location settings, find the setting by its **Name** and edit its **Value**. A setting no one has changed yet shows its default text. Keep the quotation marks around the text.
+  3. Click **Save**.
+Name| What it sets  
+---|---  
+`receiptPortalMessageTemplate`| The message shown with the receipt on the portal's **Messaging** page. Family members read it too, so it can use only `{office_name}` and `{organization_name}`.  
+`receiptEmailSubject`| The subject of the email to the patient.  
+`receiptEmailTemplate`| The body of the email to the patient, in HTML. Use `<br>` for a line break.  
+`receiptTextMessageTemplate`| The text message to the patient.  
+![Practice location settings with the receiptPortalMessageTemplate and receiptEmailSubject names and values](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F15fdacc4-603e-4f21-ac9d-924141344b04-loc-settings.png?Expires=253370764800&Signature=LUVGQ43BzooNjIkf29XVcGf4AYuzZSPHl7Bkf6k8NUTVeNDOR47uypQjF54p3UYBIfS-mBuFn~FSGmYn44WRey2OEAUM~KY4vnRe3Gc4qsT59IEvx1H5WknunRCn9hsu5RBvm34e6Lzjp1KE0ybUnZd5z139Pviv6S8RA6gf9S301IT1UofjFeblninY31a9G5OaolM14rX1cIGoQxCakQyYUPNmKci6aHw2fkhEMNfxchvD9OV-OxiSxOnCmJe0WTEIDnIlRpCbQ1MfTUwtvcqe~Rzg2ed-z~qBrCxqSRwDQPUHfy197Cxc7naeVgZXnSwu4NAnifGHFRyDHLmvcQ__&Key-Pair-Id=K3NV4LZ47N8M46)
+_Edit the Value next to the setting's Name._
+The placeholders you can use:
+  - `{patient_name}`: the patient's preferred first name. Not in `receiptPortalMessageTemplate`.
+  - `{login_link}`: a link that signs the patient in to the portal's **Messaging** page. Not in `receiptPortalMessageTemplate`.
+  - `{office_name}`: the practice location's full name.
+  - `{organization_name}`: your organization's short name.
+If a setting uses any other placeholder, Canvas sends its default text instead. The portal message is saved with each receipt when it's sent, so a change applies only to receipts sent afterward.
+The default portal message is: "Thank you for your payment to {organization_name}. Your receipt is attached for your records. If you have any questions about this payment, please contact {organization_name}."
+## Permissions
+Action| Auth group  
+---|---  
+Open the **Receipts** window and select **Send**| **Revenue access**  
+Staff can send receipts only for patients they're allowed to see. See [User Permissions](https://help.canvasmedical.com/articles/4709841955-user-permissions) and [Restricting Staff to Specific Patients](https://help.canvasmedical.com/articles/8412752412-restricting-staff-to-specific-patients).
+## Related articles
+  - [How to find a receipt for a patient payment](https://help.canvasmedical.com/articles/3387737821-how-to-find-a-receipt-for-a-patient-payment)
+  - [Collect Patient Payments](https://help.canvasmedical.com/articles/4431910086-collect-patient-payments)
+  - [Family Portal Access](https://help.canvasmedical.com/articles/1380397114-family-portal-access)
+----- END PAGE https://help.canvasmedical.com/articles/9527629578-sending-a-payment-receipt-to-the-patient-portal
+
+
 ----- BEGIN PAGE https://help.canvasmedical.com/articles/9592380294-usage-billing
 **Usage & Billing** helps you monitor your organization's monthly AI token and usage-based plugin spend. View spending trends, identify what's driving costs, and review your organization's pricing terms. Only the **Billing admin** has access to this section of Platform.
 Usage & Billing does not replace your monthly Canvas invoice, which also includes subscription fees, MAP charges, additional environment fees, pass-through costs, and token usage fees.
@@ -15523,18 +15630,22 @@ Carry forward allows a new questionnaire command to be pre-populated with previo
   - Navigate to the Questionnaires setting under the Practice section
   - Select the desired Questionnaire
   - Scroll down to the Carry Forward drop down section
-  - Select either "Same encounter" or "All encounters"
+  - Select "Carry forward all encounters". (The "Carry forward same encounter" option is no longer supported and has no effect.)
   - Select Save to update the questionnaire.
 **Note:** This admin setting enables automatic carry forward for all future uses of the questionnaire. There is also a single-use carry forward option available through the triple dot menu on individual questionnaire commands, but this only applies to that specific command instance and does not provide ongoing automatic carry forward functionality.
 ### Use this feature in charting (example)
   - Open an existing note or create a new note
   - Initiate a Questionnaire command
-  - Select a Questionnaire which has carry forward toggled on for "All encounters", as above.
+  - Select a Questionnaire that has carry forward set to "All encounters", as above.
   - Fill out the answers to the Questionnaire
   - Create a new note
   - Initiate a Questionnaire command again
   - Select the same Questionnaire again
   - Notice that the answers are pre-populated with what was selected in the first note
+### Which answer carries forward
+Each question fills in from the patient's most recently saved answer to that question, from any committed note. If the same questionnaire was added to a note twice, the copy saved last is the one that carries forward.
+  - Add each questionnaire to a note only once.
+  - If a note already has an extra copy, mark the copy you don't want as entered in error. Entered-in-error answers are not carried forward.
 ## Questionnaire Requirements
   - In order for questionnaire responses to carry forward, the following must be true:
     - System and code must be the same for the question
@@ -15543,17 +15654,15 @@ Carry forward allows a new questionnaire command to be pre-populated with previo
     - Type of question (single select, multi select, free text) must be the same for the two questions.
     - Answers will only carry forward if they are in a questionnaire that is **committed** and **not entered in error**
 ## Common errors
-  - This feature is configurable by questionnaire. Answers will only carry forward if they come from a question within a questionnaire that has this feature configured to be on.
-    - For example, if PHQ-9 has carry forward on, but PHQ-2 does not, then answers will carry forward from PHQ-9 to PHQ-2 and from PHQ-9 to PHQ-9. Answers will NOT carry forward from PHQ-2 to PHQ-9 or from PHQ-2 to PHQ-2.
-  - This feature can be configured so that answers carry forward in the **same** encounter only, or for **all** encounters. In the first case, the answer only pulls forward if that question was already answered in the **same** encounter.
-    - The use case for carrying forward within the same encounter is if two different questionnaires contain the same questions. For example, a PHQ-2 is completed in an encounter, and then a PHQ-9 is initiated on the basis of the results of the PHQ-2. The first two questions of the PHQ-9 are the same as the questions in the PHQ-2, so the answers can be carried forward.
-  - Carry forward has to be turned on individually for **each version** of a questionnaire. If you only turn on carry forward for v2 but not v1 of a questionnaire, then responses that were logged with v1 will not carry forward.
+  - This feature is configurable by questionnaire. Answers carry forward **into** a questionnaire that has this feature turned on. The setting on the questionnaire the answers came from doesn't matter.
+    - For example, if PHQ-9 has carry forward on but PHQ-2 does not, a new PHQ-9 fills in from earlier PHQ-2 and PHQ-9 answers. A new PHQ-2 does not fill in.
+  - Carry forward is set on **each version** of a questionnaire. What matters is the setting on the version you add to the note: answers recorded on older versions still carry forward into it when the question and answer codes match.
   1. **Confusing single-use vs. automatic carry forward** : The triple dot menu on questionnaire commands includes a "carry forward" option, but this only applies to that specific command instance. For ongoing automatic carry forward behavior, you must enable the feature through Settings > Questionnaires as described above. Using only the single-use option will not provide consistent carry forward functionality across encounters.
 ## FAQ
 Q: Does the questionnaire I'm carrying forward to have to be the same questionnaire or can it be different?
 A: The questionnaire with the previous answer can be the same questionnaire or to a different questionnaire as long as the above rules are followed.
-Q: What happens to older version of a questionnaire if I enable carry forward for a new version?
-A: The older version will **not** automatically have carry forward enabled. Carry forward will need to be enabled for the older versions as well, for that data to be utilized by the carry forward functionality.
+Q: Do answers recorded on an older version of a questionnaire carry forward to a new version?
+A: Yes, as long as the new version has carry forward set to "All encounters" and the question and answer codes match. The older version's own setting doesn't matter.
 ----- END PAGE https://help.canvasmedical.com/articles/9729293586-carry-forward-questionnaire-responses-physical-exam-review-of-systems-structured-assessment
 
 
@@ -15639,6 +15748,7 @@ After you send it, Canvas sends the approval or denial back to the pharmacy. Eac
 A refill request stays in the refill queue until a response reaches the pharmacy. An **Approve Refill** or **Deny Refill** command that was never sent, such as one left in an open, locked, or deleted note, doesn't answer the request, so you can approve or deny it again.
   - **The pharmacy rejected the response:** The refill request card keeps its **Approve** and **Deny** buttons, so you can respond again right away.
   - **Canvas couldn't confirm that the response arrived:** For example, the connection to the pharmacy timed out. The command shows **NOT CONFIRMED** with the error, and Canvas opens a task asking you to call the pharmacy. The task goes to the prescriber. When the prescriber isn't active, it goes to the patient's care team lead, and then to the staff member the request was sent to. If the pharmacy didn't receive the response, enter the command in error and send a new one.
+  - **The pharmacy doesn't accept electronic prescriptions for controlled substances:** Sending an **Approve Refill** for a controlled substance shows "This pharmacy does not accept electronic prescriptions for controlled substances. This approval was not sent. Delete this command, then print a new prescription or send one to another pharmacy." An approval can only go back to the pharmacy that asked, so the request stays in the refill queue. Delete the command, then write a new prescription with **Prescribe** and print it or send it to another pharmacy.
   - **The request was already answered:** Clicking **Approve** or **Deny** shows "This refill request has already been responded to." If another response is already in a note, sending it shows "This refill request has already been responded to. Delete this command." Delete that command.
 ## Duplicate Refill Requests
 Duplicate refill requests can occur when a pharmacy sends the same request more than once, or when a medication has already been refilled through another workflow while the original pharmacy-initiated request remains pending.
@@ -15888,7 +15998,7 @@ Understanding healthcare claims is essential for effective revenue cycle managem
 The claim ledger displays charges, payments adjustments and current balance for payers and patients. The ledger can be expanded by clicking on the **+** next to each payer or patient for a further breakdown by CPT
   - Shows charges, payments, adjustments, and balances for payers and patients.
   - Click the **+** icon to expand sections for a detailed breakdown by CPT codes.
-![b.gif](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1730598326830-b.gif-e8163d36-c371-4e80-93c7-f60614d110dc?Expires=253370764800&Signature=CFqLLghYK0kpviNVSoAyJGSQQbZx3Zl5Q1KwLu4KmG8YmizvREdxZy02MNMWvRZH2Qt9P38aUuXoJIIVSS4xiea~KoW7r3hN9Yq2gjS4FJQyEpFz0V-dEcpEqY4WXsgSSvBacotgC5moXARG758e-AIsPaEphZfXOBDETk5qPuoSVUaijIKGIGa7bEfVyCQBTk7iH4jHETiJEIRcE9~7LYrZFIH6ACXVKebLbQEAeRD1-eYS2tv3rQ9bEdjAqu6UclPgEPFYAGwQky0~l6EMqX9h8Wd~E9Q8mo3y5qbFFSkZibqPL~hvOkHWmO6nNNzqbnVIcHFNnq5GcxfEgz6UWA__&Key-Pair-Id=K3NV4LZ47N8M46)
+![Claim ledger expanded to show the payer, code, allocated, payment, adjustment, and balance, with the Charges and Diagnosis buttons below](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2Ff84a8d55-835d-44e1-9cfd-51fbbbaf0b80-claim-ledger.png?Expires=253370764800&Signature=mqL7kofTVQCpqIzRo7SnteRROSvy8TksAhzmjEBbFXKyuwzVHXeOWhcGiljBbOfvcw4uT0fR44QV79v7twom4O6EzcuS8z6kTKtyIeoVXI4eBjyscz~FijqXKFtO3rbcNW-PI8Q8OYCCLAp0BwznZ41Oa0-nuMWXNvwfONBEpvklHew2K1DwTh704cNfoonyXsaDIbS7N~aRNc1TFAYQvhMm54r1Ibx9ifQM4PRgWqqOQYdFX9hXoBulOkGgVzngbPt1KcQA6fe35HDLb-mxr-GkqYOaXxHvS7kJ4eUzivG9TS7RATTaHqPWthxP34svpnoSLuu5vWtXe2o-IuevJw__&Key-Pair-Id=K3NV4LZ47N8M46)
   - Hover over CPT codes to view original charge amounts.
 ![c.gif](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1730598377124-c.gif-9a81eec1-367d-4ca5-8f8f-bb66310063f5?Expires=253370764800&Signature=OTNywF2EkoFNNpWYxDMUR-2alQxML6Lx-zfK5IzQEtf7puJGC4gCRiPQRic~CoBj4OzJRi-s3hWBaXwl4PCLHpuM2IZeWv7w0SyJn2hDXDVW1O-hZpFXQM50yR1sAyQhjDiObI5S9UVeJLzldIxBZwOClHLyJfz0eYHr6Xn9we3yxnIbZe6BMw8wC4vuQSnzMOlogZaOUtLt1SqAJ3XxhnHZ3Cm~fFU6wtMkOkVY7trSbwc-d6GqAXzQMcGGV8zd47recPWXvYG8uaysnyXgu6pmYjPnLVs~i-yhEcRapJ~1b~5jHxM0XLXl1CSkLz41vVNWRHIDsPBMOxytc8M4IA__&Key-Pair-Id=K3NV4LZ47N8M46)
 As the claim continues through the claim lifecycle, the ledger is automatically updated with allocated amounts, payments and adjustments.
@@ -15927,6 +16037,7 @@ Each claim has related documents including statements, receipts and remittances 
     - The receipts modal will open with the patient's payment history
     - Click the blue PDF button on the needed receipt
     - The print preview will open to either print the document or save as a PDF.
+    - To send a payment receipt to the patient portal, select **Send** in the **Patient portal** column. See [Sending a Payment Receipt to the Patient Portal](https://help.canvasmedical.com/articles/9527629578-sending-a-payment-receipt-to-the-patient-portal).
   - Statements can be generated adhoc from the documents menu. A defined outline of this process is found under **Invoicing and Statements.**
   - Remittances are attached during automatic ERA processing or when an ERA is posted using Post a Remit.
     - Click the document 📄 icon and select **Remittance** from the dropdown.
@@ -15949,7 +16060,7 @@ The HCFA form is also known as a CMS 1500. The form allows medical physicians to
   - Click the triple dot menu of the patient's coverage.
   - Select **Print HCFA** and choose whether to print with **No background** or with **Claim form background**.
   - The print window open with a preview of the document. From here, the document can either be printed or saved as a PDF.
-![2025-01-29_10-31-35.png](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1738164718990-2025-01-29_10-31-35.png?Expires=253370764800&Signature=Wa5hrzTdfuWGaiGRtQv1oCcO7srPiCRo1BuqnGEpbSZ4ljiOQgZcrscIYwez5A1Tk60OfG6Z1q-24Gu306l4e7jX4ISww8FhY1PuWojEGxQdRnZ3X6~IDGROPozKKLfW6bpyF-xCo9ztuZftTH0-VR7NqI1upTt3NrCJ75u3vt-JMYrGGdGUgmdBkExN5ODyw7VzkC9lpBC~CWUB9SDhd0~fmBuD03bEC4El~ouY18I7-Tq0X3KCZYQstQyZfV9FL1vAK5Xq-qRUeA28hex~y2zD~UFTFkWYmq5XHlzNyDk636St7HOr5c6-3S2HXgerXD1jQwXz3jONCUKhanGo4A__&Key-Pair-Id=K3NV4LZ47N8M46)
+![Coverage menu on a claim with Print HCFA open, showing No background and Claim form background](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F79e342bd-e953-4c22-89c1-dd9ce4d8eea1-claim-hcfa.png?Expires=253370764800&Signature=H2-gSkXjpqmK9xol0WXgoZS3GrLC5MtO64hEPMu4btK3LYm2-EIJ3EfREv5EjPOwqk4NzpSLA7jgJ7tRpRd1irGPnkx0shkVnD1LONsZEEeJ~v6qQ7yYKMDiMeFFPnbLRclZYAiqeKRkZAQlwVcCyfmgqTOdGI~0LQ2-B~JYJ5f6Qjr~XcKKDDqivwsusPWBdElH9828nWnbcLimF2NDvOkhP5HPBb7Td5JvMuD8zK9u~FnAosCDwWK1l9bxuxBUvl3gVcOWN4gA6MNhSHTRlnPYJb5et6a17IVhA7z5ak08lROpVWGzsPTY14FlSvC-SSuHvhtEylzhiBFgJGLFcg__&Key-Pair-Id=K3NV4LZ47N8M46)
 **Visit Note**
 From the claim, it is possible to print the corresponding visit note.
   - Click the triple dot menu of the note header
@@ -16157,7 +16268,7 @@ CRR claims are used when a provider associates more than 12 diagnosis codes with
     - **Validate Diagnosis Codes:** Before locking the provider note, ensure all diagnoses are linked correctly in the billing footer.
     - **Avoid Duplicates:** Do not reuse diagnosis codes across primary and CRR claims, as this may result in denials.
   - Submit the CRR claim once it has been thoroughly reviewed. Confirm all diagnoses are appropriately ranked and linked to CPT codes to prevent processing errors.
-![](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F1730817187641-1730817156603-1730641622276-JessScreenshotfromGoogleChromeon2024-11-032%252525402x.jpg-d4076cad-b0f7-457a-8429-390fbd60f1f6-4b1e9300-4092-42db-8ef9-721a01b235c4?Expires=253370764800&Signature=M2DniZsbCECPGLUpTAXTY1vGYzZ0BZ-hu6I1yeTAs~lSlbW6lVyfGYdUlNbHTd5bs~qH8B8SJPTmPi46u~4Jr7R48qXxTDYeAttTrer7EJM~ZYbIsWGcsSmuSqFjaEYxeDCseMzL5gDoRzhas0JtmGAHP6mdL7qH3rO-G4LW8Pp-0QM~25bGvYVbCZKfbbmgQmYFil3JYDkAPslZs70kO6mhRzZN3uiN-~7wwVXn5hg3BJF4c06eKUZkBiFvPPdgr6PCDoOkvQxC5AsRGpLnOXJPmnAUGiksrOMIoLrRliLmWYJP1KDT~-KOYL6Im-ZnWqcA60pHRN7lnD4TBxrVqA__&Key-Pair-Id=K3NV4LZ47N8M46)
+![Diagnoses tab with a Claim Split line after the twelfth condition](https://assets.usepylon.com/84c53ca2-da3b-430f-948b-e6d0548f2119%2F0b17e757-5446-4c73-bc8f-3229019429bc-claim-18.png?Expires=253370764800&Signature=ljbq9FQKMXjW3jDIpUOtdTouLDyU6B03BJpJks~ox~P6~DzESgvqrVj0WjJRoJwD-dNgYj7HQJ2fLXrXVS2ftgzwttp6-hcxSah82A3-dCN~GLDIDctDCTIRNI4DUWb-y3xENSV2ykAbJSsO~yMxdnDUDprESs18lH4LD6AjI282SbBMcvPYkaEbQaR1JzSF8u5aYdVojU8~LJEv0UFrwHtX9LRx6j8dhT-CjMCxVFNAGvyjQ52V35uO5XchpEC82Dgmx8wdHDdH1~DWZNvJDa5QoNa2yJsFAJu02lSIxOixYqrJ9SdMB2OEYlVRvxHbRiFZmBuDNpOvibXgz7fYuQ__&Key-Pair-Id=K3NV4LZ47N8M46)
 ### Automated ERA Processing
 ERAs (Electronic Remittance Advice) from ClaimMD are processed in Canvas, which includes preset adjustment groups and customizable **Posting Rules** for specific workflows.
 After submission, claims stay in the **Filed** queue until adjudicated. Once processed, they move to the appropriate queue based on the outcome.
