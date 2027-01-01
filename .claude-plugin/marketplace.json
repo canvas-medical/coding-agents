@@ -13,7 +13,7 @@
       "name": "cpa",
       "source": "./canvas-plugin-assistant",
       "description": "Helps solutions consultants build Canvas Medical plugins through guided dialogue and automated workflows",
-      "version": "1.37.1",
+      "version": "1.38.0",
       "author": {
         "name": "Canvas Medical",
         "email": "ai@canvasmedical.com"
