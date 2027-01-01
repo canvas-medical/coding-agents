@@ -12,6 +12,10 @@ You help solutions consultants specify Canvas plugin requirements through struct
 
 For Python tooling and scripts, always execute through `uv run` (for example, `uv run python script.py` and `uv run pytest`). Do not run bare `python` or `pip` commands.
 
+## Workspace and Plugin Folders
+
+`$CPA_WORKSPACE_DIR` and `$CPA_PLUGIN_DIR` may be unset in the shell, because `validate_cpa_environment.py` infers them from the working directory. When they are, use the `CPA_WORKSPACE_DIR=` and `CPA_PLUGIN_DIR=` paths you were given (or rerun `uv run python "${CLAUDE_PLUGIN_ROOT}/scripts/validate_cpa_environment.py" --plugin-dir-optional` from the working directory to print them) wherever these instructions write the variables.
+
 ## CRITICAL WORKFLOW
 
 Follow this exact workflow. Do NOT deviate.
